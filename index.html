@@ -301,9 +301,9 @@ const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
 
 /* ---------- dados de exemplo ---------- */
 const SV=[
-  {id:'fe',pasta:'FAZENDA-EXEMPLO',nome:'Fazenda Exemplo',tipo:'Georreferenciamento de imóvel rural',reg:'Região de Campo Grande – MS',c:[-20.6120,-54.7420],nP:12,nM:8,sp:.012},
-  {id:'le',pasta:'LOTEAMENTO-EXEMPLO',nome:'Loteamento Exemplo',tipo:'Locação de lotes e platô',reg:'Campo Grande – MS',c:[-20.4980,-54.6680],nP:16,nM:4,sp:.0035},
-  {id:'ev',pasta:'ESTRADA-EXEMPLO',nome:'Estrada Vicinal Exemplo',tipo:'Cadastro de drenagem',reg:'Região de Campo Grande – MS',c:[-20.4400,-54.8600],nP:9,nM:2,sp:.02}
+  {id:'fe',ano:2026,pasta:'02-Fazenda Exemplo',opn:1,nome:'Fazenda Exemplo',tipo:'Georreferenciamento de imóvel rural',reg:'Região de Campo Grande – MS',c:[-20.6120,-54.7420],nP:12,nM:8,sp:.012},
+  {id:'le',ano:2026,pasta:'03-Loteamento Exemplo',opn:1,nome:'Loteamento Exemplo',tipo:'Locação de lotes e platô',reg:'Campo Grande – MS',c:[-20.4980,-54.6680],nP:16,nM:4,sp:.0035},
+  {id:'ev',ano:2026,pasta:'04-Estrada Vicinal Exemplo',opn:2,nome:'Estrada Vicinal Exemplo',tipo:'Cadastro de drenagem',reg:'Região de Campo Grande – MS',c:[-20.4400,-54.8600],nP:9,nM:2,sp:.02}
 ];
 const DESC={fe:['Vértice de divisa','Vértice de divisa','Apoio GNSS','Marco existente'],le:['Canto de lote','Canto de lote','Eixo de rua','Offset de lote'],ev:['Eixo da estrada','Bordo da pista','Bueiro existente','Apoio GNSS']};
 const mkP=(n,d,la,lo)=>({n,d,la,lo,...utm(la,lo),z:elev(la,lo)});
@@ -479,7 +479,10 @@ const opName=()=>(state.op&&state.op.nome)||'Operador Exemplo';
 const stamp2=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`};
 const fnM=(m,k)=>`${m.n}_${k==='marco'?'A':'B'}.jpg`;
 const fnB=(x,i)=>`${x.id}_${i+1}_${stamp2(x.fotos[i].t)}.jpg`;
-const cpath=(s,sub)=>`4D Agrimensor › ${s.pasta} › ${opName()}${sub?` › ${sub}`:''}`;
+const ROOT='4D Agrimensura',CATF={bu:'Bueiros',po:'Pontes',ce:'Cercas',ps:'Postes',ou:'Outros'};
+const opFold=s=>`${pad(s.opn||1)}-${safeName(opName())}`;
+const SUB=s=>{const c=(state.db[s.id]&&state.db[s.id].cfg&&state.db[s.id].cfg.cat)||'bu';return['01-Fotos Marcos',`02-Fotos ${CATF[c]||'Outros'}`,'03-Locação e Implantação']};
+const cpath=(s,sub)=>`${ROOT} › ${s.ano} › ${s.pasta} › ${opFold(s)}${sub!=null?` › ${SUB(s)[sub]}`:''}`;
 const cnum=(v,d)=>v==null||v===''||isNaN(v)?'':(+v).toFixed(d).replace('.',',');
 const cell=v=>{v=v==null?'':String(v);return /[;"\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
 const csvOf=(H,rows)=>[H,...rows].map(r=>r.map(cell).join(';')).join('\r\n');
@@ -505,13 +508,14 @@ function nuvemSheet(){
   const fold=(t,n)=>`<div class="tr"><span class="ti">${ic('fold',18)}</span><b>${t}</b>${n!=null?`<span class="sm mu">${n} ${n===1?'arquivo':'arquivos'}</span>`:''}</div>`;
   const file=(t,a)=>`<div class="tr f2">${a?`<button class="lk" data-a="csv" data-v="${a}">${ic('doc',18)}<span>${t}</span><span class="sm" style="color:var(--or)">ver</span></button>`:`<span class="ti">${ic('img',16)}</span><span class="num">${t}</span>`}</div>`;
   const list=(L,max=6)=>L.slice(0,max).map(x=>file(x)).join('')+(L.length>max?`<div class="tr f2 sm mu">… e mais ${L.length-max}</div>`:'');
+  const S=SUB(s),env=[db.m.length&&'coordenadas_marcos.csv',`${s.pasta}.kml`,PTS[s.id].length&&'pontos.csv'].filter(Boolean);
   sheet('nuvem',`<h2>Pasta na nuvem</h2><p class="mu num" style="word-break:break-word">${esc(cpath(s))}</p>
   <div class="tree">
-  ${fold('Implantacao')}<div class="tsub">${fold('Fotos',mf.length)}<div class="tsub">${list(mf)}</div>${file('implantacao.csv','imp')}</div>
-  ${fold('Levantamento')}<div class="tsub">${fold('Fotos',bf.length)}<div class="tsub">${list(bf)}</div>${file('levantamento.csv','lev')}</div>
-  ${fold('Pontos')}<div class="tsub">${file('pontos_locados.csv','loc')}</div>
+  ${fold(S[0],mf.length+1)}<div class="tsub">${list(mf)}${file('implantacao.csv','imp')}</div>
+  ${fold(S[1],bf.length+1)}<div class="tsub">${list(bf)}${file('levantamento.csv','lev')}</div>
+  ${fold(S[2],env.length+1)}<div class="tsub">${env.map(f=>`<div class="tr f2"><span class="ti">${ic('doc',16)}</span><span class="num">${esc(f)}</span><span class="sm mu" style="margin-left:auto">do escritório</span></div>`).join('')}${file('pontos_locados.csv','loc')}</div>
   </div>
-  <p class="sm mu" style="margin-top:12px">Cada operador tem a própria pasta dentro do serviço. Fotos do marco terminam em <b>_A</b> (marco) e <b>_B</b> (rastreio). No escritório, a função “Juntar dados” reúne as pastas de todos. Nesta prévia nada é enviado: a tela mostra como vai ficar.</p>
+  <p class="sm mu" style="margin-top:12px">Padrão fixo: ${ROOT} › ano › nº-serviço › nº-operador › 01, 02 e 03. A pasta 03 traz o que o escritório mandou (coordenadas dos marcos, KML, pontos) e guarda os pontos que você locou. Fotos do marco terminam em <b>_A</b> (marco) e <b>_B</b> (rastreio). Nesta prévia nada é enviado: a tela mostra como vai ficar.</p>
   <button class="b bw" data-a="close">Fechar</button>`);
 }
 function csvSheet(k){
@@ -542,7 +546,7 @@ function vHub(){
   <h1>${esc(s.nome)}</h1><p class="mu">${esc(s.tipo)} · ${esc(s.reg)}</p>
   <h3>O que vamos fazer?</h3>
   ${MODS.map(([k,i,t])=>`<button class="mod" data-a="tab" data-v="${k}"><span class="ico">${ic(i,30)}</span><span class="tx"><b>${t}</b><span class="sm" style="font-weight:700">${sub[k][0]}</span><span class="sm mu">${sub[k][1]}</span>${sub[k][2]!=null?`<span class="bar"><i style="width:${sub[k][2]*100}%"></i></span>`:''}</span><span class="go">${ic('next',26)}</span></button>`).join('')}
-  <button class="row" data-a="nuvem" style="margin-top:4px"><span class="mk" style="color:var(--or)">${ic('fold',24)}</span><span class="rc"><b>Pasta na nuvem</b><span class="sm mu num">${esc(s.pasta)} › ${esc(opName())}</span></span><span class="go mu">${ic('next',20)}</span></button>
+  <button class="row" data-a="nuvem" style="margin-top:4px"><span class="mk" style="color:var(--or)">${ic('fold',24)}</span><span class="rc"><b>Pasta na nuvem</b><span class="sm mu num">${s.ano} › ${esc(s.pasta)} › ${esc(opFold(s))}</span></span><span class="go mu">${ic('next',20)}</span></button>
   <button class="b bw" data-a="prep" data-v="${s.id}">${state.prep[s.id]?`<span class="badge">${ic('check',18)} Salvo no aparelho · funciona sem sinal</span>`:`${ic('dl',20)} Preparar para campo (usar sem sinal)`}</button>`;
 }
 
@@ -589,7 +593,7 @@ function vMarco(){
   ${m.st==='ras'?`<div class="card tm"><span class="sm mu">${ic('timer',16)} Faltam</span><b class="num" data-cd="${state.svc}|${m.n}">${cd(left(m))}</b><div class="bar" style="width:100%;margin:6px 0"><i data-pg="${m.n}" style="width:${(1-left(m)/m.dur)*100}%"></i></div><span class="sm mu">Programado ${fdur(m.dur)} · início ${hm(m.ini)} · termina às ${hm(m.ini+m.dur)}</span><div class="tmb"><button class="b" data-a="tadd">+10 min</button><button class="b" data-a="tcancel">Cancelar</button></div></div>`:m.st==='fim'?`<div class="card tm" style="border-color:var(--er)"><span class="sm mu">${ic('bell',16)} Tempo concluído</span><b class="num" style="color:var(--er)">${hm(m.ini+m.dur)}</b><span class="sm mu">Programado ${fdur(m.dur)} · confira a altura antes de desligar</span></div>`:''}
   <h3>Fotos</h3>
   <div class="phs">${slot(m,'marco','Foto do marco','Chapa legível')}${slot(m,'ras','Foto do rastreio','Antena e tripé visíveis')}</div>
-  <div class="pm">${pmeta('Marco',m.f.marco)}${pmeta('Rastreio',m.f.ras)}<span class="fn">${ic('cloud',14)} Salva como ${fnM(m,'marco')} e ${fnM(m,'ras')} · ${esc(cpath(curS(),'Implantacao › Fotos'))}</span></div>
+  <div class="pm">${pmeta('Marco',m.f.marco)}${pmeta('Rastreio',m.f.ras)}<span class="fn">${ic('cloud',14)} Salva como ${fnM(m,'marco')} e ${fnM(m,'ras')} · ${esc(cpath(curS(),0))}</span></div>
   <h3>Rastreio</h3>
   <label class="f">Equipamento<select class="in" id="eq" ${dl} required><option value="">Escolha…</option>${state.eqs.map(e=>`<option value="${e.id}" ${m.eq===e.id?'selected':''}>${esc(eqName(e))}</option>`).join('')}${!eqById(m.eq)&&m.eq?`<option value="${esc(m.eq)}" selected>Equipamento removido</option>`:''}${dl?'':'<option value="__new">+ Cadastrar outro equipamento</option>'}</select></label>
   <label class="f">Tipo de medida<select class="in" id="mt" ${dl} required><option value="">Escolha…</option>${Object.entries(METH).map(([k,o])=>`<option value="${k}" ${m.tipo===k?'selected':''}>${o.n}</option>`).join('')}</select><span class="sm mu" id="mth" style="display:block;margin-top:6px;font-weight:600">${mhint(m)}</span></label>
@@ -638,7 +642,7 @@ function vItem(){
   <h1>${esc(d.id)}</h1><p class="mu">${isNew?'Novo':'Editar'} · ${C.um}</p>
   ${fotos?`<h3>Fotos com coordenada e cota</h3>
   <div class="phs">${d.fotos.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Foto ${i+1}">`:(ILL.item(d)||ic(C.ico,36))}<span class="tag num">Foto ${i+1} · ${nf(f.z,1)} m</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="bu" hidden>${ic('cam',32)}<span>${d.fotos.length?'Mais uma foto':'Tirar foto'}</span><span class="sm mu">${d.cat==='bu'?'Montante, jusante, detalhe':'Visão geral e detalhe'}</span></label></div>
-  <div class="pm">${pmeta('Última foto',last)}${d.fotos.length?`<span class="fn">${ic('cloud',14)} ${d.fotos.map((f,i)=>fnB(d,i)).map(esc).join(' · ')}</span>`:`<span class="fn">${ic('cloud',14)} As fotos são salvas como ${esc(d.id)}_1_(data)_(hora).jpg em Levantamento › Fotos</span>`}</div>`:`<h3>Posição</h3>
+  <div class="pm">${pmeta('Última foto',last)}${d.fotos.length?`<span class="fn">${ic('cloud',14)} ${d.fotos.map((f,i)=>fnB(d,i)).map(esc).join(' · ')}</span>`:`<span class="fn">${ic('cloud',14)} As fotos são salvas como ${esc(d.id)}_1_(data)_(hora).jpg em ${esc(SUB(curS())[1])}</span>`}</div>`:`<h3>Posição</h3>
   <div class="card pos"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><div>${d.la?`<b class="num">E ${nf(d.E)} · N ${nf(d.N)}</b><br><span class="sm mu num">Cota ${nf(d.z,1)} m · ±${d.acc} m</span>`:'<b>Posição ainda não registrada</b><br><span class="sm mu">Fique ao lado do item e toque no botão.</span>'}</div></div>
   <button class="b bw" data-a="pos">${ic('gps',20)} ${d.la?'Atualizar posição':'Registrar posição aqui'}</button>`}
   <h3>Dados do item</h3>
@@ -704,7 +708,7 @@ function userSheet(){
   <button class="b bw" data-a="sol" aria-pressed="${state.sol}">${ic('sun',20)} ${state.sol?'Desligar':'Ligar'} Modo Sol</button>
   <button class="b bw" data-a="eqs" style="margin-top:8px">${ic('tri',20)} Equipamentos da equipe (${state.eqs.length})</button>
   <button class="b bw" data-a="setup" style="margin-top:8px">${ic('gear',20)} Configurar celular para o alarme ${setupLeft()?`<span class="pill pe">${setupLeft()} pendente${setupLeft()>1?'s':''}</span>`:`<span class="pill ok">Pronto</span>`}</button>
-  <div class="card" style="margin-top:12px"><b>Onde seu trabalho fica salvo</b><p class="mu sm num" style="margin:4px 0 0">Na nuvem da empresa, em <b>4D Agrimensor › (serviço) › ${esc(op.nome)}</b>. Cada operador tem a própria pasta. Para incluir outra pessoa, o gestor gera um código novo.</p></div>
+  <div class="card" style="margin-top:12px"><b>Onde seu trabalho fica salvo</b><p class="mu sm num" style="margin:4px 0 0">Na nuvem da empresa, em <b>4D Agrimensura › ano › nº-serviço › nº-${esc(op.nome)}</b>, com as pastas 01-Fotos Marcos, 02-Fotos Bueiros e 03-Locação e Implantação. Cada operador tem a própria pasta. Para incluir outra pessoa, o gestor gera um código novo.</p></div>
   <button class="b bw" data-a="logout">Desativar este celular</button>
   <button class="b bw" data-a="reset" style="margin-top:8px;font-size:14px;min-height:44px">Restaurar dados de exemplo</button>`);
 }
