@@ -1,0 +1,47 @@
+/* 4D Agrimensor — service worker: funciona sem internet e mostra as notificações do alarme */
+const CACHE = 'agr4d-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'logo-4d.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+/* Página: tenta a rede primeiro (para receber atualizações) e usa a cópia salva sem sinal.
+   Demais arquivos (ícones, fonte): cópia salva primeiro. */
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  if (r.mode === 'navigate') {
+    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); return res; })
+      .catch(() => caches.match('index.html')));
+    return;
+  }
+  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
+    if (res.ok && (r.url.startsWith(self.location.origin) || r.url.includes('fonts.g'))) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
+    return res;
+  }).catch(() => hit)));
+});
+
+/* Tocar na notificação abre o app (ou traz para a frente) */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow('./');
+  }));
+});
+
+/* Pronto para a etapa com servidor: notificação push do fim do rastreio */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Tempo de rastreio concluído', {
+    body: d.body || 'Confira a altura da antena antes de desligar o equipamento.',
+    icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'rastreio', renotify: true, requireInteraction: true,
+    vibrate: [400, 200, 400, 200, 400]
+  }));
+});
