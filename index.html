@@ -317,7 +317,7 @@ const tocado=m=>m.st!=='pend'||m.f.marco||m.f.ras||m.obs;
 /* junta o que veio do escritório com o que já foi feito neste celular */
 function monta(){
   const falta=new Set(pendentes().map(l=>l.s));
-  SV=state.svs.filter(s=>s.on||falta.has(s.id)||(state.db[s.id]?.m||[]).some(m=>m.st==='ras'||m.st==='fim'));
+  SV=state.svs.filter(s=>s.on||(s.apg&&s.id===state.svc)||falta.has(s.id)||(state.db[s.id]?.m||[]).some(m=>m.st==='ras'||m.st==='fim'));
   for(const s of state.svs){
     PTS[s.id]=(s.pts||[]).map(p=>({n:String(p.n),d:p.d||'',E:p.E,N:p.N,z:p.z??null,...geo(p,s)}));
     const db=state.db[s.id]||(state.db[s.id]={m:[],b:[],cfg:s.mods?.lev?{cat:s.mods.lev,fotos:s.mods.fotos!==false}:null,loc:[]}),esc0=s.mar||[],nomes=new Set(esc0.map(m=>String(m.n)));
@@ -402,7 +402,7 @@ const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('agr4d-ca
 async function fotos(modo,f){const d=await idb();return new Promise((ok,no)=>{const x=d.transaction('fotos',modo),r=f(x.objectStore('fotos'));x.oncomplete=()=>ok(r&&r.result);x.onerror=x.onabort=()=>no(x.error)})}
 const minhasFotos=async()=>(await fotos('readonly',o=>o.getAll())).filter(f=>state.op&&f.op===state.op.id);
 async function abreFotos(){try{const L=await minhasFotos();L.forEach(f=>{if(!PH[f.id])PH[f.id]=URL.createObjectURL(f.blob)});nFoto=L.filter(f=>!state.up[f.id]).length}catch(e){console.error(e)}}
-const refs=()=>{const r=new Map();for(const s of state.svs){const d=state.db[s.id];if(d){d.m.forEach(m=>['marco','ras'].forEach(k=>m.f[k]&&r.set(m.f[k].id,s.id)));d.b.forEach(x=>x.fotos.forEach(f=>r.set(f.id,s.id)))}}return r};
+const refs=()=>{const r=new Map();for(const s of state.svs){const d=state.db[s.id];if(d&&!s.apg){d.m.forEach(m=>['marco','ras'].forEach(k=>m.f[k]&&r.set(m.f[k].id,s.id)));d.b.forEach(x=>x.fotos.forEach(f=>r.set(f.id,s.id)))}}return r};
 
 /* ---------- conversa com o servidor ---------- */
 const SB='https://beafoncnslytvliffygk.supabase.co',PUB='sb_publishable_hLlE8cq9K_PFo8XNUZAgUA_k2Uf0qRV';
@@ -416,7 +416,7 @@ const soma=x=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<x.length;i++){const c
 /* tudo o que este celular registrou, uma linha por marco, item ou ponto */
 function linhas(){
   const o=[],P=f=>f?{...f,up:state.up[f.id]?1:0}:undefined;
-  for(const s of state.svs){const d=state.db[s.id];if(!d)continue;const add=(t,c,x)=>o.push({s:s.id,t,c,d:x,k:`${s.id}|${t}|${c}`});
+  for(const s of state.svs){const d=state.db[s.id];if(!d||s.apg)continue;const add=(t,c,x)=>o.push({s:s.id,t,c,d:x,k:`${s.id}|${t}|${c}`});
     d.m.forEach(m=>{if(tocado(m)||state.sent[`${s.id}|mar|${m.n}`])add('mar',m.n,{st:m.st,h0:m.h0,h1:m.h1,tk:m.tipo,tipo:METH[m.tipo]?.n||'',eqn:m.eqn,ser:m.ser,ini:m.ini,fim:m.fim,dur:m.dur||0,mot:m.mot,obs:m.obs,f:{marco:P(m.f.marco),ras:P(m.f.ras)}})});
     d.b.forEach(x=>add('item',x.id,{...x,txt:itemTxt(x),fotos:x.fotos.map(P)}));
     new Set([...d.loc,...Object.keys(state.sent).filter(k=>k.startsWith(s.id+'|loc|')).map(k=>k.slice(s.id.length+5))]).forEach(n=>add('loc',n,{loc:d.loc.includes(n)}));
@@ -429,7 +429,8 @@ let emSync=false,denovo=false,rede='ok',tq;
 function queue(){save();hdr();clearTimeout(tq);tq=setTimeout(sync,1000)}
 function aplica(r){
   const ids=new Set(r.servicos.map(x=>x.id)),volta=new Set();let mudou=false;
-  state.svs.forEach(s=>{if(s.on!==ids.has(s.id)){s.on=ids.has(s.id);mudou=true}});
+  state.svs.forEach(s=>{if(s.on!==ids.has(s.id)){s.on=ids.has(s.id);mudou=true}
+    if(!s.apg&&(r.apagados||[]).includes(s.id)){s.apg=mudou=true;toast(`${s.nome} foi excluído pelo escritório`)}});
   r.servicos.forEach(x=>{if(!x.d)return;mudou=true;const i=state.svs.findIndex(s=>s.id===x.id),s={...x.d,id:x.id,v:x.v,on:true};if(i<0)state.svs.push(s);else state.svs[i]=s});
   state.svs.sort((a,b)=>a.ano-b.ano||a.num-b.num);monta();
   r.campo.forEach(c=>{const db=state.db[c.s];if(!db)return;const d=c.d;
@@ -449,7 +450,7 @@ function aplica(r){
 async function arruma(){
   const r=refs(),falta=new Set(pendentes().map(l=>l.s)),L=await minhasFotos();
   L.forEach(f=>{if(!state.up[f.id]&&r.has(f.id))falta.add(r.get(f.id))});
-  const fora=state.svs.filter(s=>!s.on&&!falta.has(s.id)&&s.id!==state.svc&&!state.db[s.id].m.some(m=>m.st==='ras'||m.st==='fim')).map(s=>s.id);
+  const fora=state.svs.filter(s=>!s.on&&s.id!==state.svc&&(s.apg||!falta.has(s.id)&&!state.db[s.id].m.some(m=>m.st==='ras'||m.st==='fim'))).map(s=>s.id);
   const some=L.filter(f=>fora.includes(f.svc)||(!r.has(f.id)&&Date.now()-f.t>6e5&&!state.draft?.fotos.some(x=>x.id===f.id)));
   if(some.length)await fotos('readwrite',o=>{some.forEach(f=>o.delete(f.id))});
   if(fora.length){state.svs=state.svs.filter(s=>!fora.includes(s.id));fora.forEach(id=>{delete state.db[id];delete state.outros[id];Object.keys(state.sent).forEach(k=>{if(k.startsWith(id+'|'))delete state.sent[k]})});monta()}
@@ -475,7 +476,7 @@ async function sync(){
       if(r.motivo){mudou=state.motivo!==r.motivo;state.motivo=r.motivo;return}
       if(state.motivo){state.motivo='';mudou=true}
       const ok=new Set(r.aceitas.map(a=>a.join('|')));L.forEach(l=>{if(ok.has(l.k))state.sent[l.k]=l.h});
-      if(aplica(r))mudou=true;save();
+      if(aplica(r))mudou=true;if(curS()?.apg&&!digitando()){Object.assign(state,{r:'home',svc:null,tab:null,sub:null,draft:null});mudou=true}save();
       if(ok.size)continue;
       if(await enviaFotos())continue;
       break}
