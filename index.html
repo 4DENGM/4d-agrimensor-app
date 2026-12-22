@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>4D Agrimensor</title>
+<meta name="claude:search" content="Protótipo clicável do app de campo 4D Agrimensor, para celular. Ao abrir um serviço, a equipe escolhe entre Pontos, Levantamento e Implantação; vê pontos na lista e no mapa, abre a navegação, copia os pontos para a coletora, registra marcos com fotos, altura da antena e temporizador de rastreio com alarme, e cadastra bueiros, pontes, cercas ou postes com listas de escolha e fotos carimbadas com coordenadas. Visual escuro com laranja e modo claro para sol forte.">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="4D Agrimensor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--or:#f07a2a;--on:#121212;--bg:#0c0d0f;--s1:#16181c;--s2:#20232a;--ln:#2e323a;--ink:#ecebe7;--mu:#a6a59e;--ok:#46c07a;--wa:#f0c23a;--er:#f2655f;--bl:#5aa9ff;color-scheme:dark}
+html.sol{--or:#c4570c;--on:#fff;--bg:#fff;--s1:#f2f1ed;--s2:#e4e2dc;--ln:#bbb8b0;--ink:#0b0c0e;--mu:#44423d;--ok:#16703c;--wa:#8a5d00;--er:#b3261e;--bl:#0b5cc4;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{height:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);border-inline:1px solid var(--ln)}
+@media(max-width:541px){#app{border:0}}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--ln);background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px;flex:1;background:none;border:0;padding:0;text-align:left;cursor:pointer;min-height:44px}
+.lg{display:block;width:40px;flex:none;color:#fff;--lw:1.1}
+.lg svg{display:block;width:100%;height:auto;overflow:visible}
+html.sol .lg{filter:invert(1)}
+.brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.brand small{display:block;font-size:13px;color:var(--mu);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--s1);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--on)}
+.sync{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mu);padding:0 10px;height:32px;border-radius:99px;background:var(--s1);border:1px solid var(--ln);white-space:nowrap;flex:none}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.sync.p i{background:var(--wa);animation:pu .8s infinite alternate}
+@media(max-width:400px){.sync span{display:none}.sync{padding:0 8px}}
+@keyframes pu{to{opacity:.25}}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+main.fwd .pg{animation:inR .3s cubic-bezier(.2,.8,.2,1) backwards}
+main.bwd .pg{animation:inL .3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes inR{from{opacity:0;transform:translateX(28px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-28px)}}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ln);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav[hidden]{display:none}
+nav button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:var(--mu);cursor:pointer;position:relative;transition:color .15s}
+nav button[aria-current=true]{color:var(--or)}
+nav button[aria-current=true]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--or)}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:15px;margin:24px 0 10px;font-weight:800;color:var(--mu)}
+p{margin:0 0 12px}
+.mu{color:var(--mu)}.sm{font-size:13px}.num{font-variant-numeric:tabular-nums}
+.b{min-height:52px;border-radius:14px;border:1px solid var(--ln);background:var(--s1);font-weight:800;font-size:16px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;color:var(--ink);text-align:center;line-height:1.15}
+.bp{background:var(--or);border-color:var(--or);color:var(--on)}
+.bw{width:100%}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b,.row,.mod,.ph,.seg button{transition:transform .12s ease,background-color .15s,border-color .15s}
+.b:active,.row:active,.mod:active,.ph:active{transform:scale(.975)}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hero{position:relative;overflow:hidden;border-radius:20px;background:var(--s1);border:1px solid var(--ln);padding:22px 18px 18px;margin-bottom:16px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero>div{position:relative}
+.ct{fill:none;stroke:var(--ln);stroke-width:1}.ct.m{stroke:var(--or);stroke-width:1.6;opacity:.85}
+.svc h2{margin-bottom:2px}
+.pr{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;font-weight:700}
+.pr b{font-size:20px}
+.bar{height:8px;border-radius:9px;background:var(--s2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-radius:9px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.mini{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 14px;font-size:14px;color:var(--mu)}
+.mini b{color:var(--ink);font-size:16px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ok)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 10px}
+.bk{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 4px;margin-left:-4px;border:0;background:none;font-weight:800;color:var(--or);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+.mod{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:18px 14px 18px 16px;margin-bottom:12px;cursor:pointer;min-height:108px}
+.mod .ico{width:58px;height:58px;border-radius:16px;background:color-mix(in srgb,var(--or) 16%,transparent);color:var(--or);display:grid;place-items:center;flex:none}
+.mod .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.mod b{font-size:21px;line-height:1.15}
+.mod .go{color:var(--mu);flex:none}
+.mod .bar{margin-top:6px;height:6px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--s2);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:800;cursor:pointer;color:var(--mu);padding:0 8px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0005}
+.in{display:block;width:100%;min-height:54px;border-radius:12px;border:1px solid var(--ln);background-color:var(--bg);padding:12px 14px;font-size:17px;font-weight:700}
+textarea.in{min-height:110px;resize:vertical;font-weight:500;font-size:16px}
+select.in{appearance:none;-webkit-appearance:none;padding-right:46px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f07a2a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:20px}
+select.in:invalid{color:var(--mu);font-weight:600}
+select.in option{color:initial}
+.in:disabled{opacity:.7}
+.big{font-size:26px;font-weight:800;letter-spacing:.01em}
+label.f,div.f{display:block;font-weight:700;font-size:15px;margin:0 0 14px}
+label.f .in,div.f .seg{margin-top:6px}
+#q{margin-bottom:10px}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;min-height:68px}
+.rc{flex:1;display:flex;flex-direction:column;gap:1px}
+.rc b{font-size:17px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--or);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--or) 22%,transparent)}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+.ds{font-weight:800;font-size:15px;white-space:nowrap}
+.st{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--s2);color:var(--mu)}
+.st.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.st.ras{background:color-mix(in srgb,var(--wa) 20%,transparent);color:var(--wa)}
+.mk{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--s2);color:var(--mu);flex:none}
+.mk.ok{color:var(--ok)}.mk.ras{color:var(--wa)}.mk.fim{color:var(--er)}
+.st.fim{background:color-mix(in srgb,var(--er) 20%,transparent);color:var(--er)}
+.tmb{display:flex;gap:8px;margin-top:10px;width:100%}.tmb .b{flex:1;min-height:44px;font-size:15px}
+#tb{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--ln);background:var(--s1)}
+#tb[hidden]{display:none}
+#tb button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--wa) 60%,var(--ln));background:var(--bg);font-weight:800;font-size:14px;cursor:pointer;color:var(--ink)}
+#tb button.fim{border-color:var(--er);color:var(--er)}
+#tb svg{color:var(--wa)}
+.dur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dur .chip{border-radius:14px;min-height:52px}
+#al{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(24px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;background:#b3261e;animation:blink 1s steps(1) infinite}
+#al[hidden]{display:none}
+#al h2{font-size:24px;margin:0}
+#al .nm{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.02em}
+#al p{margin:0;font-weight:700;max-width:30em}
+#al .b{width:100%;max-width:420px;background:#fff;color:#111;border-color:transparent}
+#al .b.bp{background:#111;color:#fff}
+.stp{display:flex;gap:12px;align-items:flex-start;background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px}
+.stp.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--ln))}
+.stp.no{border-color:color-mix(in srgb,var(--er) 60%,var(--ln))}
+.stp .si{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--s2);color:var(--or)}
+.stp.ok .si{color:var(--ok)}.stp.no .si{color:var(--er)}
+.stp .sc{flex:1;min-width:0}.stp .sc b{display:block;font-size:16px}
+.stp .sc p{margin:3px 0 0;font-size:14px;color:var(--mu)}
+.stp .b{min-height:44px;font-size:15px;margin-top:10px}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px;background:var(--s2);color:var(--mu)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.no{background:color-mix(in srgb,var(--er) 18%,transparent);color:var(--er)}
+.pill.pe{background:color-mix(in srgb,var(--wa) 18%,transparent);color:var(--wa)}
+.ask{display:flex;gap:8px;margin-top:10px}.ask .b{flex:1;margin:0}
+.warnc{border-color:color-mix(in srgb,var(--wa) 60%,var(--ln));display:flex;gap:10px;align-items:center}
+.warnc svg{color:var(--wa);flex:none}
+@keyframes blink{50%{background:#f07a2a;color:#111}}
+.th{width:64px;height:52px;border-radius:10px;overflow:hidden;flex:none;position:relative;background:var(--s2);display:grid;place-items:center;color:var(--or)}
+.th img,.th .il{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tm{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;border-color:color-mix(in srgb,var(--wa) 50%,var(--ln))}
+.tm b{font-size:38px;font-weight:800;line-height:1.1;color:var(--wa)}
+.phs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ph{position:relative;aspect-ratio:4/3;border-radius:14px;border:2px dashed var(--ln);background:var(--s1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;overflow:hidden;text-align:center;padding:8px;font-weight:800;font-size:15px}
+.ph .sm{font-weight:600}
+.ph>svg:first-child{color:var(--or)}
+.ph img,.ph .il{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph.has{border-style:solid;border-color:var(--ok)}
+.ph img{animation:fi .35s ease backwards}
+@keyframes fi{from{opacity:0;transform:scale(1.04)}}
+.tag{position:absolute;left:6px;right:6px;bottom:6px;background:#000b;color:#fff;font-size:13px;font-weight:700;border-radius:8px;padding:3px 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm{margin:8px 0 0;display:grid;gap:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--ln);background:var(--s1);font-weight:700;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--or);color:var(--on);border-color:var(--or)}
+.cfg{display:flex;align-items:center;gap:12px}
+.cfg>div{flex:1;display:flex;flex-direction:column}
+.cfg b{font-size:18px}
+.cfg .b{min-height:44px;padding:0 14px;font-size:15px}
+.pos{display:flex;align-items:center;gap:12px}
+.pos>div{flex:1}
+.act{position:sticky;bottom:-28px;margin:22px -16px -28px;padding:14px 16px 16px;background:linear-gradient(transparent,var(--bg) 26%);display:grid;gap:8px;z-index:2}
+.okm{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--ok);min-height:52px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin:12px 0}
+.kv dt{color:var(--mu)}.kv dd{margin:0;font-weight:800;text-align:right}
+.navs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.navs .b{flex-direction:column;min-height:72px;font-size:14px;padding:6px;gap:4px}
+.navs .b svg{color:var(--or)}
+.map{width:100%;height:min(60vh,520px);display:block;border-radius:16px;background:var(--s1);border:1px solid var(--ln)}
+.mg{stroke:var(--mu);stroke-width:1.2;opacity:.55}
+.mt{fill:var(--mu);font-size:13px;font-weight:600}
+.ml{fill:var(--ink);font-size:13px;font-weight:800;paint-order:stroke;stroke:var(--s1);stroke-width:4px;stroke-linejoin:round}
+.mp{fill:var(--or);stroke:var(--s1);stroke-width:2}.mp.ok{fill:var(--ok)}
+.mm{fill:var(--ink);stroke:var(--s1);stroke-width:2}.mm.ok{fill:var(--ok)}.mm.ras{fill:var(--wa)}
+.mb{fill:var(--bl);stroke:var(--s1);stroke-width:2}
+.mu1{fill:#3d8bfd;stroke:#fff;stroke-width:3}.mu2{fill:#3d8bfd;opacity:.22}
+.hit{fill:transparent;cursor:pointer}
+.pre{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:230px;white-space:pre;margin:12px 0}
+.cred{margin-top:30px;padding-top:18px;border-top:1px solid var(--ln);display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mu)}
+.cred .lg{width:46px}
+.cred b{color:var(--ink)}
+.demo{margin-top:10px}
+.login{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+.login>.lg{width:150px;margin-bottom:22px;--lw:1.6}
+.login h1{font-size:40px}
+.sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh[hidden]{display:none}
+.shb{position:absolute;inset:0;background:#000b;animation:fd .2s ease}
+@keyframes fd{from{opacity:0}}
+.shp{position:relative;width:100%;max-width:540px;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.shp::before{content:"";display:block;width:44px;height:5px;border-radius:5px;background:var(--ln);margin:0 auto 14px}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+#ov{position:fixed;inset:0;z-index:30;overflow-y:auto;background:#000}
+#ov[hidden]{display:none}
+.warn{min-height:100%;max-width:540px;margin:0 auto;background:#f5b400;color:#111;padding:calc(26px + env(safe-area-inset-top,0px)) 20px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;transition:background-color .25s;animation:fd .2s ease}
+.warn.good{background:#1d7a45;color:#fff}
+.warn.bad{background:#b3261e;color:#fff}
+.warn h2{font-size:30px;line-height:1.08;margin:0}
+.warn p{margin:0}
+.warn .in{background-color:#fff;color:#111;border-color:#0003;font-size:30px;font-weight:800;text-align:center;letter-spacing:.02em}
+.warn textarea.in{font-size:16px;text-align:left;font-weight:500;letter-spacing:0}
+.warn .b{background:#ffffffd9;color:#111;border-color:transparent}
+.warn .bp{background:#111;color:#fff}
+.warn label.f{margin:0}
+.wk{display:grid;gap:2px;background:#0000001f;border-radius:14px;padding:12px 14px}
+.wk b{font-size:28px;line-height:1.1}
+.wm{font-weight:800;font-size:17px}
+.ck{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:40;width:max-content;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hd"><span class="brand"><b>4D Agrimensor</b></span></header>
+  <main id="v"><p>Carregando o 4D Agrimensor…</p></main>
+  <div id="tb" hidden aria-label="Temporizadores ativos"></div>
+  <nav id="tabs" hidden aria-label="Opções de trabalho"></nav>
+</div>
+<div id="al" hidden role="alertdialog" aria-live="assertive"></div>
+<div id="sh" class="sh" hidden><div class="shb" data-a="close"></div><div class="shp" id="shp" role="dialog" aria-modal="true"></div></div>
+<div id="ov" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(x,d=2)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const hm=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
+const dtf=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const pad=n=>String(n).padStart(2,'0');
+const parseH=v=>parseFloat(String(v||'').replace(',','.'));
+const fmtH=h=>h.toFixed(3).replace('.',',');
+const elapsed=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000));return [s/3600|0,(s/60|0)%60,s%60].map(pad).join(':')};
+
+const IC={
+pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+tri:'<path d="M12 3v3M8 6h8l-1 5H9zM12 11l-6 10M12 11l6 10M12 11v10"/>',
+drain:'<path d="M2 18h20M4 18V8h16v10"/><circle cx="9" cy="13" r="2.4"/><circle cx="15" cy="13" r="2.4"/>',
+bridge:'<path d="M2 15h20M4 15c2-6 14-6 16 0M6 15v5M18 15v5M12 9.5V15"/>',
+fence:'<path d="M5 21V7l2-3 2 3v14M15 21V7l2-3 2 3v14M3 11h18M3 17h18"/>',
+pole:'<path d="M12 3v18M6 6h12M8 10h8M9 21h6"/>',
+clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',
+next:'<path d="M9 5l7 7-7 7"/>',
+dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+nav:'<path d="M3 11l18-8-8 18-2-8z"/>',
+gps:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+cloud:'<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/>',
+timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+bat:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M7 10v4M11 10v4"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+const LOGO_D='M141.2 4.7L183.0 5.1M334.8 4.0L378.9 4.7M278.2 174.7L434.2 174.5M65.3 208.6L221.9 208.4M258.2 207.0L496.5 208.1M4.0 243.1L201.9 242.4M279.2 243.5L475.1 244.6M63.1 274.9L185.5 275.8M122.0 446.5L163.4 447.0M4.0 243.1L141.2 4.7M65.3 208.6L143.6 72.6M104.3 209.1L164.3 105.2M141.3 343.0L201.9 242.4M257.8 141.3L334.8 4.0M162.3 377.4L258.2 207.0M278.2 174.7L336.8 70.2M163.4 447.0L279.2 243.5M318.8 175.4L358.9 105.9M475.1 244.6L496.5 208.1M122.0 446.5L4.0 243.1M163.4 447.0L63.1 274.9M162.3 377.4L104.2 274.3M221.9 208.4L143.6 72.6M279.2 243.5L141.2 4.7M278.2 174.7L183.0 5.1M395.9 175.1L336.8 70.2M434.2 174.5L334.8 4.0M496.5 208.1L378.9 4.7';
+const logo=()=>`<svg viewBox="0 0 565 529" aria-hidden="true"><path d="${LOGO_D}" fill="none" stroke="currentColor" style="stroke-width:var(--lw,1.2)" vector-effect="non-scaling-stroke" stroke-linecap="round"/><image href="logo-4d.png" x="241.5" y="296.7" width="319" height="228"/></svg>`;
+
+/* ---------- geodésia ---------- */
+function utm(lat,lon,zone=21){
+  const a=6378137,f=1/298.257222101,e2=f*(2-f),ep=e2/(1-e2),k0=.9996,r=Math.PI/180;
+  const p=lat*r,l=lon*r,l0=(zone*6-183)*r,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);
+  const N=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep*c*c,A=c*(l-l0);
+  const M=a*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
+  const E=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep)*A**5/120)+5e5;
+  let Nn=k0*(M+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720));
+  if(lat<0)Nn+=1e7;
+  return{E,N:Nn};
+}
+const dist=(a,b)=>{const r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r,x=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+const fd=m=>m<1000?`${Math.round(m/10)*10} m`:`${nf(m/1000,1)} km`;
+const elev=(la,lo)=>520+14*Math.sin(la*900)+9*Math.cos(lo*700)+4*Math.sin((la+lo)*2600);
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* ---------- dados de exemplo ---------- */
+const SV=[
+  {id:'fe',nome:'Fazenda Exemplo',tipo:'Georreferenciamento de imóvel rural',reg:'Região de Campo Grande – MS',c:[-20.6120,-54.7420],nP:12,nM:8,sp:.012},
+  {id:'le',nome:'Loteamento Exemplo',tipo:'Locação de lotes e platô',reg:'Campo Grande – MS',c:[-20.4980,-54.6680],nP:16,nM:4,sp:.0035},
+  {id:'ev',nome:'Estrada Vicinal Exemplo',tipo:'Cadastro de drenagem',reg:'Região de Campo Grande – MS',c:[-20.4400,-54.8600],nP:9,nM:2,sp:.02}
+];
+const DESC={fe:['Vértice de divisa','Vértice de divisa','Apoio GNSS','Marco existente'],le:['Canto de lote','Canto de lote','Eixo de rua','Offset de lote'],ev:['Eixo da estrada','Bordo da pista','Bueiro existente','Apoio GNSS']};
+const mkP=(n,d,la,lo)=>({n,d,la,lo,...utm(la,lo),z:elev(la,lo)});
+const PTS={};
+SV.forEach((s,i)=>{const R=rng(i*97+11);PTS[s.id]=Array.from({length:s.nP},(_,k)=>{
+  let la,lo;
+  if(s.id==='ev'){const u=k/(s.nP-1)-.5;la=s.c[0]+u*s.sp*1.6;lo=s.c[1]+Math.sin(u*4)*s.sp*.25+(R()-.5)*.0006}
+  else if(s.id==='le'){la=s.c[0]+((k%4)-1.5)*s.sp*.5;lo=s.c[1]+((k/4|0)-1.5)*s.sp*.5}
+  else{la=s.c[0]+(R()-.5)*s.sp*2;lo=s.c[1]+(R()-.5)*s.sp*2}
+  return mkP(`P-${pad(k+1)}`,DESC[s.id][k%4],la,lo)})});
+const me=s=>({la:s.c[0]-s.sp*.55,lo:s.c[1]-s.sp*.35});
+/* Equipamentos: a equipe cadastra uma vez e eles aparecem na lista */
+const EQ0=[{id:'e1',ap:'GNSS 01',mod:'Receptor exemplo A',ser:''},{id:'e2',ap:'GNSS 02',mod:'Receptor exemplo B',ser:''}];
+const eqName=e=>e?[e.ap,e.mod].filter(Boolean).join(' · '):'—';
+/* Tipo de medida da altura: uma lista só, com os nomes do dia a dia */
+const METH={
+  eng:{n:'Engate rápido',d:'Do marco até a base do engate rápido.'},
+  cha:{n:'Chapinha de medição',d:'Do marco até a chapinha do receptor, com a trena esticada.'},
+  bast:{n:'Altura do bastão',d:'Altura lida no bastão (ex.: 2,000 m).'},
+  inc:{n:'Altura inclinada',d:'Do marco até a borda da antena, com a trena esticada.'},
+  fase:{n:'Centro de fase',d:'Altura já corrigida até o centro de fase.'}
+};
+
+/* O que pode ser levantado: cada categoria tem suas listas de escolha */
+const tub=d=>d.tipo==='Bueiro tubular',cel=d=>d.tipo==='Bueiro celular'||d.tipo==='Galeria',arame=d=>/Arame/.test(d.tipo||'');
+const CAT={
+  bu:{n:'Bueiros e galerias',um:'bueiro ou galeria',pre:'BU',ico:'drain',novo:'Novo bueiro ou galeria',F:[
+    {f:'tipo',l:'Tipo',o:['Bueiro tubular','Bueiro celular','Galeria','Boca de lobo','Caixa coletora','Outro'],req:1,rr:1},
+    {f:'lin',l:'Quantidade de linhas',o:['Simples','Duplo','Triplo','Quádruplo'],w:tub},
+    {f:'dia',l:'Diâmetro',o:['0,30','0,40','0,60','0,80','1,00','1,20','1,50','2,00','Outro'],t:v=>v==='Outro'?'Outro diâmetro':`Ø ${v} m`,w:tub,req:1,rr:1},
+    {f:'diaO',l:'Diâmetro medido (m)',num:1,w:d=>tub(d)&&d.dia==='Outro'},
+    {f:'lar',l:'Largura (m)',num:1,w:cel},{f:'alt',l:'Altura (m)',num:1,w:cel},
+    {f:'mat',l:'Material',o:['Concreto','PEAD','Metálico (chapa)','Alvenaria','Outro']},
+    {f:'est',l:'Estado',o:['Bom','Assoreado','Danificado','Obstruído','Sem boca/ala']}],
+    sum:x=>tub(x)?`Bueiro tubular ${(x.lin||'simples').toLowerCase()}${x.dia?` · Ø ${x.dia==='Outro'?(x.diaO||'?'):x.dia} m`:''}`:cel(x)?`${x.tipo}${x.lar?` · ${x.lar} × ${x.alt||'?'} m`:''}`:(x.tipo||'Item')},
+  po:{n:'Pontes e passagens',um:'ponte ou passagem',pre:'PO',ico:'bridge',novo:'Nova ponte ou passagem',F:[
+    {f:'tipo',l:'Tipo',o:['Ponte de concreto','Ponte de madeira','Ponte mista','Passagem molhada','Mata-burro'],req:1},
+    {f:'ext',l:'Extensão (m)',num:1},{f:'lar',l:'Largura (m)',num:1},
+    {f:'est',l:'Estado',o:['Bom','Regular','Ruim','Interditada']}],
+    sum:x=>`${x.tipo||'Item'}${x.ext?` · ${x.ext} m`:''}`},
+  ce:{n:'Cercas e divisas',um:'cerca ou divisa',pre:'CE',ico:'fence',novo:'Nova cerca ou divisa',F:[
+    {f:'tipo',l:'Tipo',o:['Arame liso','Arame farpado','Tela','Muro','Cerca elétrica','Cerca viva'],req:1,rr:1},
+    {f:'fios',l:'Número de fios',o:['3 fios','4 fios','5 fios','6 ou mais'],w:arame},
+    {f:'mour',l:'Mourão',o:['Madeira','Concreto','Eucalipto tratado','Metálico'],w:arame},
+    {f:'est',l:'Estado',o:['Bom','Precisa reparo','Caída']}],
+    sum:x=>`${x.tipo||'Item'}${x.fios?` · ${x.fios}`:''}`},
+  ps:{n:'Postes e redes',um:'poste ou rede',pre:'PS',ico:'pole',novo:'Novo poste ou rede',F:[
+    {f:'tipo',l:'Tipo',o:['Poste de energia','Poste de telefonia','Poste de iluminação','Transformador','Torre'],req:1},
+    {f:'mat',l:'Material',o:['Concreto','Madeira','Metálico']},
+    {f:'est',l:'Estado',o:['Bom','Inclinado','Danificado']}],
+    sum:x=>`${x.tipo||'Item'}${x.mat?` · ${x.mat}`:''}`},
+  ou:{n:'Outros itens',um:'item',pre:'IT',ico:'clip',novo:'Novo item',F:[
+    {f:'desc',l:'O que é',ph:'Ex.: poço, caixa d’água, porteira',req:1},
+    {f:'est',l:'Estado',o:['Bom','Regular','Ruim']}],
+    sum:x=>x.desc||'Item'}
+};
+
+function gps(ref,spread=.00005){const la=ref.la+(Math.random()-.5)*spread,lo=ref.lo+(Math.random()-.5)*spread;return{la,lo,...utm(la,lo),z:elev(la,lo)+(Math.random()-.5)*7,acc:3+Math.round(Math.random()*5),t:Date.now()}}
+function exPhoto(ref,t){return{id:'ex'+Math.random().toString(36).slice(2,8),...gps(ref),t,ex:1}}
+
+function initDB(){
+  const db={},today=new Date(),at=(h,m)=>{const d=new Date(today);d.setHours(h,m,0,0);return d.getTime()};
+  SV.forEach((s,i)=>{
+    const R=rng(i*31+5);
+    const m=Array.from({length:s.nM},(_,k)=>{const la=s.c[0]+(R()-.5)*s.sp*1.6,lo=s.c[1]+(R()-.5)*s.sp*1.6;return{n:`M-${pad(k+1)}`,la,lo,st:'pend',h0:'',h1:'',tipo:'',eq:'',ini:0,fim:0,obs:'',mot:'',f:{}}});
+    const done=(x,h0,a,b,c,d)=>{Object.assign(x,{st:'ok',tipo:'eng',eq:'e1',h0,h1:h0,ini:at(a,b),fim:at(c,d)});x.f={marco:exPhoto(x,at(a,b-5)),ras:exPhoto(x,at(a,b+2))}};
+    if(s.id==='fe'){done(m[0],'1,523',7,40,11,55);done(m[1],'1,498',8,10,12,25);m[1].obs='Marco a 2 m da cerca, lado esquerdo da porteira.';Object.assign(m[2],{st:'ras',tipo:'eng',eq:'e2',h0:'1,612',ini:Date.now()-47*60000,dur:60*60000});m[2].f={marco:exPhoto(m[2],Date.now()-50*60000)}}
+    if(s.id==='le')done(m[0],'1,550',7,15,9,20);
+    if(s.id==='ev')done(m[0],'1,580',7,30,10,0);
+    const b=[];
+    const bu=(id,o,ref,n)=>{const g=gps(ref,.0004);b.push({id,cat:'bu',tipo:'Bueiro tubular',lin:'Simples',dia:'',mat:'Concreto',est:'Bom',pc:'',obs:'',...o,la:g.la,lo:g.lo,z:g.z,acc:g.acc,fotos:Array.from({length:n},(_,j)=>exPhoto(g,at(9,10+j*2)))})};
+    if(s.id==='fe'){const P=PTS.fe;bu('BU-01',{dia:'0,80'},P[3],2);bu('BU-02',{lin:'Duplo',dia:'1,00',est:'Assoreado',pc:'P-07',obs:'Montante com acúmulo de areia, cerca de 30 cm. Fluxo da esquerda para a direita.'},P[6],3);bu('BU-03',{tipo:'Galeria',lar:'2,00',alt:'1,50',mat:'Alvenaria',est:'Danificado',obs:'Trinca na ala de jusante.'},P[9],2)}
+    if(s.id==='ev'){const P=PTS.ev;bu('BU-01',{lin:'Triplo',dia:'1,20',pc:'P-03'},P[2],3);bu('BU-02',{dia:'0,60',est:'Obstruído',obs:'Galhos na entrada.'},P[6],1)}
+    db[s.id]={m,b,cfg:s.id==='le'?null:{cat:'bu',fotos:true},loc:s.id==='le'?PTS.le.slice(0,6).map(p=>p.n):s.id==='fe'?['P-01','P-02','P-05']:[]};
+  });
+  return db;
+}
+
+/* ---------- estado ---------- */
+const state={v:7,setup:{},setupDone:false,r:'login',svc:null,tab:null,sub:null,view:'lista',q:'',sol:false,pend:0,fmt:'csv',sys:'utm',prep:{},draft:null,cfgD:null,db:null,eqs:EQ0.map(e=>({...e}))};
+const eqById=id=>state.eqs.find(e=>e.id===id);
+const PH={};
+const curS=()=>SV.find(s=>s.id===state.svc);
+const DB=()=>state.db[state.svc];
+const curM=()=>DB()?.m.find(m=>m.n===state.sub);
+const itemTxt=x=>(CAT[x.cat]||CAT.ou).sum(x);
+let shKind='';
+
+/* ---------- ilustrações (fotos de exemplo) ---------- */
+const ILL={
+  marco:()=>`<svg class="il" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="120" fill="#7a6650"/><rect width="160" height="46" fill="#93a16a"/><path d="M0 46Q40 40 80 47T160 44V60H0z" fill="#8a7559"/><path d="M0 76Q50 66 90 74T160 72V120H0z" fill="#5f4f3c"/><path d="M60 52h40l7 46H53z" fill="#c9c6bd"/><path d="M60 52h40l-5 7H65z" fill="#ebe8df"/><path d="M53 98h54l-4 4H57z" fill="#9e9a90"/><ellipse cx="80" cy="55" rx="13" ry="4.5" fill="#d18a3a"/><circle cx="80" cy="55" r="1.6" fill="#2a2a2a"/></svg>`,
+  ras:()=>`<svg class="il" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa8d6"/><stop offset="1" stop-color="#bcd9ec"/></linearGradient></defs><rect width="160" height="120" fill="url(#sk)"/><path d="M0 86Q60 80 160 88V120H0z" fill="#7d8a52"/><path d="M80 44L56 112M80 44L104 112M80 44V114" stroke="#d9b24a" stroke-width="3.5" stroke-linecap="round"/><rect x="72" y="40" width="16" height="7" rx="2" fill="#333"/><rect x="77.5" y="24" width="5" height="17" fill="#3a3a3a"/><ellipse cx="80" cy="22" rx="21" ry="6" fill="#f4f4f2"/><ellipse cx="80" cy="19.5" rx="12" ry="4" fill="#dcdcd8"/><rect x="93" y="52" width="14" height="19" rx="3" fill="#2d2d2d"/><rect x="95" y="55" width="10" height="6" rx="1" fill="#f07a2a"/></svg>`,
+  item:b=>{if(b.cat!=='bu')return '';const n=tub(b)?({Simples:1,Duplo:2,Triplo:3,'Quádruplo':4}[b.lin]||1):0;let o='';
+    if(n){const r=n>=3?10:14;for(let i=0;i<n;i++){const cx=80+(i-(n-1)/2)*(r*2+7);o+=`<circle cx="${cx}" cy="74" r="${r+3}" fill="#8d887e"/><circle cx="${cx}" cy="74" r="${r}" fill="#262626"/>`}}
+    else if(b.tipo==='Boca de lobo'||b.tipo==='Caixa coletora')o='<rect x="50" y="78" width="60" height="10" fill="#262626"/><path d="M50 78h60" stroke="#8d887e" stroke-width="3"/>';
+    else o='<rect x="52" y="56" width="56" height="36" fill="#262626"/><rect x="49" y="53" width="62" height="5" fill="#8d887e"/>';
+    return `<svg class="il" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="120" fill="#728652"/><rect width="160" height="38" fill="#a8c07c"/><path d="M18 46h124v50H18z" fill="#bdb8ad"/><path d="M18 46h124v6H18z" fill="#dad5ca"/>${o}<path d="M0 100Q80 92 160 100V120H0z" fill="#5c7a8a"/></svg>`}
+};
+const thumb=x=>{const f=x.fotos[0],u=f&&PH[f.id];return u?`<img src="${u}" alt="">`:(ILL.item(x)||ic((CAT[x.cat]||CAT.ou).ico,26))};
+
+/* ---------- foto com carimbo ---------- */
+async function stamp(file,label,g){
+  const src=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+    const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+    const fs=Math.max(14,Math.round(w/40)),bh=Math.round(fs*4.4);
+    x.fillStyle='rgba(12,13,15,.8)';x.fillRect(0,h-bh,w,bh);x.fillStyle='#f07a2a';x.fillRect(0,h-bh,Math.round(fs*.35),bh);
+    x.fillStyle='#fff';x.font=`800 ${fs}px Manrope, sans-serif`;x.fillText(`4D Agrimensor · ${label}`,fs,h-bh+fs*1.25);
+    x.font=`600 ${Math.round(fs*.88)}px Manrope, sans-serif`;
+    x.fillText(`E ${nf(g.E)}   N ${nf(g.N)}   Cota ${nf(g.z,1)} m`,fs,h-bh+fs*2.5);
+    x.fillStyle='#cfcfc9';x.fillText(`${dtf(g.t)} · ±${g.acc} m · SIRGAS 2000 / UTM 21S`,fs,h-bh+fs*3.65);
+    const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.84));
+    return URL.createObjectURL(blob);
+  }finally{URL.revokeObjectURL(src)}
+}
+
+/* ---------- arquivo para coletora ---------- */
+function fileItems(){const s=curS(),db=DB();return[...PTS[s.id],...db.m.map(m=>({n:m.n,d:'Marco a implantar',la:m.la,lo:m.lo,...utm(m.la,m.lo),z:elev(m.la,m.lo)}))]}
+function fileTxt(){
+  const s=curS(),L=fileItems(),f=state.fmt,g=state.sys==='geo',x=v=>esc(v);
+  if(f==='kml')return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(s.nome)}</name>\n${L.map(p=>`<Placemark><name>${x(p.n)}</name><description>${x(p.d)}</description><Point><coordinates>${p.lo.toFixed(8)},${p.la.toFixed(8)},${p.z.toFixed(3)}</coordinates></Point></Placemark>`).join('\n')}\n</Document></kml>`;
+  if(f==='gpx')return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="4D Agrimensor" xmlns="http://www.topografix.com/GPX/1/1">\n${L.map(p=>`<wpt lat="${p.la.toFixed(8)}" lon="${p.lo.toFixed(8)}"><ele>${p.z.toFixed(3)}</ele><name>${x(p.n)}</name><desc>${x(p.d)}</desc></wpt>`).join('\n')}\n</gpx>`;
+  const sep=f==='csv'?',':' ',q=v=>f==='txt'?String(v).replace(/\s+/g,'_'):v;
+  const head=f==='csv'?(g?'P,LAT,LON,H,D':'P,E,N,Z,D')+'\n':'';
+  return head+L.map(p=>[p.n,...(g?[p.la.toFixed(8),p.lo.toFixed(8)]:[p.E.toFixed(3),p.N.toFixed(3)]),p.z.toFixed(3),q(p.d)].join(sep)).join('\n');
+}
+
+/* ---------- utilidades de tela ---------- */
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+async function copy(t,msg){
+  try{await navigator.clipboard.writeText(t);toast(msg)}
+  catch{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();toast(ok?msg:'Não foi possível copiar aqui. Selecione o texto e copie.')}
+}
+function sheet(k,html){shKind=k;$('#shp').innerHTML=html;$('#sh').hidden=false}
+function closeSheet(){$('#sh').hidden=true;shKind=''}
+function queue(){state.pend++;hdr();setTimeout(()=>{state.pend=Math.max(0,state.pend-1);hdr()},2400)}
+function applySol(){document.documentElement.classList.toggle('sol',state.sol);$('meta[name=theme-color]').content=state.sol?'#ffffff':'#0c0d0f'}
+const navLinks=o=>{const ll=`${o.la.toFixed(7)},${o.lo.toFixed(7)}`;return[['Google Maps',`https://www.google.com/maps/dir/?api=1&destination=${ll}`],['Waze',`https://waze.com/ul?ll=${ll}&navigate=yes`],['Apple Mapas',`https://maps.apple.com/?daddr=${ll}`]].map(([t,u])=>`<a class="b" href="${u}" target="_blank" rel="noopener">${ic('nav',20)}<span>${t}</span></a>`).join('')};
+const cred=()=>`<footer class="cred"><span class="lg">${logo()}</span><span><b>Desenvolvido por 4D Engenharia e Agrimensura</b><br>Campo Grande – MS · Topografia, georreferenciamento e agrimensura</span></footer><p class="sm mu demo">Protótipo com dados de exemplo. Nesta prévia, o GPS e os downloads são simulados; as fotos usam a câmera ou a galeria do aparelho.</p>`;
+const ST={pend:'A implantar',ras:'Rastreando',fim:'Tempo concluído',ok:'Concluído'};
+/* temporizador de rastreio */
+const left=m=>Math.max(0,m.ini+m.dur-Date.now());
+const cd=ms=>{const s=Math.ceil(ms/1000);return [s/3600|0,(s/60|0)%60,s%60].map(pad).join(':')};
+const fdur=ms=>{const t=Math.round(ms/60000),h=t/60|0,mi=t%60;return h?`${h} h${mi?` ${mi} min`:''}`:`${mi} min`};
+const allM=()=>SV.flatMap(s=>state.db[s.id].m.map(m=>({s,m})));
+const mline=m=>m.st==='ok'?`Antena ${m.h0} m · ${hm(m.ini)} às ${hm(m.fim)}`:m.st==='ras'?`Faltam <span data-cd="${state.svc}|${m.n}">${cd(left(m))}</span> · termina às ${hm(m.ini+m.dur)}`:m.st==='fim'?`Tempo concluído às ${hm(m.ini+m.dur)} · conferir altura`:'Aguardando implantação';
+const MODS=[['pts','pin','Pontos'],['lev','drain','Levantamento'],['imp','tri','Implantação']];
+
+/* ---------- cabeçalho e abas ---------- */
+function hdr(){
+  const lg=state.r==='login',s=curS();
+  $('#hd').innerHTML=`<button class="brand" data-a="home" aria-label="Início"><span class="lg">${logo()}</span><span><b>4D Agrimensor</b><small>${lg?'Engenharia e Agrimensura':esc(s?s.nome:'Serviços')}</small></span></button>${lg?'':`<span class="sync ${state.pend?'p':''}" title="Envio de dados">${ic('cloud',18)}<i></i><span>${state.pend?`Enviando ${state.pend}`:'Sincronizado'}</span></span>`}<button class="ib" data-a="sol" aria-label="Modo Sol para tela sob sol forte" aria-pressed="${state.sol}">${ic('sun')}</button>${lg?'':`<button class="ib" data-a="user" aria-label="Conta">${ic('user')}</button>`}`;
+}
+function tabs(){
+  const n=$('#tabs');n.hidden=!(state.r==='svc'&&state.tab);
+  n.innerHTML=MODS.map(([k,i,t])=>`<button data-a="tab" data-v="${k}" aria-current="${state.tab===k}">${ic(i,24)}${t}</button>`).join('');
+}
+
+/* ---------- telas ---------- */
+function vLogin(){return `<form class="login" id="lf" novalidate><span class="lg">${logo()}</span><h1>4D Agrimensor</h1><p class="mu">Pontos, levantamento e implantação de marcos da 4D Engenharia e Agrimensura.</p><label class="f">E-mail cadastrado<input class="in" id="em" type="email" inputmode="email" autocomplete="email" placeholder="nome@empresa.com.br"></label><button class="b bp bw" type="submit">Receber link de acesso</button><p class="sm mu" style="margin-top:12px">Só entra quem o gestor cadastrou. Não existe cadastro aberto. Nesta prévia, qualquer e-mail entra.</p>${cred()}</form>`}
+
+function contours(){let o='';for(let i=0;i<14;i++){const r=24+i*17;let d='';for(let a=0;a<=6.3;a+=.18){const rr=r*(1+.13*Math.sin(3*a+i*.45)+.06*Math.cos(5*a-i*.2));d+=(a?'L':'M')+(330+Math.cos(a)*rr*1.25).toFixed(1)+' '+(34+Math.sin(a)*rr*.8).toFixed(1)}o+=`<path class="ct${i%5===4?' m':''}" d="${d}Z"/>`}return `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`}
+
+function vHome(){
+  const d=new Date(),h=d.getHours(),g=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  return `${setupLeft()?`<button class="card warnc row" data-a="setup" style="min-height:0">${ic('bell',24)}<span class="rc"><b>Celular não está pronto para o alarme</b><span class="sm mu">${setupLeft()} ${setupLeft()>1?'itens pendentes':'item pendente'} · toque para configurar</span></span><span class="go">${ic('next',22)}</span></button>`:''}<section class="hero">${contours()}<div><p class="sm mu">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${g}, equipe</h1><p class="mu" style="margin:0">${SV.length} serviços liberados para você</p></div></section>${SV.map(s=>{
+    const db=state.db[s.id],ok=db.m.filter(m=>m.st==='ok').length;
+    return `<button class="mod" data-a="svc" data-v="${s.id}"><span class="tx"><b>${esc(s.nome)}</b><span class="sm mu">${esc(s.tipo)} · ${esc(s.reg)}</span><span class="sm mu num" style="margin-top:6px">${PTS[s.id].length} pontos · ${db.b.length} itens levantados · ${ok} de ${s.nM} marcos</span>${state.prep[s.id]?`<span class="badge">${ic('check',16)} Salvo no aparelho</span>`:''}</span><span class="go">${ic('next',26)}</span></button>`}).join('')}${cred()}`;
+}
+
+/* Tela do serviço: escolha do trabalho */
+function vHub(){
+  const s=curS(),db=DB(),ok=db.m.filter(m=>m.st==='ok').length,nr=db.m.filter(m=>m.st==='ras').length,ras=nr?` · ${nr} ${nr===1?'temporizador ativo':'temporizadores ativos'}`:'',c=db.cfg;
+  const sub={
+    pts:[`${PTS[s.id].length} pontos · ${db.loc.length} locados`,'Navegar até o ponto e baixar para a coletora',db.loc.length/PTS[s.id].length],
+    lev:[c?`${CAT[c.cat].n} · ${db.b.filter(x=>x.cat===c.cat).length} itens`:'Ainda não configurado',c?(c.fotos?'Com fotos e coordenadas':'Sem fotos, só a posição'):'Escolha o que vai ser levantado',null],
+    imp:[`${ok} de ${db.m.length} marcos concluídos${ras}`,'Fotos, altura da antena e temporizador',ok/db.m.length]
+  };
+  return `<div class="top"><button class="bk" data-a="home">${ic('back',20)} Serviços</button></div>
+  <h1>${esc(s.nome)}</h1><p class="mu">${esc(s.tipo)} · ${esc(s.reg)}</p>
+  <h3>O que vamos fazer?</h3>
+  ${MODS.map(([k,i,t])=>`<button class="mod" data-a="tab" data-v="${k}"><span class="ico">${ic(i,30)}</span><span class="tx"><b>${t}</b><span class="sm" style="font-weight:700">${sub[k][0]}</span><span class="sm mu">${sub[k][1]}</span>${sub[k][2]!=null?`<span class="bar"><i style="width:${sub[k][2]*100}%"></i></span>`:''}</span><span class="go">${ic('next',26)}</span></button>`).join('')}
+  <button class="b bw" data-a="prep" data-v="${s.id}" style="margin-top:4px">${state.prep[s.id]?`<span class="badge">${ic('check',18)} Salvo no aparelho · funciona sem sinal</span>`:`${ic('dl',20)} Preparar para campo (usar sem sinal)`}</button>`;
+}
+
+const modHead=t=>{const s=curS();return `<div class="top"><button class="bk" data-a="hub">${ic('back',20)} ${esc(s.nome)}</button>${state.prep[s.id]?`<span class="badge">${ic('check',16)} Sem sinal OK</span>`:''}</div><h1>${t}</h1>`};
+
+function vSvc(){
+  if(!state.tab)return vHub();
+  if(state.tab==='lev'){if(!DB().cfg||state.sub==='cfg')return vCfg();if(state.sub)return vItem();return modHead('Levantamento')+vLev()}
+  if(state.tab==='imp'){if(state.sub)return vMarco();return modHead('Implantação')+vImp()}
+  return modHead('Pontos')+vPts();
+}
+
+function ptsList(){
+  const s=curS(),db=DB(),u=me(s),q=state.q.trim().toLowerCase();
+  const L=PTS[s.id].filter(p=>!q||p.n.toLowerCase().includes(q)||p.d.toLowerCase().includes(q));
+  if(!L.length)return `<p class="mu">Nenhum ponto com “${esc(state.q)}”.</p>`;
+  return L.map(p=>{const ok=db.loc.includes(p.n);return `<button class="row" data-a="pt" data-k="p" data-v="${p.n}"><span class="dot ${ok?'ok':''}"></span><span class="rc"><b>${p.n} <span class="sm mu">${esc(p.d)}</span></b><span class="num sm mu">E ${nf(p.E)} · N ${nf(p.N)} · ${nf(p.z,1)} m</span></span><span class="ds num">${fd(dist(u,p))}</span></button>`}).join('');
+}
+function vPts(){
+  const db=DB(),s=curS();
+  return `<div class="tools"><div class="seg" role="group" aria-label="Ver como"><button data-a="view" data-v="lista" aria-pressed="${state.view==='lista'}">Lista</button><button data-a="view" data-v="mapa" aria-pressed="${state.view==='mapa'}">Mapa</button></div><button class="b" data-a="dl">${ic('dl',20)} Coletora</button></div>
+  ${state.view==='mapa'?`<svg class="map" id="map" role="img" aria-label="Mapa dos pontos do serviço"></svg><p class="sm mu" style="margin-top:8px">Toque num ponto para navegar até ele.</p>`:`<input class="in" id="q" type="search" placeholder="Buscar ponto ou descrição" value="${esc(state.q)}" autocomplete="off"><p class="sm mu">${db.loc.length} de ${PTS[s.id].length} locados · distâncias a partir da sua posição</p><div id="pl">${ptsList()}</div>`}`;
+}
+
+function vImp(){
+  const db=DB(),ok=db.m.filter(m=>m.st==='ok').length;
+  return `<div class="card"><div class="pr" style="margin-top:0"><span>Marcos concluídos</span><b class="num">${ok} de ${db.m.length}</b></div><div class="bar"><i style="width:${ok/db.m.length*100}%"></i></div><p class="sm mu" style="margin:10px 0 0">Quantidade e nomes definidos pelo escritório.</p></div>
+  ${db.m.map(m=>`<button class="row" data-a="marco" data-v="${m.n}"><span class="mk ${m.st}">${ic('tri',24)}</span><span class="rc"><b>${m.n}</b><span class="sm mu num">${mline(m)}</span></span><span class="st ${m.st}">${ST[m.st]}</span></button>`).join('')}`;
+}
+
+function slot(o,k,t,h){
+  const f=o.f[k],url=f&&PH[f.id];
+  return `<label class="ph ${f?'has':''}"><input type="file" accept="image/*" capture="environment" data-ph="${k}" hidden>${f?`${url?`<img src="${url}" alt="${t}">`:ILL[k]()}<span class="tag num">${t} · ${hm(f.t)}</span>`:`${ic('cam',32)}<span>${t}</span><span class="sm mu">${h}</span>`}</label>`;
+}
+const pmeta=(t,f)=>f?`<span class="sm mu num">${t}: E ${nf(f.E)} · N ${nf(f.N)} · cota ${nf(f.z,1)} m · ±${f.acc} m</span>`:'';
+
+const mhint=m=>m.tipo?METH[m.tipo].d:'Escolha como a altura foi medida antes de iniciar o rastreio.';
+function vMarco(){
+  const m=curM();if(!m){state.sub=null;return vSvc()}
+  const u=utm(m.la,m.lo),dl=m.st!=='pend'?'disabled':'';
+  return `<div class="top"><button class="bk" data-a="back">${ic('back',20)} Implantação</button><span class="st ${m.st}">${ST[m.st]}</span></div>
+  <h1>${m.n}</h1><p class="mu num">Posição de projeto: E ${nf(u.E)} · N ${nf(u.N)}</p>
+  <div class="navs">${navLinks(m)}</div>
+  ${m.st==='ras'?`<div class="card tm"><span class="sm mu">${ic('timer',16)} Faltam</span><b class="num" data-cd="${state.svc}|${m.n}">${cd(left(m))}</b><div class="bar" style="width:100%;margin:6px 0"><i data-pg="${m.n}" style="width:${(1-left(m)/m.dur)*100}%"></i></div><span class="sm mu">Programado ${fdur(m.dur)} · início ${hm(m.ini)} · termina às ${hm(m.ini+m.dur)}</span><div class="tmb"><button class="b" data-a="tadd">+10 min</button><button class="b" data-a="tcancel">Cancelar</button></div></div>`:m.st==='fim'?`<div class="card tm" style="border-color:var(--er)"><span class="sm mu">${ic('bell',16)} Tempo concluído</span><b class="num" style="color:var(--er)">${hm(m.ini+m.dur)}</b><span class="sm mu">Programado ${fdur(m.dur)} · confira a altura antes de desligar</span></div>`:''}
+  <h3>Fotos</h3>
+  <div class="phs">${slot(m,'marco','Foto do marco','Chapa legível')}${slot(m,'ras','Foto do rastreio','Antena e tripé visíveis')}</div>
+  <div class="pm">${pmeta('Marco',m.f.marco)}${pmeta('Rastreio',m.f.ras)}</div>
+  <h3>Rastreio</h3>
+  <label class="f">Equipamento<select class="in" id="eq" ${dl} required><option value="">Escolha…</option>${state.eqs.map(e=>`<option value="${e.id}" ${m.eq===e.id?'selected':''}>${esc(eqName(e))}</option>`).join('')}${!eqById(m.eq)&&m.eq?`<option value="${esc(m.eq)}" selected>Equipamento removido</option>`:''}${dl?'':'<option value="__new">+ Cadastrar outro equipamento</option>'}</select></label>
+  <label class="f">Tipo de medida<select class="in" id="mt" ${dl} required><option value="">Escolha…</option>${Object.entries(METH).map(([k,o])=>`<option value="${k}" ${m.tipo===k?'selected':''}>${o.n}</option>`).join('')}</select><span class="sm mu" id="mth" style="display:block;margin-top:6px;font-weight:600">${mhint(m)}</span></label>
+  <label class="f">Altura da antena no início (m)<input class="in num big" id="h0" inputmode="decimal" placeholder="0,000" value="${esc(m.h0)}" autocomplete="off" ${dl}></label>
+  ${m.st==='ok'?`<dl class="kv num card"><dt>Altura no fim</dt><dd>${m.h1} m</dd><dt>Início</dt><dd>${hm(m.ini)}</dd><dt>Fim</dt><dd>${hm(m.fim)}</dd><dt>Tempo de rastreio</dt><dd>${elapsed(Date.now()-(m.fim-m.ini)).slice(0,5)} h</dd>${m.mot?`<dt>Motivo da diferença</dt><dd>${esc(m.mot)}</dd>`:''}</dl>`:''}
+  <label class="f">Observação<textarea class="in" id="obs" placeholder="Ex.: marco a 2 m da cerca, lado esquerdo da porteira">${esc(m.obs)}</textarea></label>
+  <div class="act">${m.st==='pend'?`<button class="b bp bw" data-a="ini">${ic('timer',20)} Iniciar temporizador</button>`:m.st==='ok'?`<p class="okm">${ic('check')} Concluído e enviado ao escritório</p>`:`<button class="b ${m.st==='fim'?'bp':''} bw" data-a="fim">${ic('warn',20)} Conferir altura e concluir</button>`}</div>`;
+}
+
+/* Levantamento: configuração */
+function vCfg(){
+  const s=curS(),has=!!DB().cfg;
+  if(!state.cfgD)state.cfgD={...(DB().cfg||{cat:'',fotos:true})};
+  const c=state.cfgD;
+  return `<div class="top"><button class="bk" data-a="${has?'back':'hub'}">${ic('back',20)} ${has?'Levantamento':esc(s.nome)}</button></div>
+  <h1>Configurar levantamento</h1><p class="mu">Defina uma vez para este serviço. Dá para mudar depois.</p>
+  <label class="f">O que vai ser levantado?<select class="in" id="cfgcat" required><option value="">Escolha…</option>${Object.entries(CAT).map(([k,o])=>`<option value="${k}" ${c.cat===k?'selected':''}>${o.n}</option>`).join('')}</select></label>
+  <div class="f">Vai fazer fotos de cada item?<div class="seg" role="group"><button data-a="cfgf" data-v="1" aria-pressed="${c.fotos}">Sim, com fotos</button><button data-a="cfgf" data-v="0" aria-pressed="${!c.fotos}">Sem fotos</button></div></div>
+  <div class="card sm" id="cfgtip">${cfgTip()}</div>
+  <div class="act"><button class="b bp bw" data-a="cfgok" id="cfgok" ${c.cat?'':'disabled'}>${has?'Salvar configuração':'Começar levantamento'}</button></div>`;
+}
+function cfgTip(){const c=state.cfgD;return c.fotos?`${ic('cam',18)} Cada foto sai com E, N, cota, data e a logo 4D no carimbo. A posição do item vem da primeira foto.`:`${ic('gps',18)} Sem fotos: em cada item o app registra a posição do celular com um toque.`}
+
+/* Levantamento: lista */
+function vLev(){
+  const db=DB(),c=db.cfg,C=CAT[c.cat],L=db.b.filter(x=>x.cat===c.cat),others=db.b.length-L.length;
+  return `<div class="card cfg"><span class="mk" style="color:var(--or)">${ic(C.ico,24)}</span><div><span class="sm mu">Levantando</span><b>${C.n}</b><span class="sm mu">${c.fotos?'Com fotos':'Sem fotos, só a posição'}</span></div><button class="b" data-a="cfg">Alterar</button></div>
+  <button class="b bp bw" data-a="newbu">${ic('plus')} ${C.novo}</button>
+  <h3>${L.length} ${L.length===1?'item cadastrado':'itens cadastrados'}</h3>
+  ${L.length?L.map(row).join(''):`<p class="mu">Nenhum item ainda. Toque em “${C.novo}”.</p>`}
+  ${others?`<p class="sm mu">Também neste serviço: ${others} ${others===1?'item':'itens'} de outras categorias.</p>`:''}`;
+}
+const row=x=>`<button class="row" data-a="bu" data-v="${esc(x.id)}"><span class="th">${thumb(x)}</span><span class="rc"><b>${esc(x.id)}</b><span class="sm">${esc(itemTxt(x))}</span><span class="sm mu num">${[x.mat,x.est||'estado não informado'].filter(Boolean).map(esc).join(' · ')} · ${x.fotos.length?`${x.fotos.length} ${x.fotos.length===1?'foto':'fotos'}`:'sem fotos'}</span></span><span class="go mu">${ic('next',20)}</span></button>`;
+
+/* Levantamento: cadastro do item, com listas de escolha */
+function fld(F,d){
+  if(F.w&&!F.w(d))return '';
+  const id='f-'+F.f;
+  if(F.o)return `<label class="f">${F.l}<select class="in" id="${id}" data-f="${F.f}" ${F.rr?'data-rr="1"':''} required><option value="">Escolha…</option>${F.o.map(o=>`<option value="${esc(o)}" ${d[F.f]===o?'selected':''}>${esc(F.t?F.t(o):o)}</option>`).join('')}</select></label>`;
+  return `<label class="f">${F.l}<input class="in num" id="${id}" data-f="${F.f}" ${F.num?'inputmode="decimal" placeholder="0,00"':`placeholder="${esc(F.ph||'')}"`} value="${esc(d[F.f]||'')}" autocomplete="off"></label>`;
+}
+function vItem(){
+  const d=state.draft;if(!d){state.sub=null;return vSvc()}
+  const C=CAT[d.cat]||CAT.ou,isNew=state.sub==='novo',fotos=DB().cfg.fotos||d.fotos.length,last=d.fotos[d.fotos.length-1];
+  return `<div class="top"><button class="bk" data-a="back">${ic('back',20)} Levantamento</button>${isNew?'':`<span class="st ok">Enviado</span>`}</div>
+  <h1>${esc(d.id)}</h1><p class="mu">${isNew?'Novo':'Editar'} · ${C.um}</p>
+  ${fotos?`<h3>Fotos com coordenada e cota</h3>
+  <div class="phs">${d.fotos.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Foto ${i+1}">`:(ILL.item(d)||ic(C.ico,36))}<span class="tag num">Foto ${i+1} · ${nf(f.z,1)} m</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="bu" hidden>${ic('cam',32)}<span>${d.fotos.length?'Mais uma foto':'Tirar foto'}</span><span class="sm mu">${d.cat==='bu'?'Montante, jusante, detalhe':'Visão geral e detalhe'}</span></label></div>
+  <div class="pm">${pmeta('Última foto',last)}</div>`:`<h3>Posição</h3>
+  <div class="card pos"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><div>${d.la?`<b class="num">E ${nf(d.E)} · N ${nf(d.N)}</b><br><span class="sm mu num">Cota ${nf(d.z,1)} m · ±${d.acc} m</span>`:'<b>Posição ainda não registrada</b><br><span class="sm mu">Fique ao lado do item e toque no botão.</span>'}</div></div>
+  <button class="b bw" data-a="pos">${ic('gps',20)} ${d.la?'Atualizar posição':'Registrar posição aqui'}</button>`}
+  <h3>Dados do item</h3>
+  <div id="flds">${C.F.map(F=>fld(F,d)).join('')}</div>
+  <label class="f">Ponto medido na coletora (opcional)<input class="in" data-f="pc" id="f-pc" value="${esc(d.pc)}" placeholder="Ex.: P-07" autocomplete="off"></label>
+  <label class="f">Observação<textarea class="in" data-f="obs" id="f-obs" placeholder="${d.cat==='bu'?'Assoreamento, trincas, sentido do fluxo, acesso…':'Descreva o que achar importante…'}">${esc(d.obs)}</textarea></label>
+  <p class="sm mu">A cota do celular serve para localizar o item. Para cota de projeto, meça com o GNSS e informe o nome do ponto acima.</p>
+  <div class="act"><button class="b bp bw" data-a="savebu">${ic('check')} Salvar ${esc(d.id)}</button></div>`;
+}
+
+/* ---------- mapa ---------- */
+let mapRO;
+function drawMap(){
+  const svg=$('#map');if(!svg)return;const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;
+  const s=curS(),db=DB(),u={...me(s)};Object.assign(u,utm(u.la,u.lo));
+  const it=[...PTS[s.id].map(p=>({...p,k:'p',c:db.loc.includes(p.n)?'ok':''})),...db.m.map(m=>({n:m.n,la:m.la,lo:m.lo,...utm(m.la,m.lo),k:'m',c:m.st})),...db.b.filter(b=>b.la).map(b=>({n:b.id,la:b.la,lo:b.lo,...utm(b.la,b.lo),k:'b',c:''}))];
+  const all=[...it,u],Es=all.map(p=>p.E),Ns=all.map(p=>p.N);
+  const x0=Math.min(...Es),x1=Math.max(...Es),y0=Math.min(...Ns),y1=Math.max(...Ns);
+  const sc=Math.min((w-80)/Math.max(x1-x0,50),(h-90)/Math.max(y1-y0,50)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const X=E=>w/2+(E-cx)*sc,Y=N=>h/2+10-(N-cy)*sc;
+  const step=[50,100,200,250,500,1000,2000,5000].find(v=>v*sc>=110)||5000;
+  let o='';
+  const eA=Math.ceil((cx-w/2/sc)/step)*step,eB=cx+w/2/sc,nA=Math.ceil((cy-h/2/sc)/step)*step,nB=cy+h/2/sc;
+  for(let e=eA;e<eB;e+=step)for(let n=nA;n<nB;n+=step){const px=X(e),py=Y(n);o+=`<path class="mg" d="M${px-6} ${py}h12M${px} ${py-6}v12"/>`}
+  for(let e=eA;e<eB;e+=step){const px=X(e);if(px>40&&px<w-60)o+=`<text class="mt" x="${px}" y="20" text-anchor="middle">${nf(e,0)}</text>`}
+  for(let n=nA;n<nB;n+=step){const py=Y(n);if(py>40&&py<h-40)o+=`<text class="mt" x="8" y="${py-6}">${nf(n,0)}</text>`}
+  o+=`<g transform="translate(${w-28},${h-58})"><path d="M0 -16L8 8L0 3L-8 8Z" fill="var(--or)"/><text class="ml" y="26" text-anchor="middle">N</text></g>`;
+  const sb=step*sc;o+=`<g transform="translate(14,${h-18})"><path d="M0 -6V0H${sb}V-6" fill="none" stroke="var(--ink)" stroke-width="2"/><text class="ml" x="${sb+8}" y="0">${step} m</text></g>`;
+  it.forEach(p=>{const px=X(p.E),py=Y(p.N);
+    const mk=p.k==='p'?`<circle class="mp ${p.c}" cx="${px}" cy="${py}" r="7"/>`:p.k==='m'?`<path class="mm ${p.c}" d="M${px} ${py-10}L${px+9} ${py+6}H${px-9}Z"/>`:`<rect class="mb" x="${px-7}" y="${py-7}" width="14" height="14" rx="3"/>`;
+    o+=`<g data-a="pt" data-k="${p.k}" data-v="${esc(p.n)}">${mk}<text class="ml" x="${px+11}" y="${py+5}">${esc(p.n)}</text><circle class="hit" cx="${px}" cy="${py}" r="22"/></g>`});
+  o+=`<circle class="mu2" cx="${X(u.E)}" cy="${Y(u.N)}" r="18"/><circle class="mu1" cx="${X(u.E)}" cy="${Y(u.N)}" r="7"/><text class="ml" x="${X(u.E)}" y="${Y(u.N)+36}" text-anchor="middle">Você</text>`;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=o;
+}
+
+/* ---------- folhas ---------- */
+function find(k,id){
+  const db=DB();
+  if(k==='m'){const m=db.m.find(x=>x.n===id);return m&&{n:m.n,d:`Marco · ${ST[m.st]}`,la:m.la,lo:m.lo,...utm(m.la,m.lo),z:elev(m.la,m.lo)}}
+  if(k==='b'){const b=db.b.find(x=>x.id===id);return b&&{n:b.id,d:itemTxt(b),la:b.la,lo:b.lo,...utm(b.la,b.lo),z:b.z}}
+  return PTS[state.svc].find(p=>p.n===id);
+}
+function ptSheet(k,id){
+  const p=find(k,id);if(!p)return;const s=curS(),db=DB(),loc=db.loc.includes(p.n);
+  sheet('pt',`<h2>${esc(p.n)}</h2><p class="mu">${esc(p.d)}${k==='p'?` · ${loc?'Locado':'A locar'}`:''}</p>
+  <dl class="kv num"><dt>E</dt><dd>${nf(p.E,3)}</dd><dt>N</dt><dd>${nf(p.N,3)}</dd><dt>Cota</dt><dd>${nf(p.z,3)} m</dd><dt>Latitude</dt><dd>${p.la.toFixed(7)}</dd><dt>Longitude</dt><dd>${p.lo.toFixed(7)}</dd><dt>Distância de você</dt><dd>${fd(dist(me(s),p))}</dd></dl>
+  <h3 style="margin-top:8px">Ir até o ponto</h3><div class="navs">${navLinks(p)}</div>
+  <div class="two" style="margin-top:8px"><button class="b" data-a="copyc" data-k="${k}" data-v="${esc(p.n)}">${ic('copy',20)} Copiar</button>${k==='p'?`<button class="b ${loc?'':'bp'}" data-a="loc" data-v="${p.n}">${loc?'Desmarcar':`${ic('check',20)} Marcar locado`}</button>`:k==='m'?`<button class="b bp" data-a="marco" data-v="${esc(p.n)}">Abrir ficha</button>`:`<button class="b bp" data-a="bu" data-v="${esc(p.n)}">Abrir cadastro</button>`}</div>
+  <p class="sm mu" style="margin-top:12px">SIRGAS 2000 · UTM fuso 21S</p>`);
+}
+function dlSheet(){
+  const s=curS(),f=state.fmt,geoOnly=f==='kml'||f==='gpx';
+  sheet('dl',`<h2>Baixar para a coletora</h2><p class="mu">${PTS[s.id].length} pontos e ${DB().m.length} marcos de ${esc(s.nome)}</p>
+  <label class="f">Formato<select class="in" id="fmt">${[['csv','CSV (P, E, N, Z, D)'],['txt','TXT separado por espaço'],['kml','KML (Google Earth)'],['gpx','GPX (GPS de navegação)']].map(([k,t])=>`<option value="${k}" ${f===k?'selected':''}>${t}</option>`).join('')}</select></label>
+  ${geoOnly?'<p class="sm mu">KML e GPX usam latitude e longitude.</p>':`<label class="f">Coordenadas<select class="in" id="sys"><option value="utm" ${state.sys==='utm'?'selected':''}>UTM fuso 21S (E, N)</option><option value="geo" ${state.sys==='geo'?'selected':''}>Geográficas (latitude, longitude)</option></select></label>`}
+  <pre class="pre" id="dlp">${esc(fileTxt())}</pre>
+  <button class="b bp bw" data-a="copydl">${ic('copy',20)} Copiar arquivo</button>
+  <p class="sm mu" style="margin-top:10px">No app final, este botão baixa o arquivo ${s.id}_pontos.${f}. Nesta prévia ele copia o conteúdo.</p>`);
+}
+function userSheet(){
+  sheet('user',`<h2>Equipe de campo 01</h2><p class="mu">campo01@empresa.com.br · perfil Campo (exemplo)</p>
+  <button class="b bw" data-a="sol" aria-pressed="${state.sol}">${ic('sun',20)} ${state.sol?'Desligar':'Ligar'} Modo Sol</button>
+  <button class="b bw" data-a="eqs" style="margin-top:8px">${ic('tri',20)} Equipamentos da equipe (${state.eqs.length})</button>
+  <button class="b bw" data-a="setup" style="margin-top:8px">${ic('gear',20)} Configurar celular para o alarme ${setupLeft()?`<span class="pill pe">${setupLeft()} pendente${setupLeft()>1?'s':''}</span>`:`<span class="pill ok">Pronto</span>`}</button>
+  <div class="card" style="margin-top:12px"><b>Acesso</b><p class="mu sm" style="margin:4px 0 0">Seu e-mail foi cadastrado pelo gestor. Para incluir outra pessoa, fale com o escritório.</p></div>
+  <button class="b bw" data-a="logout">Sair</button>
+  <button class="b bw" data-a="reset" style="margin-top:8px;font-size:14px;min-height:44px">Restaurar dados de exemplo</button>`);
+}
+
+function eqSheet(){
+  sheet('eqnew',`<h2>Cadastrar equipamento</h2><p class="mu">Digite uma vez. Depois ele aparece na lista de todas as fichas.</p>
+  <label class="f">Marca e modelo<input class="in" id="eqmod" placeholder="Ex.: CHC i73, Trimble R12i, Emlid RS3" autocomplete="off"></label>
+  <label class="f">Nome na empresa (opcional)<input class="in" id="eqap" placeholder="Ex.: GNSS 03" autocomplete="off"></label>
+  <label class="f">Número de série (opcional)<input class="in num" id="eqser" placeholder="Ex.: 3215478" autocomplete="off"></label>
+  <button class="b bp bw" data-a="eqsave">${ic('check',20)} Salvar equipamento</button>
+  <p class="sm mu" style="margin-top:10px">No app final, o escritório também cadastra os equipamentos e eles aparecem para toda a equipe.</p>`);
+  setTimeout(()=>$('#eqmod')?.focus(),80);
+}
+function eqList(){
+  sheet('eqs',`<h2>Equipamentos da equipe</h2><p class="mu">Aparecem na lista de equipamento da ficha do marco.</p>
+  ${state.eqs.length?state.eqs.map(e=>`<div class="row" style="cursor:default"><span class="mk" style="color:var(--or)">${ic('tri',22)}</span><span class="rc"><b>${esc(e.ap||e.mod)}</b><span class="sm mu">${esc(e.ap?e.mod:'')}${e.ser?` · S/N ${esc(e.ser)}`:''}</span></span><button class="b" style="min-height:44px;font-size:14px" data-a="eqdel" data-v="${e.id}">Remover</button></div>`).join(''):'<p class="mu">Nenhum equipamento cadastrado.</p>'}
+  <button class="b bp bw" data-a="eqnew" style="margin-top:6px">${ic('plus',20)} Cadastrar equipamento</button>`);
+}
+
+/* ---------- aviso da antena ---------- */
+function warn(){
+  const m=curM(),chk=(f,t)=>`<span>${f?'✓':'○'} ${t}</span>`;
+  $('#ov').innerHTML=`<div class="warn" id="wb" role="alertdialog" aria-labelledby="wt">${ic('warn',60)}<h2 id="wt">CONFERIR ALTURA DA ANTENA ANTES DE DESLIGAR O EQUIPAMENTO</h2><p>Com o receptor ainda ligado, meça de novo a altura e digite abaixo.</p>
+  <div class="wk"><span>Altura no início · ${m.n}</span><b class="num">${m.h0} m</b><span class="sm">${METH[m.tipo].n} · ${esc(eqName(eqById(m.eq)))}</span></div>
+  <label class="f">Altura medida agora (m)<input class="in num" id="h1" inputmode="decimal" placeholder="0,000" autocomplete="off"></label>
+  <p class="wm" id="wm">Digite a altura para liberar o encerramento.</p>
+  <label class="f" id="wmot" hidden>Motivo da diferença<textarea class="in" id="mot" placeholder="Ex.: tripé acomodou no solo; medida refeita"></textarea></label>
+  <button class="b bp bw" data-a="wok" id="wok" disabled>Confirmar e encerrar</button>
+  <button class="b bw" data-a="wno">Voltar ao rastreio</button>
+  <div class="ck">${chk(m.f.marco,'Foto do marco')}${chk(m.f.ras,'Foto do rastreio')}</div></div>`;
+  $('#ov').hidden=false;setTimeout(()=>$('#h1')?.focus(),60);
+}
+function wcheck(){
+  const m=curM(),a=parseH(m.h0),b=parseH($('#h1').value),wb=$('#wb'),wm=$('#wm'),mot=$('#wmot'),ok=$('#wok');
+  if(!(b>0)){wb.className='warn';wm.textContent='Digite a altura para liberar o encerramento.';mot.hidden=true;ok.disabled=true;return}
+  const d=Math.round(Math.abs(a-b)*1000);
+  if(d<=3){wb.className='warn good';wm.textContent=d?`Confere. Diferença de ${d} mm, dentro da tolerância de 3 mm.`:'Confere. Mesma altura do início.';mot.hidden=true;ok.disabled=false}
+  else{wb.className='warn bad';wm.textContent=`Diferença de ${d} mm. Meça de novo antes de desligar ou explique o motivo.`;mot.hidden=false;ok.disabled=$('#mot').value.trim().length<5}
+}
+
+/* ---------- ações ---------- */
+async function takePhoto(k,file){
+  const s=curS();
+  try{
+    let ref,label;
+    if(k==='bu'){const d=state.draft;ref=d.fotos.length?d.fotos[0]:(d.la?d:gps(me(s),.004));label=d.id}
+    else{const m=curM();ref=m;label=`${m.n} · ${k==='marco'?'marco':'rastreio'}`}
+    const g=gps(ref,k==='bu'&&state.draft.fotos.length?.00003:.00005);
+    const url=await stamp(file,label,g),id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    PH[id]=url;const meta={id,...g};
+    if(k==='bu'){const d=state.draft;d.fotos.push(meta);if(d.fotos.length===1)Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
+    else{curM().f[k]=meta;queue()}
+    R();toast('Foto salva com E, N e cota');
+  }catch(e){toast('Não foi possível ler essa foto. Tente outra.')}
+}
+function newDraft(){
+  const db=DB(),cat=db.cfg.cat,C=CAT[cat],n=db.b.filter(x=>x.id.startsWith(C.pre+'-')).reduce((a,x)=>Math.max(a,parseInt(x.id.slice(3))||0),0)+1;
+  const d={id:`${C.pre}-${pad(n)}`,cat,pc:'',obs:'',fotos:[]};C.F.forEach(F=>d[F.f]='');return d;
+}
+function saveBu(){
+  const d=state.draft,db=DB(),C=CAT[d.cat]||CAT.ou;
+  const miss=C.F.find(F=>F.req&&(!F.w||F.w(d))&&!String(d[F.f]||'').trim());
+  if(miss){toast(`Escolha: ${miss.l}`);$('#f-'+miss.f)?.focus();return}
+  if(!d.la){const g=gps(me(curS()),.004);Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
+  const i=db.b.findIndex(x=>x.id===d.id);if(i<0)db.b.push(d);else db.b[i]=d;
+  state.draft=null;state.sub=null;queue();R(1);toast(`${d.id} salvo`);
+}
+function prep(id){
+  if(state.prep[id]){toast('Este serviço já está salvo no aparelho');return}
+  toast('Baixando pontos, fichas e mapa…');
+  setTimeout(()=>{state.prep[id]=true;R();toast('Pronto. Funciona mesmo sem sinal.')},1300);
+}
+
+const A={
+  home:()=>{if(state.r==='login')return;Object.assign(state,{r:'home',svc:null,tab:null,sub:null,draft:null,cfgD:null});R(1)},
+  svc:v=>{Object.assign(state,{r:'svc',svc:v,tab:null,sub:null,q:'',draft:null,cfgD:null});R(1)},
+  hub:()=>{Object.assign(state,{tab:null,sub:null,draft:null,cfgD:null});R(1)},
+  tab:v=>{Object.assign(state,{tab:v,sub:null,draft:null,cfgD:null});R(1)},
+  back:()=>{Object.assign(state,{sub:null,draft:null,cfgD:null});R(1)},
+  view:v=>{state.view=v;R()},
+  pt:(v,el)=>ptSheet(el.dataset.k||'p',v),
+  dl:()=>dlSheet(),
+  copydl:()=>copy(fileTxt(),`Arquivo ${state.fmt.toUpperCase()} copiado`),
+  copyc:(v,el)=>{const p=find(el.dataset.k,v);copy(`${p.n}  E ${p.E.toFixed(3)}  N ${p.N.toFixed(3)}  (${p.la.toFixed(7)}, ${p.lo.toFixed(7)})`,'Coordenada copiada')},
+  loc:v=>{const l=DB().loc,i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1);queue();R();ptSheet('p',v)},
+  prep:v=>prep(v),
+  user:()=>userSheet(),
+  sol:()=>{state.sol=!state.sol;applySol();hdr();if(shKind==='user')userSheet();if($('#map'))drawMap()},
+  logout:()=>{closeSheet();Object.assign(state,{r:'login',svc:null,tab:null,sub:null,draft:null});R(1)},
+  marco:v=>{closeSheet();state.tab='imp';state.sub=v;R(1)},
+  eqs:()=>eqList(),
+  eqnew:()=>eqSheet(),
+  eqsave:()=>{const mod=$('#eqmod').value.trim();if(!mod){toast('Digite a marca e o modelo');$('#eqmod').focus();return}
+    const e={id:'e'+Date.now().toString(36),mod,ap:$('#eqap').value.trim(),ser:$('#eqser').value.trim()};state.eqs.push(e);
+    const m=state.r==='svc'&&state.tab==='imp'?curM():null;if(m&&m.st==='pend')m.eq=e.id;
+    closeSheet();R();toast(`${eqName(e)} cadastrado`)},
+  eqdel:v=>{const e=eqById(v);state.eqs=state.eqs.filter(x=>x.id!==v);eqList();if(state.sub)R();toast(`${eqName(e)} removido da lista`)},
+  ini:()=>{const m=curM(),h=parseH(m.h0);if(!eqById(m.eq)){toast('Escolha o equipamento');$('#eq')?.focus();return}if(!METH[m.tipo]){toast('Escolha o tipo de medida');$('#mt')?.focus();return}if(!(h>.05&&h<5)){toast('Informe a altura da antena antes de iniciar');$('#h0')?.focus();return}m.h0=fmtH(h);queue();timerSheet(m)},
+  tset:v=>startTimer(+v),
+  tgo:()=>{const h=parseInt($('#th').value||'0',10)||0,mi=parseInt($('#tm2').value||'0',10)||0,t=h*60+mi;if(t<1){toast('Informe o tempo');$('#th').focus();return}startTimer(t)},
+  tadd:()=>{const m=curM();if(m&&m.st==='ras'){m.dur+=10*60000;R();toast(`${m.n}: +10 min · termina às ${hm(m.ini+m.dur)}`)}},
+  tcancel:()=>{const m=curM();if(m&&m.st==='ras'){m.st='pend';m.ini=0;m.dur=0;R();toast(`Temporizador de ${m.n} cancelado`)}},
+  tgo2:(v,el)=>{const [sid,n]=v.split('|');Object.assign(state,{r:'svc',svc:sid,tab:'imp',sub:n,draft:null,cfgD:null});closeSheet();R(1)},
+  alok:()=>{const a=alarms[0];stopAlarm();if(!a)return;Object.assign(state,{r:'svc',svc:a.s,tab:'imp',sub:a.n,draft:null,cfgD:null});closeSheet();R(1);warn()},
+  aloff:()=>{stopAlarm();R()},
+  fim:()=>warn(),
+  wno:()=>{$('#ov').hidden=true},
+  wok:()=>{const m=curM(),b=parseH($('#h1').value),bad=$('#wb').classList.contains('bad');m.h1=fmtH(b);m.mot=bad?$('#mot').value.trim():'';m.fim=Date.now();m.st='ok';$('#ov').hidden=true;queue();R();toast(`${m.n} concluído. Pode desligar o equipamento.`)},
+  cfg:()=>{state.cfgD=null;state.sub='cfg';R(1)},
+  cfgf:v=>{state.cfgD.fotos=v==='1';document.querySelectorAll('[data-a=cfgf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#cfgtip').innerHTML=cfgTip()},
+  cfgok:()=>{const c=state.cfgD;if(!c.cat){toast('Escolha o que vai ser levantado');return}DB().cfg={...c};Object.assign(state,{cfgD:null,sub:null});R(1);toast(`Levantamento de ${CAT[c.cat].n.toLowerCase()} pronto`)},
+  newbu:()=>{state.draft=newDraft();state.sub='novo';R(1)},
+  bu:v=>{closeSheet();const b=DB().b.find(x=>x.id===v);if(!b)return;state.tab='lev';state.draft=JSON.parse(JSON.stringify(b));state.sub=v;R(1)},
+  pos:()=>{const d=state.draft,g=gps(d.la?d:me(curS()),d.la?.00003:.004);Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc});R();toast('Posição registrada')},
+  savebu:()=>saveBu(),
+  close:()=>closeSheet()
+};
+
+/* ---------- render com transição ---------- */
+let lastKey='',lastDepth=0;
+const depth=()=>state.r==='login'?0:state.r==='home'?1:!state.tab?2:!state.sub?3:4;
+function R(top){
+  const v=$('#v'),y=v.scrollTop,key=[state.r,state.svc,state.tab,state.sub].join('|'),dp=depth(),moved=key!==lastKey;
+  hdr();tabs();tbar();if(typeof save==='function')save();
+  v.innerHTML=`<div class="pg">${state.r==='login'?vLogin():state.r==='setup'?vSetup():state.r==='home'?vHome():vSvc()}</div>`;
+  if(moved){v.classList.remove('fwd','bwd');void v.offsetWidth;if(lastKey)v.classList.add(dp>=lastDepth?'fwd':'bwd')}
+  lastKey=key;lastDepth=dp;
+  v.scrollTop=top||moved?0:y;
+  if(mapRO){mapRO.disconnect();mapRO=null}
+  const map=$('#map');if(map){mapRO=new ResizeObserver(drawMap);mapRO.observe(map)}
+  if(state.r==='login'){$('#lf').addEventListener('submit',e=>{e.preventDefault();const em=$('#em').value.trim()||'campo01@empresa.com.br';toast(`Link de acesso enviado para ${em}`);setTimeout(()=>{state.r=state.setupDone?'home':'setup';R(1)},900)})}
+}
+
+document.addEventListener('click',e=>{audioInit();const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(!f)return;e.preventDefault();f(el.dataset.v,el)});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){state.q=t.value;$('#pl').innerHTML=ptsList()}
+  else if(t.id==='h0'){const m=curM();if(m)m.h0=t.value}
+  else if(t.id==='obs'){const m=curM();if(m)m.obs=t.value}
+  else if(t.id==='h1'||t.id==='mot')wcheck();
+  else if(t.dataset.f&&state.draft)state.draft[t.dataset.f]=t.value;
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='eq'){const m=curM();if(!m)return;if(t.value==='__new'){t.value=m.eq||'';eqSheet()}else m.eq=t.value}
+  else if(t.id==='mt'){const m=curM();if(m){m.tipo=t.value;$('#mth').textContent=mhint(m)}}
+  else if(t.id==='cfgcat'){state.cfgD.cat=t.value;$('#cfgok').disabled=!t.value}
+  else if(t.id==='fmt'){state.fmt=t.value;dlSheet()}
+  else if(t.id==='sys'){state.sys=t.value;dlSheet()}
+  else if(t.dataset.f&&state.draft){state.draft[t.dataset.f]=t.value;if(t.dataset.rr){const C=CAT[state.draft.cat]||CAT.ou;$('#flds').innerHTML=C.F.map(F=>fld(F,state.draft)).join('')}}
+  if(t.dataset.ph&&t.files&&t.files[0]){takePhoto(t.dataset.ph,t.files[0]);t.value=''}
+  if(t.id==='obs'&&curM())queue();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#al').hidden)stopAlarm();else if(!$('#ov').hidden)$('#ov').hidden=true;else closeSheet()}});
+/* ---------- temporizador, alarme e barra de temporizadores ---------- */
+let AC,alInt,alStop,wl,tapped=false;const alarms=[];
+addEventListener('pointerdown',e=>{if(e.isTrusted)tapped=true},true);
+const vib=p=>{try{if(tapped)navigator.vibrate?.(p)}catch{}};
+function audioInit(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch{}}
+function beep(){if(!AC)return;try{if(AC.state!=='running')AC.resume();const t=AC.currentTime;[0,.2,.4].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.18)})}catch{}}
+function keepAwake(){const on=allM().some(x=>x.m.st==='ras');try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{});else if(!on&&wl){wl.release();wl=null}}catch{}}
+function timerSheet(m){
+  const P=[[1,'1 min (teste)'],[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[240,'4 h']];
+  sheet('timer',`<h2>Tempo de rastreio · ${m.n}</h2><p class="mu">Quando o tempo acabar, o celular toca um alarme e a tela pisca com o nome do marco.</p>
+  <div class="dur">${P.map(([v,t])=>`<button class="chip" data-a="tset" data-v="${v}">${t}</button>`).join('')}</div>
+  <h3>Outro tempo</h3><div class="two"><label class="f">Horas<input class="in num" id="th" inputmode="numeric" placeholder="0" autocomplete="off"></label><label class="f">Minutos<input class="in num" id="tm2" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
+  <button class="b bp bw" data-a="tgo">${ic('timer',20)} Iniciar contagem</button>
+  ${setupLeft()?`<button class="card warnc row" data-a="setup" style="min-height:0;margin-top:12px">${ic('warn',22)}<span class="rc"><b>Celular não está pronto para o alarme</b><span class="sm mu">Assim ele só toca com o app aberto e a tela ligada. Toque para configurar.</span></span></button>`:''}`);
+}
+function startTimer(min){const m=curM();if(!m)return;audioInit();Object.assign(m,{st:'ras',ini:Date.now(),dur:min*60000});closeSheet();queue();keepAwake();R();toast(`${m.n}: contagem de ${fdur(m.dur)} · termina às ${hm(m.ini+m.dur)}`)}
+function showAlarm(){
+  if(!alarms.length)return;const a=alarms[0],s=SV.find(x=>x.id===a.s),m=state.db[a.s].m.find(x=>x.n===a.n);
+  $('#al').innerHTML=`${ic('bell',56)}<h2>TEMPO DE RASTREIO CONCLUÍDO</h2><div class="nm">${alarms.map(x=>esc(x.n)).join(' · ')}</div><p>${esc(s.nome)} · programado ${fdur(m.dur)} · terminou às ${hm(m.ini+m.dur)}</p><p>Confira a altura da antena antes de desligar o equipamento.</p><button class="b bp" data-a="alok">${ic('warn',20)} Conferir altura de ${esc(a.n)}</button><button class="b" data-a="aloff">Silenciar</button>`;
+  $('#al').hidden=false;
+  if(!alInt){beep();vib([400,200,400]);alInt=setInterval(()=>{beep();vib([400,200,400])},1600);clearTimeout(alStop);alStop=setTimeout(()=>{clearInterval(alInt);alInt=null},120000)}
+}
+function stopAlarm(){clearInterval(alInt);alInt=null;clearTimeout(alStop);vib(0);$('#al').hidden=true;alarms.length=0}
+function tbar(){
+  const L=allM().filter(x=>x.m.st==='ras'||x.m.st==='fim'),b=$('#tb');
+  b.hidden=state.r==='login'||!L.length;
+  b.innerHTML=L.map(({s,m})=>`<button data-a="tgo2" data-v="${s.id}|${m.n}" class="${m.st}">${ic(m.st==='fim'?'bell':'timer',18)}${m.n}${SV.length>1&&s.id!==state.svc?` · ${esc(s.nome.split(' ')[0])}`:''} · <span class="num" ${m.st==='ras'?`data-cd="${s.id}|${m.n}"`:''}>${m.st==='ras'?cd(left(m)):'fim'}</span></button>`).join('');
+}
+setInterval(()=>{
+  let changed=false;
+  allM().forEach(({s,m})=>{if(m.st==='ras'&&left(m)<=0){m.st='fim';alarms.push({s:s.id,n:m.n});notifyEnd(s,m);changed=true}});
+  document.querySelectorAll('[data-cd]').forEach(e=>{const [sid,n]=e.dataset.cd.split('|'),m=state.db[sid]?.m.find(x=>x.n===n);if(m&&m.st==='ras')e.textContent=cd(left(m))});
+  document.querySelectorAll('[data-pg]').forEach(e=>{const m=curM();if(m&&m.st==='ras')e.style.width=(1-left(m)/m.dur)*100+'%'});
+  if(changed){keepAwake();R();showAlarm()}
+},1000);
+
+/* ---------- Preparar o celular (configuração do alarme) ---------- */
+const PLAT=(()=>{const u=navigator.userAgent;return /iPad|iPhone|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(u)?'and':'pc'})();
+const inFrame=(()=>{try{return window.top!==window}catch{return true}})();
+const isInst=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;if(state.r==='setup')R()});
+addEventListener('appinstalled',()=>{state.setup.inst='ok';if(state.r==='setup')R()});
+const S=state;
+function stNotif(){if(!('Notification' in window))return 'na';const p=Notification.permission;if(p==='granted')return 'ok';if(inFrame)return 'na';return p==='denied'?'no':''}
+function steps(){
+  const u=S.setup,L=[];
+  L.push({k:'inst',i:'phone',t:'Instalar na tela inicial',st:isInst()?'ok':inFrame?'na':(u.inst||''),
+    d:PLAT==='ios'?'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Abra sempre pelo ícone 4D.':PLAT==='and'?'Toque em Instalar. O 4D Agrimensor ganha ícone próprio, como um aplicativo.':'Use o ícone de instalar na barra de endereço do navegador.',
+    w:'Sem instalar, o aviso não chega com a tela bloqueada.',btn:BIP?'Instalar agora':'Ver como instalar',a:'sinst'});
+  L.push({k:'notif',i:'bell',t:'Permitir notificações',st:stNotif(),d:'O aviso de fim do rastreio chega mesmo com a tela bloqueada ou com outro app aberto.',
+    w:stNotif()==='no'?(PLAT==='ios'?'Bloqueado. Libere em Ajustes › Notificações › 4D Agrimensor.':'Bloqueado. Libere em Configurações › Apps › 4D Agrimensor › Notificações.'):'',btn:'Permitir',a:'snotif'});
+  L.push({k:'som',i:'vol',t:'Testar o alarme',st:u.som||'',d:'Toca o som, vibra e pisca a tela por 3 segundos, igual ao fim do rastreio.',
+    w:u.som==='no'?(PLAT==='ios'?'Aumente o volume e desligue o modo silencioso (chave na lateral do iPhone). Depois teste de novo.':'Aumente o volume e desative o Não perturbe. Depois teste de novo.'):'',btn:u.som?'Testar de novo':'Testar alarme',a:'stest',ask:u.somAsk&&!u.som});
+  L.push({k:'tela',i:'sun',t:'Manter a tela ligada no rastreio',st:u.tela||'',d:'A tela não apaga enquanto houver temporizador ativo, assim o alarme toca na hora.',btn:'Ativar',a:'swake'});
+  L.push({k:'loc',i:'pin',t:'Permitir localização',st:u.loc||'',d:'Para gravar coordenadas nas fotos e mostrar a distância até os pontos.',btn:'Permitir',a:'sloc'});
+  if(PLAT!=='pc')L.push({k:'aj',i:PLAT==='and'?'bat':'gear',t:PLAT==='and'?'Liberar o uso de bateria':'Liberar no modo Foco',st:u.aj||'',
+    d:PLAT==='and'?'Configurações › Apps › 4D Agrimensor › Bateria › “Sem restrições”. Assim o Android não fecha o app no meio do rastreio.':'Ajustes › Foco › Não perturbe › Apps › adicione o 4D Agrimensor, para o aviso tocar mesmo no Foco.',
+    btn:'Já fiz',a:'saj'});
+  return L;
+}
+const setupLeft=()=>steps().filter(x=>x.st===''||x.st==='no').length;
+const PL={ok:['ok','Pronto'],no:['no','Precisa de ajuste'],na:['','Nesta prévia não'],'':['pe','Pendente']};
+function vSetup(){
+  const L=steps(),ok=L.filter(x=>x.st==='ok').length;
+  return `<div class="top">${S.setupDone?`<button class="bk" data-a="sback">${ic('back',20)} Voltar</button>`:'<span></span>'}</div>
+  <h1>Preparar o celular</h1><p class="mu">Configuração de uma vez só, para o alarme do rastreio funcionar em qualquer aparelho.</p>
+  <div class="card"><div class="pr" style="margin-top:0"><span>Itens prontos</span><b class="num">${ok} de ${L.length}</b></div><div class="bar"><i style="width:${ok/L.length*100}%"></i></div>
+  <button class="b bp bw" data-a="sall" style="margin-top:12px">${ic('gear',20)} Configurar tudo</button><p class="sm mu" style="margin:8px 0 0">O celular vai perguntar cada permissão. Toque em <b>Permitir</b> em todas.</p></div>
+  ${inFrame?`<p class="sm mu">Neste link de prévia o navegador bloqueia instalação, notificações e localização. No app instalado elas funcionam.</p>`:''}
+  ${L.map(x=>`<div class="stp ${x.st}"><span class="si">${ic(x.st==='ok'?'check':x.i,22)}</span><div class="sc"><b>${x.t}<span class="pill ${PL[x.st][0]}">${PL[x.st][1]}</span></b><p>${x.d}</p>${x.w?`<p style="color:${x.st==='no'?'var(--er)':'var(--wa)'};font-weight:700">${x.w}</p>`:''}
+  ${x.ask?`<p style="font-weight:800;color:var(--ink)">Ouviu o alarme?</p><div class="ask"><button class="b bp" data-a="ssom" data-v="ok">Ouvi</button><button class="b" data-a="ssom" data-v="no">Não ouvi</button></div>`:x.st!=='ok'&&x.st!=='na'||x.k==='som'?`<button class="b bw" data-a="${x.a}">${x.btn}</button>`:''}</div></div>`).join('')}
+  <button class="b bp bw" data-a="sdone" style="margin-top:6px">${setupLeft()?'Continuar mesmo assim':'Começar a usar'}</button>
+  ${setupLeft()?`<p class="sm mu" style="margin-top:8px;text-align:center">Com itens pendentes, o alarme só toca com o app aberto e a tela ligada.</p>`:''}`;
+}
+function instSheet(){
+  sheet('inst',`<h2>Instalar o 4D Agrimensor</h2>${PLAT==='ios'?`<ol class="mu" style="padding-left:20px;line-height:1.6"><li>Abra o link do app no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (quadrado com seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li><li>Feche o Safari e abra pelo ícone <b>4D</b>.</li></ol>`:PLAT==='and'?`<ol class="mu" style="padding-left:20px;line-height:1.6"><li>Abra o link do app no <b>Chrome</b>.</li><li>Toque nos <b>três pontinhos</b> no canto de cima.</li><li>Toque em <b>Instalar app</b> (ou Adicionar à tela inicial).</li><li>Abra pelo ícone <b>4D</b>.</li></ol>`:`<p class="mu">No Chrome ou Edge, clique no ícone de instalar na barra de endereço.</p>`}
+  <p class="sm mu">${inFrame?'Neste link de prévia a instalação não fica disponível. No app final o celular oferece a instalação sozinho.':'Depois de instalado, este item fica verde sozinho.'}</p><button class="b bw" data-a="close">Entendi</button>`);
+}
+async function wakeTest(){if(!navigator.wakeLock){S.setup.tela=inFrame?'na':'no';return}try{const l=await navigator.wakeLock.request('screen');S.setup.tela='ok';l.release()}catch{S.setup.tela=inFrame?'na':'no'}}
+function locTest(){return new Promise(res=>{if(!navigator.geolocation){S.setup.loc='na';return res()}navigator.geolocation.getCurrentPosition(()=>{S.setup.loc='ok';res()},e=>{S.setup.loc=inFrame?'na':'no';res()},{timeout:8000,maximumAge:60000})})}
+async function notifReq(){if(!('Notification' in window))return;if(Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}}
+function testAlarm(){
+  audioInit();$('#al').innerHTML=`${ic('bell',56)}<h2>TESTE DO ALARME</h2><div class="nm">M-00</div><p>É assim que o aviso aparece quando o tempo do rastreio acabar.</p>`;$('#al').hidden=false;
+  beep();vib([400,200,400]);const i=setInterval(()=>{beep();vib([300])},900);
+  setTimeout(()=>{clearInterval(i);if(!alarms.length)$('#al').hidden=true;S.setup.somAsk=1;S.setup.som='';R()},3000);
+}
+Object.assign(A,{
+  setup:()=>{closeSheet();if(S.r!=='setup')S.ret={r:S.r,svc:S.svc,tab:S.tab,sub:S.sub};S.r='setup';R(1)},
+  sback:()=>{const r=S.ret&&S.ret.r!=='login'?S.ret:{r:'home',svc:null,tab:null,sub:null};Object.assign(S,r);S.ret=null;R(1)},
+  sinst:async()=>{if(BIP){BIP.prompt();try{const r=await BIP.userChoice;if(r.outcome==='accepted')S.setup.inst='ok'}catch{}BIP=null;R()}else instSheet()},
+  snotif:async()=>{await notifReq();if(stNotif()!=='ok'&&!inFrame&&'Notification' in window&&Notification.permission==='denied')toast('Notificações bloqueadas: libere nos ajustes do celular');R()},
+  stest:()=>testAlarm(),
+  ssom:v=>{S.setup.som=v;S.setup.somAsk=0;R()},
+  swake:async()=>{await wakeTest();R();toast(S.setup.tela==='ok'?'Tela ligada durante o rastreio: ativado':'Não foi possível manter a tela ligada aqui')},
+  sloc:async()=>{toast('Buscando sua posição…');await locTest();R()},
+  saj:()=>{S.setup.aj='ok';R()},
+  sall:async()=>{const n=notifReq();testAlarm();await n;await wakeTest();await locTest();R();toast('Pronto. Responda se ouviu o alarme.')},
+  sdone:()=>{const first=!S.setupDone;S.setupDone=true;if(first||!S.ret)Object.assign(S,{r:'home',svc:null,tab:null,sub:null});else{Object.assign(S,S.ret)}S.ret=null;R(1);if(setupLeft())toast('Você pode terminar depois em Conta › Configurar celular')},
+});
+function notifyEnd(s,m){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const t=`Tempo de rastreio concluído · ${m.n}`,o={body:`${s.nome} · confira a altura da antena antes de desligar o equipamento.`,tag:`${s.id}-${m.n}`,renotify:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',vibrate:[400,200,400,200,400]};
+  if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});
+  else try{new Notification(t,o)}catch{}
+}
+/* app instalável: funciona sem internet e mostra notificações */
+if('serviceWorker' in navigator&&!inFrame&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* dados guardados no aparelho entre uma abertura e outra */
+const KEY='agr4d-v7';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+function loadSaved(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}}
+addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{audioInit();keepAwake()}});
+A.reset=()=>{try{localStorage.removeItem(KEY)}catch{}location.reload()};
+
+const boot=d=>{if(!(d&&d.db))d=loadSaved();if(d&&d.v===7&&d.db)Object.assign(state,d,{pend:0});if(!state.db)state.db=initDB();applySol();R(1)};
+window.claude?.hot?.snapshot?.(()=>state);
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
