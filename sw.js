@@ -1,5 +1,5 @@
 /* 4D Agrimensor — service worker: funciona sem internet e mostra as notificações do alarme */
-const CACHE = 'agr4d-v2';
+const CACHE = 'agr4d-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'logo-4d.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -10,14 +10,16 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-/* Página: tenta a rede primeiro (para receber atualizações) e usa a cópia salva sem sinal.
+/* Página: tenta a rede primeiro (para receber atualizações) e usa a cópia salva sem sinal ou com sinal fraco (4 s).
    Demais arquivos (ícones, fonte): cópia salva primeiro. */
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); return res; })
-      .catch(() => caches.match('index.html')));
+    const rede = fetch(r).then(res => { if (res.ok && !res.redirected) { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); } return res; });
+    const salva = () => caches.match('index.html');
+    e.waitUntil(rede.catch(() => {}));
+    e.respondWith(Promise.race([rede.then(res => res.ok ? res : salva().then(s => s || res)), new Promise(ok => setTimeout(ok, 4000)).then(salva).then(s => s || rede)]).catch(() => salva()));
     return;
   }
   e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
