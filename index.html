@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>4D Agrimensor</title>
-<meta name="description" content="App de campo da 4D Engenharia e Agrimensura: pontos, levantamento e implantação de marcos.">
+<meta name="description" content="App de campo da 4D Agrimensura: pontos, levantamento e implantação de marcos.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0d0f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -550,7 +550,7 @@ function sheet(k,html){shKind=k;$('#shp').innerHTML=html;$('#sh').hidden=false}
 function closeSheet(){$('#sh').hidden=true;shKind=''}
 function applySol(){document.documentElement.classList.toggle('sol',state.sol);$('meta[name=theme-color]').content=state.sol?'#ffffff':'#0c0d0f'}
 const navLinks=o=>{const ll=`${o.la.toFixed(7)},${o.lo.toFixed(7)}`;return[['Google Maps',`https://www.google.com/maps/dir/?api=1&destination=${ll}`],['Waze',`https://waze.com/ul?ll=${ll}&navigate=yes`],['Apple Mapas',`https://maps.apple.com/?daddr=${ll}`]].map(([t,u])=>`<a class="b" href="${u}" target="_blank" rel="noopener">${ic('nav',20)}<span>${t}</span></a>`).join('')};
-const cred=()=>`<footer class="cred"><span class="lg">${logo()}</span><span><b>Desenvolvido por 4D Engenharia e Agrimensura</b><br>Campo Grande – MS · Topografia, georreferenciamento e agrimensura</span></footer>`;
+const cred=()=>`<footer class="cred"><span class="lg">${logo()}</span><span><b>Desenvolvido por 4D Agrimensura</b><br>Campo Grande – MS · Topografia, georreferenciamento e agrimensura</span></footer>`;
 const ST={pend:'A implantar',ras:'Rastreando',fim:'Tempo concluído',ok:'Concluído'};
 /* temporizador de rastreio */
 const left=m=>Math.max(0,m.ini+m.dur-Date.now());
@@ -564,7 +564,7 @@ const MODS=[['pts','pin','Pontos'],['lev','drain','Levantamento'],['imp','tri','
 function hdr(){
   const lg=state.r==='login',s=curS(),n=lg?0:pendentes().length+nFoto;
   const tx=state.motivo?'Bloqueado':rede==='sem'||!navigator.onLine?(n?`Sem sinal · ${n}`:'Sem sinal'):n?`Enviando ${n}`:'Sincronizado';
-  $('#hd').innerHTML=`<button class="brand" data-a="home" aria-label="Início"><span class="lg">${logo()}</span><span><b>4D Agrimensor</b><small>${lg?'Engenharia e Agrimensura':esc(s?s.nome:state.op?.empresa||'Serviços')}</small></span></button>${lg?'':`<button class="sync ${n||state.motivo||rede==='sem'?'p':''}" data-a="sinc" title="Toque para enviar agora" style="font:inherit;font-size:13px;font-weight:700;cursor:pointer">${ic('cloud',18)}<i></i>${n?`<em class="num">${n}</em>`:''}<span>${tx}</span></button>`}<button class="ib" data-a="sol" aria-label="Modo Sol para tela sob sol forte" aria-pressed="${state.sol}">${ic('sun')}</button>${lg?'':`<button class="ib" data-a="user" aria-label="Conta">${ic('user')}</button>`}`;
+  $('#hd').innerHTML=`<button class="brand" data-a="home" aria-label="Início"><span class="lg">${logo()}</span><span><b>4D Agrimensor</b><small>${lg?'4D Agrimensura':esc(s?s.nome:state.op?.empresa||'Serviços')}</small></span></button>${lg?'':`<button class="sync ${n||state.motivo||rede==='sem'?'p':''}" data-a="sinc" title="Toque para enviar agora" style="font:inherit;font-size:13px;font-weight:700;cursor:pointer">${ic('cloud',18)}<i></i>${n?`<em class="num">${n}</em>`:''}<span>${tx}</span></button>`}<button class="ib" data-a="sol" aria-label="Modo Sol para tela sob sol forte" aria-pressed="${state.sol}">${ic('sun')}</button>${lg?'':`<button class="ib" data-a="user" aria-label="Conta">${ic('user')}</button>`}`;
 }
 function tabs(){
   const n=$('#tabs');n.hidden=!(state.r==='svc'&&state.tab);
