@@ -172,6 +172,15 @@ label.f .in,div.f .seg{margin-top:6px}
 .cfg b{font-size:18px}
 .cfg .b{min-height:44px;padding:0 14px;font-size:15px}
 .pos{display:flex;align-items:center;gap:12px}
+.pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.pts label.f{font-size:14px;margin-bottom:12px}
+.pts select.in{padding:12px 34px 12px 12px;font-size:16px;background-position:right 10px center;background-size:18px}
+.cg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;margin:2px 0 0;padding:12px 14px;border-radius:12px;background:var(--s2)}
+.cg.g1{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.cg.g2{background:color-mix(in srgb,var(--wa) 20%,transparent);color:var(--wa)}.cg.g3{background:color-mix(in srgb,var(--er) 18%,transparent);color:var(--er)}
+.pb{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}
+.pb .ph{aspect-ratio:1;font-size:13px;padding:6px}
+.pb .in{min-height:46px;padding:9px 34px 9px 12px;font-size:15px;margin-top:6px;background-position:right 10px center;background-size:18px}
+.pb .lk2{background:none;border:0;padding:0;min-height:40px;margin-top:2px;font-weight:700;font-size:14px;color:var(--mu);text-decoration:underline;cursor:pointer}
 .pos>div{flex:1}
 .act{position:sticky;bottom:-28px;margin:22px -16px -28px;padding:14px 16px 16px;background:linear-gradient(transparent,var(--bg) 26%);display:grid;gap:8px;z-index:2}
 .okm{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--ok);min-height:52px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ok) 14%,transparent)}
@@ -236,8 +245,10 @@ label.f .in,div.f .seg{margin-top:6px}
 <div id="sh" class="sh" hidden><div class="shb" data-a="close"></div><div class="shp" id="shp" role="dialog" aria-modal="true"></div></div>
 <div id="ov" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="vistoria.js?v=1"></script>
 <script>
 {
+const VIS=window.VIS;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(x,d=2)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -511,17 +522,17 @@ const thumb=x=>{const f=x.fotos[0],u=f&&PH[f.id];return u?`<img src="${u}" alt="
 const semFoto=()=>`${ic('img',30)}<span class="sm mu">Foto já enviada</span>`;
 
 /* ---------- foto com carimbo ---------- */
-async function stamp(file,label,g,s){
+async function stamp(file,label,g,s,vis){
   const src=URL.createObjectURL(file);
   try{
     const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
     const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
     const fs=Math.max(14,Math.round(w/40)),bh=Math.round(fs*4.4);
-    x.fillStyle='rgba(12,13,15,.8)';x.fillRect(0,h-bh,w,bh);x.fillStyle='#f07a2a';x.fillRect(0,h-bh,Math.round(fs*.35),bh);
-    x.fillStyle='#fff';x.font=`800 ${fs}px Manrope, sans-serif`;x.fillText(`4D Agrimensor · ${label}`,fs,h-bh+fs*1.25);
+    x.fillStyle='rgba(12,13,15,.8)';x.fillRect(0,h-bh,w,bh);x.fillStyle=vis?'#4fb3c4':'#f07a2a';x.fillRect(0,h-bh,Math.round(fs*.35),bh);
+    x.fillStyle='#fff';x.font=`800 ${fs}px Manrope, sans-serif`;x.fillText(vis?label:`4D Agrimensor · ${label}`,fs,h-bh+fs*1.25);
     x.font=`600 ${Math.round(fs*.88)}px Manrope, sans-serif`;
-    x.fillText(g.la==null?'SEM COORDENADA (GPS sem posição)':`E ${nf(g.E)}   N ${nf(g.N)}   Cota ${zt(g.z)}`,fs,h-bh+fs*2.5);
+    x.fillText(g.la==null?'SEM COORDENADA (GPS sem posição)':`E ${nf(g.E)}   N ${nf(g.N)}${vis?'':`   Cota ${zt(g.z)}`}`,fs,h-bh+fs*2.5);
     x.fillStyle='#cfcfc9';x.fillText(`${dtf(g.t)}${g.la==null?'':` · ±${g.acc} m · SIRGAS 2000 / UTM ${FZ(s)}S`}`,fs,h-bh+fs*3.65);
     const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.84));
     if(!blob)throw new Error('imagem');return blob;
@@ -541,7 +552,7 @@ function fileTxt(){
 
 /* ---------- utilidades de tela ---------- */
 let tt;
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2600,m.length*60))}
 async function copy(t,msg){
   try{await navigator.clipboard.writeText(t);toast(msg)}
   catch{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();toast(ok?msg:'Não foi possível copiar aqui. Selecione o texto e copie.')}
@@ -633,8 +644,19 @@ function nuvemSheet(){
   ${fold(S[1],bf.length+1)}<div class="tsub">${list(bf)}${file('levantamento.csv','lev')}</div>
   ${fold(S[2],env.length+1)}<div class="tsub">${env.map(f=>`<div class="tr f2"><span class="ti">${ic('doc',16)}</span><span class="num">${esc(f)}</span><span class="sm mu" style="margin-left:auto">do escritório</span></div>`).join('')}${file('pontos_locados.csv','loc')}</div>
   </div>
+  ${visDe(s).length?`<button class="b bp bw" data-a="xls" style="margin-top:12px">${ic('doc',20)} Planilha de vistoria (Excel)</button>`:''}
   <p class="sm mu" style="margin-top:12px">Fotos do marco terminam em <b>_A</b> (marco) e <b>_B</b> (rastreio). Tudo é enviado ao escritório, que baixa a pasta pronta no Gerenciador.</p>
   <button class="b bw" data-a="close">Fechar</button>`);
+}
+/* planilha Excel da vistoria, montada no próprio celular */
+let xlsArq=null;const visDe=s=>VIS?state.db[s.id].b.filter(VIS.e):[];
+async function xlsSheet(){
+  const s=curS(),L=visDe(s);if(!L.length)return;
+  sheet('xls',`<h2>Planilha de vistoria</h2><p class="mu" id="xt">Montando a planilha…</p><button class="b bw" data-a="close">Fechar</button>`);
+  try{const r=await VIS.planilha({itens:L.map(x=>({...x,quem:opName()})),serv:s.nome,mun:s.mun||'',cli:s.cli||'',fuso:FZ(s),foto:async(x,f)=>(await fotos('readonly',o=>o.get(f.id)))?.blob,anda:(a,b)=>{const e=$('#xt');if(e)e.textContent=`Montando a planilha… foto ${a} de ${b}`}});
+    xlsArq=new File([r.blob],r.nome,{type:r.blob.type});if(shKind!=='xls')return;let sh=false;try{sh=!!navigator.canShare?.({files:[xlsArq]})}catch{}
+    sheet('xls',`<h2>Planilha pronta</h2><p class="mu">${r.n} ${r.n===1?'ficha':'fichas'} · ${nf(r.blob.size/1048576,1)} MB. Traz o resumo, uma ficha por página, a lista e as fotos.</p>${r.faltou?`<p class="sm" style="color:var(--wa);font-weight:700">${r.faltou} ${r.faltou===1?'foto não está':'fotos não estão'} neste celular. O escritório baixa a planilha completa no Gerenciador.</p>`:''}<button class="b bp bw" data-a="xlsd">${ic('dl',20)} Baixar Excel</button>${sh?'<button class="b bw" data-a="xlsc" style="margin-top:8px">Compartilhar</button>':''}<button class="b bw" data-a="close" style="margin-top:8px">Fechar</button>`)}
+  catch(e){console.error(e);if(shKind==='xls'){const x=$('#xt');if(x)x.textContent='Não foi possível montar a planilha neste celular. Os dados estão salvos: baixe pelo Gerenciador.'}}
 }
 function csvSheet(k){
   const s=curS(),n={imp:'implantacao.csv',lev:'levantamento.csv',loc:'pontos_locados.csv'}[k],txt=(k==='imp'?csvImp:k==='lev'?csvLev:csvLoc)(s);
@@ -746,7 +768,7 @@ function vLev(){
   ${L.length?L.map(row).join(''):`<p class="mu">Nenhum item ainda. Toque em “${C.novo}”.</p>`}
   ${others?`<p class="sm mu">Também neste serviço: ${others} ${others===1?'item':'itens'} de outras categorias.</p>`:''}`;
 }
-const row=x=>`<button class="row" data-a="bu" data-v="${esc(x.id)}"><span class="th">${thumb(x)}</span><span class="rc"><b>${esc(x.id)}</b><span class="sm">${esc(itemTxt(x))}</span><span class="sm mu num">${[x.mat,x.est||'estado não informado'].filter(Boolean).map(esc).join(' · ')} · ${x.fotos.length?`${x.fotos.length} ${x.fotos.length===1?'foto':'fotos'}`:'sem fotos'}</span></span><span class="go mu">${ic('next',20)}</span></button>`;
+const row=x=>`<button class="row" data-a="bu" data-v="${esc(x.id)}"><span class="th">${thumb(x)}</span><span class="rc"><b>${esc(x.id)}${VIS?.e(x)?' <span class="pill ok">Vistoria</span>':''}</b><span class="sm">${esc(itemTxt(x))}</span><span class="sm mu num">${[x.mat,x.est||'estado não informado'].filter(Boolean).map(esc).join(' · ')} · ${x.fotos.length?`${x.fotos.length} ${x.fotos.length===1?'foto':'fotos'}`:'sem fotos'}</span></span><span class="go mu">${ic('next',20)}</span></button>`;
 
 /* Levantamento: cadastro do item, com listas de escolha */
 function fld(F,d){
@@ -755,21 +777,40 @@ function fld(F,d){
   if(F.o)return `<label class="f">${F.l}<select class="in" id="${id}" data-f="${F.f}" ${F.rr?'data-rr="1"':''} required><option value="">Escolha…</option>${F.o.map(o=>`<option value="${esc(o)}" ${d[F.f]===o?'selected':''}>${esc(F.t?F.t(o):o)}</option>`).join('')}</select></label>`;
   return `<label class="f">${F.l}<input class="in num" id="${id}" data-f="${F.f}" ${F.num?'inputmode="decimal" placeholder="0,00"':`placeholder="${esc(F.ph||'')}"`} value="${esc(d[F.f]||'')}" autocomplete="off"></label>`;
 }
+/* Vistoria: avaliação de cada parte, problemas com foto e conclusão */
+const podeVis=d=>!!VIS&&d.cat==='bu',emVis=d=>podeVis(d)&&d.modo==='v';
+const vsel=(k,l,L,v,vazio='Escolha…')=>`<label class="f">${l}<select class="in" id="v-${k}" data-vf="${k}" required><option value="">${vazio}</option>${L.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></label>`;
+function vslot(d,r,t,h){const i=d.fotos.findIndex(f=>f.r===r),f=d.fotos[i],u=f&&PH[f.id];
+  return `<label class="ph ${f?'has':''}" id="v-pr-${r}"><input type="file" accept="image/*" capture="environment" data-ph="v:${r}" hidden>${f?`${u?`<img src="${u}" alt="${esc(t)}">`:semFoto()}<span class="tag num">${esc(t)} · ${hm(f.t)}</span>`:`${ic('cam',30)}<span>${esc(t)}</span>${h?`<span class="sm mu">${h}</span>`:''}`}</label>`}
+const cgTxt=d=>{const g=VIS.geral(d),c={Bom:'g1',Regular:'g2',Ruim:'g3','Crítico':'g3'}[g]||'';return `<div class="cg ${c}" id="cg"><span>Condição geral</span><span>${g}</span></div>`};
+function vVis(d){
+  const v=d.vis,ok=v.sit==='Avaliado',cx=VIS.caixa(d.tipo),P0=VIS.partes(d.tipo),P=cx?P0:['mb','jb','ma','ja','mc','jc','co'].map(k=>P0.find(p=>p[0]===k)),L=VIS.probs(d),res=VIS.PROB.filter(p=>!v.pr[p[0]]),ex=d.fotos.filter(f=>!f.r);
+  return `<h3>Dados do item</h3><div id="flds">${CAT.bu.F.filter(F=>F.f!=='est').map(F=>fld(F,d)).join('')}</div>
+  <h3>Vistoria</h3>${vsel('sit','Situação',VIS.SIT,v.sit)}${v.sit===VIS.SIT[2]?vsel('mot','Por que não foi possível?',VIS.MOT,v.mot):''}
+  ${v.sit?`<h3>${ok?'Fotos principais':v.sit==='Soterrado'?'Foto do local':'Fotos, se for seguro'}</h3><div class="phs" id="v-fotos">${VIS.principais(d).map(([r,t])=>vslot(d,r,t,ok&&!cx?'Boca e alas':'')).join('')}</div><div class="pm">${pvis(d)}</div>`:''}
+  ${ok?`<h3>Condição de cada parte</h3>${P.some(p=>!v.pt[p[0]])?`<button class="b bw" data-a="vbom" style="margin-bottom:12px">${ic('check',20)} Marcar o que falta como Bom</button>`:''}<div class="pts">${P.map(([k,t])=>vsel('pt.'+k,t,VIS.COND,v.pt[k])).join('')}</div>${cgTxt(d)}
+  <h3>Problemas encontrados</h3>${L.map(([k,t])=>`<div class="card pb">${vslot(d,k,'Foto','Obrigatória')}<div><b>${t}</b>${cx?'':`<select class="in" data-vf="pr.${k}.o" aria-label="Onde: ${t}" required><option value="">Onde?</option>${VIS.ONDE.map(o=>`<option ${v.pr[k].o===o?'selected':''}>${o}</option>`).join('')}</select>`}${k==='as'?`<select class="in" data-vf="pr.as.p" aria-label="Quanto da seção" required><option value="">Quanto da seção?</option>${VIS.ASS.map(o=>`<option ${v.pr.as.p===o?'selected':''}>${o}</option>`).join('')}</select>`:''}<button class="lk2" data-a="vtira" data-v="${k}">Remover</button></div></div>`).join('')}
+  ${res.length?`<label class="f">${L.length?'Outro problema':'Tem algum problema?'}<select class="in" id="v-add" data-vadd required><option value="">${L.length?'Adicionar…':'Nenhum. Toque para adicionar'}</option>${res.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label>`:''}
+  <h3>Conclusão</h3>${vsel('agua','Água',VIS.AGUA,v.agua)}`:''}
+  ${v.sit?`${vsel('acao','Ação sugerida (opcional)',VIS.ACAO,v.acao)}<h3>Fotos complementares (opcional)</h3><div class="phs">${ex.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Complementar ${i+1}">`:semFoto()}<span class="tag num">Complementar ${i+1}</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="v:" hidden>${ic('cam',30)}<span>Mais uma foto</span></label></div><div style="height:20px"></div>`:''}`;
+}
+const pvis=d=>d.fotos.some(f=>f.la==null)?'<span class="sm" style="color:var(--er);font-weight:700">Há foto sem coordenada. Se puder, tire de novo a céu aberto.</span>':d.la!=null?`<span class="sm mu num">E ${nf(d.E)} · N ${nf(d.N)} · ±${d.acc} m · posição do celular</span>`:'';
 function vItem(){
   const d=state.draft;if(!d){state.sub=null;return vSvc()}
   const C=CAT[d.cat]||CAT.ou,isNew=state.sub==='novo',fotos=DB().cfg.fotos||d.fotos.length,last=d.fotos[d.fotos.length-1];
   return `<div class="top"><button class="bk" data-a="back">${ic('back',20)} Levantamento</button>${isNew?'':enviado('item',d.id)?`<span class="st ok">Enviado</span>`:`<span class="st">No aparelho</span>`}</div>
   <h1>${esc(d.id)}</h1><p class="mu">${isNew?'Novo':'Editar'} · ${C.um}</p>
-  ${fotos?`<h3>Fotos com coordenada e cota</h3>
+  ${podeVis(d)?`<div class="seg" role="group" aria-label="Tipo de registro"><button data-a="modo" data-v="s" aria-pressed="${!emVis(d)}">Cadastro simples</button><button data-a="modo" data-v="v" aria-pressed="${emVis(d)}">Vistoria</button></div>`:''}
+  ${emVis(d)?vVis(d):`${fotos?`<h3>Fotos com coordenada e cota</h3>
   <div class="phs">${d.fotos.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Foto ${i+1}">`:semFoto()}<span class="tag num">Foto ${i+1} · ${f.la==null?'sem coordenada':zt(f.z)}</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="bu" hidden>${ic('cam',32)}<span>${d.fotos.length?'Mais uma foto':'Tirar foto'}</span><span class="sm mu">${d.cat==='bu'?'Montante, jusante, detalhe':'Visão geral e detalhe'}</span></label></div>
   <div class="pm">${pmeta('Última foto',last)}${d.fotos.length?`<span class="fn">${ic('cloud',14)} ${d.fotos.map((f,i)=>fnB(d,i)).map(esc).join(' · ')}</span>`:`<span class="fn">${ic('cloud',14)} As fotos são salvas como ${esc(d.id)}_1_(data)_(hora).jpg em ${esc(SUB(curS())[1])}</span>`}</div>`:`<h3>Posição</h3>
   <div class="card pos"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><div>${d.la?`<b class="num">E ${nf(d.E)} · N ${nf(d.N)}</b><br><span class="sm mu num">Cota ${zt(d.z)} · ±${d.acc} m</span>`:'<b>Posição ainda não registrada</b><br><span class="sm mu">Fique ao lado do item e toque no botão.</span>'}</div></div>
   <button class="b bw" data-a="pos">${ic('gps',20)} ${d.la?'Atualizar posição':'Registrar posição aqui'}</button>`}
   <h3>Dados do item</h3>
-  <div id="flds">${C.F.map(F=>fld(F,d)).join('')}</div>
+  <div id="flds">${C.F.map(F=>fld(F,d)).join('')}</div>`}
   <label class="f">Ponto medido na coletora (opcional)<input class="in" data-f="pc" id="f-pc" value="${esc(d.pc)}" placeholder="Ex.: P-07" autocomplete="off"></label>
   <label class="f">Observação<textarea class="in" data-f="obs" id="f-obs" placeholder="${d.cat==='bu'?'Assoreamento, trincas, sentido do fluxo, acesso…':'Descreva o que achar importante…'}">${esc(d.obs)}</textarea></label>
-  <p class="sm mu">A cota do celular serve para localizar o item. Para cota de projeto, meça com o GNSS e informe o nome do ponto acima.</p>
+  <p class="sm mu">${emVis(d)?'A vistoria não registra cota. Para a cota, meça com o GNSS e informe o nome do ponto acima.':'A cota do celular serve para localizar o item. Para cota de projeto, meça com o GNSS e informe o nome do ponto acima.'}</p>
   <div class="act"><button class="b bp bw" data-a="savebu">${ic('check')} Salvar ${esc(d.id)}</button></div>`;
 }
 
@@ -871,28 +912,31 @@ function wcheck(){
 }
 
 /* ---------- ações ---------- */
+let fotoIndo=0;
 async function takePhoto(k,file){
-  const s=curS(),d=k==='bu'?state.draft:null,m=d?null:curM();if(!d&&!m)return;
-  toast('Registrando a posição da foto…');
+  const s=curS(),rv=k.startsWith('v:')?k.slice(2):null,d=k==='bu'||rv!=null?state.draft:null,m=d?null:curM();if(!d&&!m)return;
+  toast('Registrando a posição da foto…');fotoIndo++;
   try{
-    const p=await pega(),g=noUTM(p,s),blob=await stamp(file,d?d.id:`${m.n} · ${k==='marco'?'marco':'rastreio'}`,g,s),id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    const p=await pega(),g=noUTM(p,s),blob=await stamp(file,d?d.id+(rv!=null?` · ${VIS.nomeFoto(d,{r:rv})}`:''):`${m.n} · ${k==='marco'?'marco':'rastreio'}`,g,s,rv!=null),id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
     try{await fotos('readwrite',o=>o.put({id,op:state.op.id,svc:s.id,blob,t:Date.now()}))}catch(e){console.error(e);return toast('A foto NÃO foi salva: memória do celular cheia. Libere espaço e tire de novo.')}
     PH[id]=URL.createObjectURL(blob);nFoto++;const meta={id,...g};
-    if(d){d.fotos.push(meta);if(d.la==null&&g.la!=null)Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
+    if(d){const i=rv?d.fotos.findIndex(f=>f.r===rv):-1;if(rv)meta.r=rv;if(i<0)d.fotos.push(meta);else d.fotos[i]=meta;if(d.la==null&&g.la!=null)Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
     else m.f[k]=meta;
-    queue();R();toast(p?'Foto salva com E, N e cota':`Foto salva SEM coordenada. ${semGPS()}.`);
-  }catch(e){console.error(e);toast('Não foi possível ler essa foto. Tente outra.')}
+    queue();R();toast(p?(rv!=null?'Foto salva com E e N':'Foto salva com E, N e cota'):`Foto salva SEM coordenada. ${semGPS()}.`);
+  }catch(e){console.error(e);toast('Não foi possível ler essa foto. Tente outra.')}finally{fotoIndo--}
 }
 function newDraft(){
   const db=DB(),cat=db.cfg.cat,C=CAT[cat],n=db.b.filter(x=>x.id.startsWith(C.pre+'-')).reduce((a,x)=>Math.max(a,parseInt(x.id.slice(3))||0),0)+1;
-  const d={id:`${C.pre}-${String(n).padStart(3,'0')}`,cat,pc:'',obs:'',fotos:[],t:Date.now()};C.F.forEach(F=>d[F.f]='');return d;
+  const d={id:`${C.pre}-${String(n).padStart(3,'0')}`,cat,pc:'',obs:'',fotos:[],t:Date.now()};C.F.forEach(F=>d[F.f]='');if(cat==='bu'&&VIS&&db.cfg.modo==='v')Object.assign(d,{modo:'v',vis:VIS.novo()});return d;
 }
 async function saveBu(){
+  if(fotoIndo)return toast('Espere: a foto ainda está sendo registrada.');
   const d=state.draft,db=DB(),C=CAT[d.cat]||CAT.ou;
-  const miss=C.F.find(F=>F.req&&(!F.w||F.w(d))&&!String(d[F.f]||'').trim());
+  const vt=emVis(d),miss=C.F.find(F=>F.req&&(!F.w||F.w(d))&&!(vt&&F.f!=='tipo'&&d.vis.sit!=='Avaliado')&&!String(d[F.f]||'').trim());
   if(miss){toast(`Escolha: ${miss.l}`);$('#f-'+miss.f)?.focus();return}
+  if(vt){const q=VIS.falta(d);if(q){toast(q[1]);const el=document.getElementById('v-'+q[0]);el?.scrollIntoView({block:'center',behavior:'smooth'});if(el?.tagName==='SELECT')el.focus({preventScroll:true});return}if(VIS.geral(d)==='Bom'&&VIS.probs(d).length&&!d.okBom){d.okBom=1;$('#v-pt\\.co')?.scrollIntoView({block:'center',behavior:'smooth'});return toast('Tem problema marcado, mas tudo está como Bom. Ajuste a parte afetada ou toque em Salvar de novo.')}d.est=VIS.resumo(d)}
   if(d.la==null&&!d.semPos){toast('Buscando a posição…');const p=await pega();if(state.draft!==d)return;if(!p){d.semPos=1;return toast(`${semGPS()}. Toque em Salvar de novo para salvar sem coordenada.`)}const {t,...g}=noUTM(p,curS());Object.assign(d,g)}
-  delete d.semPos;
+  delete d.semPos;delete d.okBom;
   const i=db.b.findIndex(x=>x.id===d.id);if(i<0)db.b.push(d);else db.b[i]=d;
   state.draft=null;state.sub=null;queue();R(1);toast(`${d.id} salvo`);
 }
@@ -949,6 +993,12 @@ const A={
   bu:v=>{closeSheet();const b=DB().b.find(x=>x.id===v);if(!b)return;state.tab='lev';state.draft=JSON.parse(JSON.stringify(b));state.sub=v;R(1)},
   pos:async()=>{const d=state.draft;toast('Buscando a posição…');const p=await pega();if(state.draft!==d)return;if(!p)return toast(semGPS()+'. Tente a céu aberto.');const {t,...g}=noUTM(p,curS());Object.assign(d,g);save();R();toast(`Posição registrada · ±${p.acc} m`)},
   savebu:()=>saveBu(),
+  modo:v=>{const d=state.draft;if(!d||emVis(d)===(v==='v'))return;d.modo=v;DB().cfg.modo=v;if(v==='v'){d.vis=d.vis||VIS.novo();d.est=''}else if(!CAT.bu.F.find(F=>F.f==='est').o.includes(d.est))d.est='';R()},
+  vbom:()=>{const d=state.draft;VIS.partes(d.tipo).forEach(([k])=>{if(!d.vis.pt[k])d.vis.pt[k]='Bom'});R()},
+  vtira:k=>{const d=state.draft;delete d.vis.pr[k];d.fotos.forEach(f=>{if(f.r===k)delete f.r});R()},
+  xls:()=>xlsSheet(),
+  xlsd:()=>{const f=xlsArq,u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),30000);toast(`${f.name} baixado`)},
+  xlsc:()=>navigator.share({files:[xlsArq]}).catch(()=>{}),
   close:()=>closeSheet()
 };
 
@@ -981,7 +1031,10 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='cfgcat'){state.cfgD.cat=t.value;$('#cfgok').disabled=!t.value}
   else if(t.id==='fmt'){state.fmt=t.value;dlSheet()}
   else if(t.id==='sys'){state.sys=t.value;dlSheet()}
-  else if(t.dataset.f&&state.draft){state.draft[t.dataset.f]=t.value;if(t.dataset.rr){const C=CAT[state.draft.cat]||CAT.ou;$('#flds').innerHTML=C.F.map(F=>fld(F,state.draft)).join('')}}
+  else if(t.dataset.vf&&state.draft?.vis){const p=t.dataset.vf.split('.'),u=p.pop(),o=p.reduce((a,k)=>a[k],state.draft.vis);o[u]=t.value;if(t.dataset.vf==='sit'||(p[0]==='pt'&&VIS.partes(state.draft.tipo).every(q=>state.draft.vis.pt[q[0]])))R();else if(p[0]==='pt')$('#cg').outerHTML=cgTxt(state.draft)}
+  else if('vadd' in t.dataset&&state.draft?.vis){if(t.value){state.draft.vis.pr[t.value]={};R()}}
+  else if(t.dataset.f==='tipo'&&state.draft&&emVis(state.draft)){state.draft.tipo=t.value;R()}
+  else if(t.dataset.f&&state.draft){state.draft[t.dataset.f]=t.value;if(t.dataset.rr){const C=CAT[state.draft.cat]||CAT.ou;$('#flds').innerHTML=C.F.filter(F=>F.f!=='est'||!emVis(state.draft)).map(F=>fld(F,state.draft)).join('')}}
   if(t.dataset.ph&&t.files&&t.files[0]){takePhoto(t.dataset.ph,t.files[0]);t.value=''}
   if((t.id==='obs'||t.id==='h0')&&curM())queue();
 });
