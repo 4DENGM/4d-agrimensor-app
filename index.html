@@ -251,7 +251,7 @@ label.f .in,div.f .seg{margin-top:6px}
 <div id="sh" class="sh" hidden><div class="shb" data-a="close"></div><div class="shp" id="shp" role="dialog" aria-modal="true"></div></div>
 <div id="ov" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="vistoria.js?v=4"></script>
+<script src="vistoria.js?v=5"></script>
 <script>
 {
 const VIS=window.VIS;
@@ -663,7 +663,7 @@ async function xlsSheet(){
   sheet('xls',`<h2>Planilha de vistoria</h2><p class="mu" id="xt">Montando a planilha…</p><button class="b bw" data-a="close">Fechar</button>`);
   try{const r=await VIS.planilha({itens:L.map(x=>({...x,quem:opName()})),serv:s.nome,mun:s.mun||'',cli:s.cli||'',fuso:FZ(s),foto:async(x,f)=>(await fotos('readonly',o=>o.get(f.id)))?.blob,anda:(a,b)=>{const e=$('#xt');if(e)e.textContent=`Montando a planilha… foto ${a} de ${b}`}});
     xlsArq=new File([r.blob],r.nome,{type:r.blob.type});if(shKind!=='xls')return;let sh=false;try{sh=!!navigator.canShare?.({files:[xlsArq]})}catch{}
-    sheet('xls',`<h2>Planilha pronta</h2><p class="mu">${r.n} ${r.n===1?'ficha':'fichas'} · ${nf(r.blob.size/1048576,1)} MB. Traz o resumo, uma ficha por página, a lista e as fotos.</p>${r.faltou?`<p class="sm" style="color:var(--wa);font-weight:700">${r.faltou} ${r.faltou===1?'foto não está':'fotos não estão'} neste celular. O escritório baixa a planilha completa no Gerenciador.</p>`:''}<button class="b bp bw" data-a="xlsd">${ic('dl',20)} Baixar Excel</button>${sh?'<button class="b bw" data-a="xlsc" style="margin-top:8px">Compartilhar</button>':''}<button class="b bw" data-a="close" style="margin-top:8px">Fechar</button>`)}
+    sheet('xls',`<h2>Planilha pronta</h2><p class="mu">${r.n} ${r.n===1?'ficha':'fichas'} · ${nf(r.blob.size/1048576,1)} MB. Traz o relatório geral, a lista e uma aba por bueiro, com as fotos.</p>${r.faltou?`<p class="sm" style="color:var(--wa);font-weight:700">${r.faltou} ${r.faltou===1?'foto não está':'fotos não estão'} neste celular. O escritório baixa a planilha completa no Gerenciador.</p>`:''}<button class="b bp bw" data-a="xlsd">${ic('dl',20)} Baixar Excel</button>${sh?'<button class="b bw" data-a="xlsc" style="margin-top:8px">Compartilhar</button>':''}<button class="b bw" data-a="close" style="margin-top:8px">Fechar</button>`)}
   catch(e){console.error(e);if(shKind==='xls'){const x=$('#xt');if(x)x.textContent='Não foi possível montar a planilha neste celular. Os dados estão salvos: baixe pelo Gerenciador.'}}
 }
 function csvSheet(k){
