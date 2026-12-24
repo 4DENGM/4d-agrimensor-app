@@ -178,14 +178,13 @@ label.f .in,div.f .seg{margin-top:6px}
 .ps button.ok::before{background:var(--ok)}
 .ps button[aria-current=true]{color:var(--ink)}.ps button[aria-current=true]::before{background:var(--or)}
 .seg.gr button{min-height:58px;line-height:1.2}
-.pb>div:last-child{display:flex;flex-direction:column;align-items:flex-start}.pb .lk2{margin:0;padding:0;min-height:44px;text-align:left}
-.phs.um{grid-template-columns:minmax(0,1fr)}.phs.um .ph{aspect-ratio:16/10}
+.chk{border:1px solid var(--ln);border-radius:14px;background:var(--s1);overflow:hidden;margin-bottom:16px}.chk>div{display:flex;align-items:center;gap:8px;padding-right:8px;min-height:52px}.chk>div+div{border-top:1px solid var(--ln)}.chk>.on{background:color-mix(in srgb,var(--or) 13%,transparent)}
+.mc{flex:1;min-width:0;min-height:52px;display:flex;gap:12px;align-items:center;padding:4px 12px;background:none;border:0;font:inherit;font-weight:700;text-align:left;color:var(--ink);cursor:pointer}.mc i{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--mu);display:flex;align-items:center;justify-content:center}.mc[aria-checked=true] i{background:var(--or);border-color:var(--or);color:var(--on)}
+.fb{flex:none;min-width:54px;height:44px;border-radius:12px;border:2px dashed var(--or);background:none;color:var(--or);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;font-weight:800;padding:0 8px}.fb.has{border:2px solid #1d7a45;background:#1d7a45;color:#fff}.fb.w{padding:0 14px;font-size:15px;color:var(--ink)}.fb.w svg{color:var(--or)}.fbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.lf{margin:8px 0 0}.fgr{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000}
+.xy{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--s2);font-weight:600}.xy dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:0 0 4px;align-items:baseline}.xy dt{color:var(--mu);font-size:15px}.xy dd{margin:0;text-align:right;font-size:20px;font-weight:800;letter-spacing:.02em}.xy.ap dd{font-size:16px}
 .cg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;margin:2px 0 0;padding:12px 14px;border-radius:12px;background:var(--s2)}
 .cg.g1{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.cg.g2{background:color-mix(in srgb,var(--wa) 20%,transparent);color:var(--wa)}.cg.g3{background:color-mix(in srgb,var(--er) 18%,transparent);color:var(--er)}
-.pb{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}
-.pb .ph{aspect-ratio:1;font-size:13px;padding:6px}
-.pb .in{min-height:46px;padding:9px 34px 9px 12px;font-size:15px;margin-top:6px;background-position:right 10px center;background-size:18px}
-.pb .lk2{background:none;border:0;padding:0;min-height:40px;margin-top:2px;font-weight:700;font-size:14px;color:var(--mu);text-decoration:underline;cursor:pointer}
 .pos>div{flex:1}
 .act{position:sticky;bottom:-28px;margin:22px -16px -28px;padding:14px 16px 16px;background:linear-gradient(transparent,var(--bg) 26%);display:grid;gap:8px;z-index:2}
 .okm{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--ok);min-height:52px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ok) 14%,transparent)}
@@ -291,7 +290,7 @@ nav.n5 button{font-size:11px;letter-spacing:-.01em}
 <div id="sh" class="sh" hidden><div class="shb" data-a="close"></div><div class="shp" id="shp" role="dialog" aria-modal="true"></div></div>
 <div id="ov" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="vistoria.js?v=5"></script>
+<script src="vistoria.js?v=6"></script>
 <script src="mapa.js?v=5"></script>
 <script src="voo.js?v=5"></script>
 <script>
@@ -417,7 +416,7 @@ const CAT={
     {f:'diaO',l:'Diâmetro medido (m)',num:1,w:d=>tub(d)&&d.dia==='Outro'},
     {f:'lar',l:'Largura (m)',num:1,w:cel},{f:'alt',l:'Altura (m)',num:1,w:cel},
     {f:'mat',l:'Material',o:['Concreto','PEAD','Metálico (chapa)','Alvenaria','Outro']},
-    {f:'est',l:'Estado',o:['Bom','Assoreado','Danificado','Obstruído','Sem boca/ala']}],
+    {f:'est',l:'Estado (marque tudo o que tiver)',m:1,o:['Bom','Assoreado','Trincado','Quebrado','Obstruído','Erosão','Sem boca/ala']}],
     sum:x=>emVis(x)&&VIS.n2(x).vis.av==='n'?'Bueiro':tub(x)?`Bueiro tubular ${(x.lin||'simples').toLowerCase()}${x.dia?` · Ø ${x.dia==='Outro'?(x.diaO||'?'):x.dia} m`:''}`:cel(x)?`${x.tipo}${x.lar?` · ${x.lar} × ${x.alt||'?'} m`:''}`:(x.tipo||'Item')},
   po:{n:'Pontes e passagens',um:'ponte ou passagem',pre:'PO',ico:'bridge',novo:'Nova ponte ou passagem',F:[
     {f:'tipo',l:'Tipo',o:['Ponte de concreto','Ponte de madeira','Ponte mista','Passagem molhada','Mata-burro'],req:1},
@@ -820,10 +819,16 @@ function vCads(){
   <button class="b bp bw" data-a="cad" data-v="novo" style="margin-bottom:14px">${ic('plus')} Registrar base</button>
   ${L.map(x=>`<button class="row" data-a="cad" data-v="${esc(x.id)}"><span class="mk ${x.st==='ok'?'ok':''}">${ic('gps',24)}</span><span class="rc"><b>${esc(x.mar)} · <span class="num">${esc(x.h0)} m</span></b><span class="sm mu num">${dtf(x.ini)}${x.st==='ok'?` às ${hm(x.fim)}`:''}${VOO.confC(x).length?'':' · falta o ponto de conferência'}</span></span><span class="st ${x.st==='ok'?'ok':'ras'}">${x.st==='ok'?'Encerrada':'Ligada'}</span></button>`).join('')}`}
 const nomesP=(s,t)=>[...new Set([...APO[s.id],...marcosDe(state.db[s.id]),...(t?PTS[s.id].slice(0,300):[])].map(p=>p.n))];
+/* coordenada do ponto escolhido, com três casas, como a coletora mostra: serve para conferir em campo ou digitar a base à mão */
+const acP=(s,n)=>{n=String(n||'').trim().toLowerCase();const q=(L,k)=>{const p=L.find(p=>p.n.toLowerCase()===n);return p&&{...p,k}};return n?q(APO[s.id],'a')||q(PTS[s.id],'p')||q(marcosDe(state.db[s.id]),'m')||null:null};
+const c3=v=>(+v).toFixed(3).replace('.',',');
+function coF(s,n){
+  if(!String(n||'').trim())return'';const p=acP(s,n);if(!p||p.E==null)return'<p class="sm mu">O escritório não enviou a coordenada deste ponto.</p>';
+  const m=p.k==='m';return`<div class="xy ${m?'ap':''}"><dl class="num"><dt>E</dt><dd>${c3(p.E)}</dd><dt>N</dt><dd>${c3(p.N)}</dd>${m?'':`<dt>${p.k==='a'?'Cota geométrica':'Cota'}</dt><dd>${p.z==null||p.z===''?'não informada':c3(p.z)}</dd>`}</dl><span class="sm mu">${m?`${p.novo?'Posição do celular':'Posição de projeto'}, aproximada. Marco ainda sem coordenada processada: não use para dar partida na base.`:`SIRGAS 2000 / UTM, fuso ${FZ(s)}S`}</span></div>`}
 /* escolha pelo nome; "Outro" abre a digitação */
 const escP=(L,k,v,o,ph)=>{const m=o||!L.length||v&&!L.includes(v);return `${L.length?`<select class="in" data-cs="${k}" aria-label="${ph}"><option value="">Escolha…</option>${L.map(n=>`<option value="${esc(n)}" ${!m&&n===v?'selected':''}>${esc(n)}</option>`).join('')}<option value="__o" ${m?'selected':''}>Outro…</option></select>`:''}${m?`<input class="in" data-ct="${k}" value="${esc(v)}" maxlength="40" placeholder="${ph}" autocomplete="off" ${L.length?'style="margin-top:8px"':''}>`:''}`};
-const confF=(s,c)=>`<h3>Conferência dos dados</h3><p class="sm mu" style="margin:-4px 0 10px">Qual marco ou ponto conhecido foi usado para conferir. Dá para preencher depois.</p>
-  ${c.cf.map((x,i)=>`<div class="cfr"><div class="f">Marco ou ponto${escP(nomesP(s,1),'cf.'+i,x.n,x.o,'Nome do marco ou ponto')}</div><div class="seg" role="group" aria-label="Onde conferiu"><button data-a="cfq" data-i="${i}" data-v="c" aria-pressed="${x.q!=='p'}">Em campo</button><button data-a="cfq" data-i="${i}" data-v="p" aria-pressed="${x.q==='p'}">No processamento</button></div></div>`).join('')}
+const confF=(s,c)=>`<h3>Conferência dos dados</h3><p class="sm mu" style="margin:-4px 0 10px">Escolha o ponto conhecido e compare com a coletora. Dá para preencher depois.</p>
+  ${c.cf.map((x,i)=>`<div class="cfr"><div class="f">Ponto de conferência${escP(nomesP(s,1),'cf.'+i,x.n,x.o,'Nome do ponto')}<div data-co="cf.${i}">${coF(s,x.n)}</div></div><div class="seg" role="group" aria-label="Onde conferiu"><button data-a="cfq" data-i="${i}" data-v="c" aria-pressed="${x.q!=='p'}">Em campo</button><button data-a="cfq" data-i="${i}" data-v="p" aria-pressed="${x.q==='p'}">No processamento</button></div></div>`).join('')}
   ${c.cf.length<6&&c.cf[c.cf.length-1]?.n?`<button class="b bw" data-a="cfmais" style="margin-bottom:14px">+ Outro ponto de conferência</button>`:''}
   <label class="f">Observação (opcional)<textarea class="in" data-ct="obs" maxlength="500">${esc(c.obs)}</textarea></label>`;
 function vBase(){
@@ -831,7 +836,7 @@ function vBase(){
   const topo=`<div class="top"><button class="bk" data-a="back">${ic('back',20)} Caderneta</button>${c.st?`<span class="st ${c.st==='ok'?'ok':'ras'}">${c.st==='ok'?'Encerrada':'Base ligada'}</span>`:''}</div>`;
   if(state.sub==='novo'){const U=usosDe(s);
     return `${topo}<h1>${c.ed?'Corrigir base':'Registrar base'}</h1>
-    <div class="f" style="margin-top:14px">Em qual marco a base está?${escP(nomesP(s),'mar',c.mar,c.maro,'Nome do marco')}</div>
+    <div class="f" style="margin-top:14px">Em qual marco a base está?${escP(nomesP(s),'mar',c.mar,c.maro,'Nome do marco')}<div data-co="mar">${coF(s,c.mar)}</div></div>
     ${U.length>1?`<div class="f">Trabalhos com esta base<div class="cps" role="group" style="margin-bottom:0">${U.map(k=>`<button class="cp" data-a="cus" data-v="${k}" aria-pressed="${c.us.includes(k)}">${VOO.TB[k]}</button>`).join('')}</div></div>`:''}
     <label class="f">Tipo de medida<select class="in" data-ct="tk" required><option value="">Escolha…</option>${Object.entries(METH).map(([k,o])=>`<option value="${k}" ${c.tk===k?'selected':''}>${o.n}</option>`).join('')}</select><span class="sm mu" id="ctk" style="display:block;margin-top:6px;font-weight:600">${METH[c.tk]?.d||''}</span></label>
     <label class="f">Altura da antena (m)<input class="in num big" id="ch0" data-ct="h0" inputmode="decimal" placeholder="0,000" value="${esc(c.h0)}" autocomplete="off"></label>
@@ -839,6 +844,7 @@ function vBase(){
     <div class="act"><button class="b bp bw" data-a="cini">${ic('check',20)} ${c.ed?'Salvar correção':'Base montada'}</button></div>`}
   const d=VOO.difC(c);
   return `${topo}<h1>Base em ${esc(c.mar)}</h1><dl class="kv num card" style="margin-top:12px"><dt>Altura da antena</dt><dd>${esc(c.h0)} m</dd><dt>Tipo de medida</dt><dd>${esc(c.tipo)}</dd><dt>Altura conferida</dt><dd>${quando(c.cd)}</dd>${VOO.usoC(c).length?`<dt>Trabalhos</dt><dd>${VOO.usoC(c).map(esc).join('<br>')}</dd>`:''}<dt>Início</dt><dd>${dtf(c.ini)}</dd>${c.st==='ok'?`<dt>Fim</dt><dd>${dtf(c.fim)}</dd><dt>Altura no fim</dt><dd>${esc(c.h1)} m${d?` · ${d} mm`:''}</dd>${c.mot?`<dt>Motivo da diferença</dt><dd>${esc(c.mot)}</dd>`:''}`:''}</dl>
+  ${coF(s,c.mar)}
   ${confF(s,c)}
   <div class="act">${c.st==='ok'?`<p class="okm">${ic('check')} ${enviado('item',c.id)?'Enviada ao escritório':'Será enviada quando houver sinal'}</p>`:`<button class="b bp bw" data-a="fim">${ic('warn',20)} Conferir altura e encerrar</button><button class="b bw" data-a="ccor" style="margin-top:8px">Corrigir marco ou altura</button>`}</div>`}
 /* antes de começar: um toque confirma a altura */
@@ -969,26 +975,27 @@ function vLev(){
 const row=x=>`<button class="row" data-a="bu" data-v="${esc(x.id)}"><span class="th">${thumb(x)}</span><span class="rc"><b>${esc(x.id)}${VIS?.e(x)?VIS.outroLado(x)?` <span class="st ras">Falta ${VIS.locs(VIS.n2(x)).find(l=>l[0]===VIS.outroLado(x))[1].toLowerCase()}</span>`:VIS.faltas(x).length?' <span class="st ras">Incompleta</span>':' <span class="st ok">Vistoria</span>':''}</b><span class="sm">${esc(itemTxt(x))}</span><span class="sm mu num">${[x.mat,x.est||'estado não informado'].filter(Boolean).map(esc).join(' · ')} · ${x.fotos.length?`${x.fotos.length} ${x.fotos.length===1?'foto':'fotos'}`:'sem fotos'}</span></span><span class="go mu">${ic('next',20)}</span></button>`;
 
 /* Levantamento: cadastro do item, com listas de escolha */
+const partes=v=>String(v||'').split(', ').filter(Boolean);
 function fld(F,d){
   if(F.w&&!F.w(d))return '';
   const id='f-'+F.f;
+  if(F.m){const P=partes(d[F.f]);return `<div class="f">${F.l}<div class="cps" id="${id}" role="group" style="margin-bottom:0">${[...F.o,...P.filter(p=>!F.o.includes(p))].map(o=>`<button class="cp" data-a="fm" data-k="${F.f}" data-v="${esc(o)}" aria-pressed="${P.includes(o)}">${esc(o)}</button>`).join('')}</div></div>`}
   if(F.o)return `<label class="f">${F.l}<select class="in" id="${id}" data-f="${F.f}" ${F.rr?'data-rr="1"':''} required><option value="">Escolha…</option>${F.o.map(o=>`<option value="${esc(o)}" ${d[F.f]===o?'selected':''}>${esc(F.t?F.t(o):o)}</option>`).join('')}</select></label>`;
   return `<label class="f">${F.l}<input class="in num" id="${id}" data-f="${F.f}" ${F.num?'inputmode="decimal" placeholder="0,00"':`placeholder="${esc(F.ph||'')}"`} value="${esc(d[F.f]||'')}" autocomplete="off"></label>`;
 }
 /* Vistoria em etapas: dá para avaliar? › dados › um lado › outro lado › corpo › resultado */
 const podeVis=d=>!!VIS&&d.cat==='bu',emVis=d=>podeVis(d)&&d.modo==='v'&&!!d.vis;
 const vsel=(k,l,L,v,vazio='Escolha…')=>`<label class="f">${l}<select class="in" id="${k}" data-vf="${k}" required><option value="">${vazio}</option>${L.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></label>`;
-function vslot(d,r,t,h){const f=d.fotos.find(f=>f.r===r),u=f&&PH[f.id];
-  return `<label class="ph ${f?'has':''}" id="ph-${r}"><input type="file" accept="image/*" capture="environment" data-ph="v:${r}" hidden>${f?`${u?`<img src="${u}" alt="${esc(t)}">`:semFoto()}<span class="tag num">${esc(t)} · ${hm(f.t)}</span>`:`${ic('cam',30)}<span>${esc(t)}</span>${h?`<span class="sm mu">${h}</span>`:''}`}</label>`}
-/* foto de um lado que também pode comprovar o problema */
-const fotoLado=(d,k)=>d.fotos.find(f=>f.r===k)||(k==='c'?d.fotos.find(f=>f.r==='a'||f.r==='b'):null);
-function vsit(d,k,t){
-  const L=d.vis[k],P=VIS.probs(L),fl=fotoLado(d,k),op=VIS.opcoes(d,k).map(p=>`<option value="${p}">${VIS.PROB[p][0]}</option>`).join(''),um=(v,n)=>`<option value="${v}" ${L.s===v?'selected':''}>${n}</option>`;
-  return `${P.map(p=>{const u=L.pr[p].u&&fl;return `<div class="card pb">${u?`<div class="ph has" id="ph-${k}.${p}">${PH[fl.id]?`<img src="${PH[fl.id]}" alt="">`:semFoto()}<span class="tag">Foto da boca</span></div>`:vslot(d,`${k}.${p}`,'Foto','Comprova')}<div><b>${VIS.PROB[p][0]}</b>${d.fotos.some(f=>f.r===`${k}.${p}`)?'':u?`<button class="lk2" data-a="vusa" data-v="${k}.${p}">Tirar outra foto</button>`:fl?`<button class="lk2 lk3" data-a="vusa" data-v="${k}.${p}">A foto da boca já mostra</button>`:''}<button class="lk2" data-a="vtira" data-v="${k}.${p}">Remover</button></div></div>`}).join('')}
-  ${P.length?(op?`<label class="f">Mais algum problema?<select class="in" id="st-${k}" data-vst="${k}" required><option value="">Não. Toque para adicionar</option>${op}</select></label>`:''):`<label class="f">Como está?<select class="in" id="st-${k}" data-vst="${k}" required><option value="">Escolha…</option>${um('bom','Bom estado')}${op}${k==='c'||VIS.caixa(d.tipo)?'':um('ne','Sem boca e ala')}${um('nv',VIS.SEM)}</select></label>`}`;
-}
+/* foto: botão pequeno. Laranja tira a foto; verde mostra a que já tem */
+const entF=k=>`<input type="file" accept="image/*" capture="environment" data-ph="${k}" hidden>`;
+const btF=(d,r,t)=>{const f=d.fotos.find(f=>f.r===r);return f?`<button class="fb has" data-a="vft" data-v="${f.id}" aria-label="Ver a foto: ${esc(t)}">${ic('cam',24)}</button>`:`<label class="fb" aria-label="Tirar foto: ${esc(t)}">${entF('v:'+r)}${ic('cam',24)}</label>`};
+const linF=(d,r,t)=>{const f=d.fotos.find(f=>f.r===r),m=`<span class="rc"><b>${t}</b>${f?pvis(d,r):'<span class="sm mu">Toque para tirar</span>'}</span>`;return f?`<button class="row lf" id="ph-${r}" data-a="vft" data-v="${f.id}"><span class="fb has">${ic('cam',24)}</span>${m}</button>`:`<label class="row lf" id="ph-${r}">${entF('v:'+r)}<span class="fb">${ic('cam',24)}</span>${m}</label>`};
+/* fotos sem lugar certo: um botão verde numerado para cada uma e um para tirar mais */
+const tiraF=(L,k)=>`<div class="fbs">${L.map((f,i)=>`<button class="fb has" data-a="vft" data-v="${f.id}" aria-label="Ver a foto ${i+1}">${ic('cam',22)}<span class="num">${i+1}</span></button>`).join('')}<label class="fb w">${entF(k)}${ic('cam',24)}<span>${L.length?'Mais uma foto':'Tirar foto'}</span></label></div>`;
+function vsit(d,k){
+  const L=d.vis[k];return `<h3 id="st-${k}">Como está? <span class="sm mu">Marque tudo o que tiver</span></h3><div class="chk" role="group">${VIS.opcoes(d,k).map(p=>{const on=L.s===p||!!L.pr[p],n=VIS.nomeO(p);return `<div class="${on?'on':''}"><button class="mc" role="checkbox" aria-checked="${on}" data-a="vmc" data-v="${k}.${p}"><i>${on?ic('check',18):''}</i>${n}</button>${on&&VIS.PROB[p]?btF(d,`${k}.${p}`,n):''}</div>`}).join('')}</div>`}
 const cgCor=g=>({Bom:'g1',Regular:'g2',Ruim:'g3'})[g]||'';
-const comple=d=>{const ex=d.fotos.filter(f=>!f.r);return `<div class="phs">${ex.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Complementar ${i+1}">`:semFoto()}<span class="tag num">Complementar ${i+1}</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="v:" hidden>${ic('cam',30)}<span>${ex.length?'Mais uma foto':'Tirar foto'}</span></label></div>`};
+const comple=d=>tiraF(d.fotos.filter(f=>!f.r),'v:');
 const vObs=(d,h)=>`<label class="f" style="margin-top:18px">Observação (opcional)<textarea class="in" data-f="obs" id="f-obs" placeholder="${h}">${esc(d.obs)}</textarea></label>`;
 function vVis(d,isNew){
   const v=d.vis,L=VIS.locs(d),fim=L.length+1,ok=v.av==='s',p=ok?Math.min(state.passo||0,fim):0,F=ok?VIS.faltas(d):[],cont=(t='Continuar')=>`<button class="b bp bw" data-a="vcont">${t} ${ic('next',20)}</button>`;
@@ -1002,7 +1009,7 @@ function vVis(d,isNew){
     ${vObs(d,'Que sinal do bueiro existe no local?')}<h3>Foto do local (opcional)</h3>${comple(d)}<div class="act"><button class="b bp bw" data-a="savebu">${ic('check')} Salvar ${esc(d.id)}</button></div>`:''}`;
   if(p<fim){const [k,t,tt]=L[p-1],lado=k!=='c'&&!VIS.caixa(d.tipo),outro=k==='b'&&!VIS.visto(d,'b');
     return `${topo}${barra}${lado?`<h3 id="l1">${v.l1?'Você está em':'Qual lado é este?'}</h3><div class="seg gr" role="group"><button data-a="vlado" data-v="mon" aria-pressed="${t==='Montante'}">Montante</button><button data-a="vlado" data-v="jus" aria-pressed="${t==='Jusante'}">Jusante</button></div>${v.l1?`<p class="sm mu" style="margin:8px 0 0">${k==='a'?`O outro lado já fica como ${L[1][1].toLowerCase()}.`:'Marcou errado? Toque no outro lado: os dois trocam, sem perder nada.'}</p>`:''}`:''}
-    ${lado&&!v.l1?'':`<h3>${tt}</h3>${k==='c'?'':`<div class="phs um">${vslot(d,k,k==='a'&&!lado?'Foto da caixa':'Foto da boca e ala')}</div><div class="pm">${pvis(d,k)}</div>`}${vsit(d,k,tt)}${k==='c'?vsel('agua','Água',VIS.AGUA,v.agua):''}`}
+    ${lado&&!v.l1?'':`<h3>${tt}</h3>${k==='c'?'':linF(d,k,k==='a'&&!lado?'Foto da caixa':'Foto da boca e ala')}${vsit(d,k)}${k==='c'?vsel('agua','Água',VIS.AGUA,v.agua):''}`}
     <div class="act">${cont()}${outro?`<button class="b bw" data-a="back">Deixar ${t.toLowerCase()} para depois</button>`:''}</div>`}
   const g=VIS.geral(d),au=VIS.acaoAuto(d),cf=campoFalta(d);
   return `${topo}${barra}<h3>Resultado</h3><div class="cg ${cgCor(g)}" id="cg"><span>Estado final</span><span>${g}</span></div>
@@ -1022,7 +1029,7 @@ function vItem(){
   <h1>${esc(d.id)}</h1><p class="mu">${isNew?'Novo':'Editar'} · ${C.um}</p>
   ${podeVis(d)?`<div class="seg" role="group" aria-label="Tipo de registro"><button data-a="modo" data-v="s" aria-pressed="true">Cadastro simples</button><button data-a="modo" data-v="v" aria-pressed="false">Vistoria</button></div>`:''}
   ${`${fotos?`<h3>Fotos com coordenada e ${CTC().toLowerCase()}</h3>
-  <div class="phs">${d.fotos.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Foto ${i+1}">`:semFoto()}<span class="tag num">Foto ${i+1} · ${f.la==null?'sem coordenada':zt(f.z)}</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="bu" hidden>${ic('cam',32)}<span>${d.fotos.length?'Mais uma foto':'Tirar foto'}</span><span class="sm mu">${d.cat==='bu'?'Montante, jusante, detalhe':'Visão geral e detalhe'}</span></label></div>
+  ${tiraF(d.fotos,'bu')}
   <div class="pm">${pmeta('Última foto',last)}${d.fotos.length?`<span class="fn">${ic('cloud',14)} ${d.fotos.map((f,i)=>fnB(d,i)).map(esc).join(' · ')}</span>`:`<span class="fn">${ic('cloud',14)} As fotos são salvas como ${esc(d.id)}_1_(data)_(hora).jpg em ${esc(SUB(curS())[1])}</span>`}</div>`:`<h3>Posição</h3>
   <div class="card pos"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><div>${d.la?`<b class="num">E ${nf(d.E)} · N ${nf(d.N)}</b><br><span class="sm mu num">${CTC()} ${zt(d.z)} · ±${d.acc} m</span>`:'<b>Posição ainda não registrada</b><br><span class="sm mu">Fique ao lado do item e toque no botão.</span>'}</div></div>
   <button class="b bw" data-a="pos">${ic('gps',20)} ${d.la?'Atualizar posição':'Registrar posição aqui'}</button>`}
@@ -1262,7 +1269,7 @@ async function takePhoto(k,file){
     const blob=await stamp(file,d?d.id+(rv&&rv.includes('.')?` · ${VIS.PROB[rv.split('.')[1]][0]}`:''):`${m.n} · ${k==='marco'?'marco':'rastreio'}`,g,s,rv!=null),id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
     try{await fotos('readwrite',o=>o.put({id,op:state.op.id,svc:s.id,blob,t:Date.now()}))}catch(e){console.error(e);return toast('A foto NÃO foi salva: memória do celular cheia. Libere espaço e tire de novo.')}
     PH[id]=URL.createObjectURL(blob);nFoto++;const meta={id,...g};
-    if(d){const i=rv?d.fotos.findIndex(f=>f.r===rv):-1;if(rv)meta.r=rv;if(i<0)d.fotos.push(meta);else d.fotos[i]=meta;if(rv&&rv.includes('.')){const[l,q]=rv.split('.');if(d.vis[l].pr[q])delete d.vis[l].pr[q].u}if(emVis(d))d.est=VIS.resumo(d);if(d.la==null&&g.la!=null)Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
+    if(d){const i=rv?d.fotos.findIndex(f=>f.r===rv):-1;if(rv)meta.r=rv;if(i<0)d.fotos.push(meta);else d.fotos[i]=meta;if(emVis(d))d.est=VIS.resumo(d);if(d.la==null&&g.la!=null)Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
     else{m.f[k]=meta;posNovo(m)}
     queue();R();toast(outro?`${outro} guardado. Este é o ${d.id}: preencha os dados dele.`:p?(rv!=null?'Foto salva com E e N':`Foto salva com E, N e ${CTC().toLowerCase()}`):`Foto salva SEM coordenada. ${semGPS()}.`);
   }catch(e){console.error(e);toast('Não foi possível ler essa foto. Tente outra.')}finally{fotoIndo--}
@@ -1356,7 +1363,7 @@ const A={
   cfq:(v,el)=>{const c=fichaC();c.cf[+el.dataset.i].q=v;if(c.st)queue();else save();R()},
   cfmais:()=>{const c=fichaC();c.cf.push({n:'',q:'c'});if(c.st)queue();R()},
   ccor:()=>{const c=curC();state.cb={...JSON.parse(JSON.stringify(c)),svc:state.svc,ed:c.id,st:''};state.sub='novo';R(1)},
-  cini:()=>{const c=state.cb,h=parseH(c.h0),er=(t,q)=>{toast(t);$(q)?.focus()};if(!c.mar.trim())return er('Informe em qual marco a base está','[data-ct=mar],[data-cs=mar]');if(!c.us.length&&usosDe(curS()).length)return toast('Marque os trabalhos feitos com esta base');if(!METH[c.tk])return er('Escolha o tipo de medida','[data-ct=tk]');if(!(h>.05&&h<5))return er('Informe a altura da antena','#ch0');c.mar=c.mar.trim();c.h0=fmtH(h);save();document.activeElement?.blur?.();perguntaC()},
+  cini:()=>{const c=state.cb,h=parseH(c.h0),er=(t,q)=>{toast(t);$(q)?.focus()};if(!c.mar.trim())return er('Informe em qual marco a base está','[data-ct=mar],[data-cs=mar]');if(!c.us.length&&usosDe(curS()).length)return toast('Marque os trabalhos feitos com esta base');if(!METH[c.tk])return er('Escolha o tipo de medida','[data-ct=tk]');if(!(h>.05&&h<5))return er(h>=5?'Altura em metros, com vírgula. Ex.: 1,850':'Informe a altura da antena','#ch0');c.mar=c.mar.trim();c.h0=fmtH(h);save();document.activeElement?.blur?.();perguntaC()},
   cok:()=>{const {svc,ed,maro,...c}=state.cb,db=DB(),n=cads(db).reduce((a,x)=>Math.max(a,parseInt(x.id.slice(3))||0),0)+1,x=ed&&db.b.find(b=>b.id===ed),r={...c,id:ed||`BS-${pad(n)}`,cat:'cad',tp:'cb',tipo:METH[c.tk].n,cd:Date.now(),h1:'',mot:'',ini:x?.ini||Date.now(),fim:0,st:'ab',fotos:[]};
     if(x)Object.assign(x,r);else db.b.push(r);state.tku=c.tk;state.cb=null;$('#ov').hidden=true;const t=state.volta;Object.assign(state,t&&t!=='cad'&&abas(curS()).some(a=>a[0]===t)?{tab:t,sub:null}:{sub:null});queue();R(1);toast(`Base em ${r.mar} registrada`)},
   /* projeto para a coletora */
@@ -1378,7 +1385,7 @@ const A={
     const m=state.r==='svc'&&state.tab==='imp'?curM():null;if(m&&m.st==='pend')m.eq=e.id;save();
     closeSheet();R();toast(`${eqName(e)} cadastrado`)},
   eqdel:v=>{const e=eqById(v);state.eqs=state.eqs.filter(x=>x.id!==v);save();eqList();if(state.sub)R();toast(`${eqName(e)} removido da lista`)},
-  ini:()=>{const m=curM(),h=parseH(m.h0);if(!eqById(m.eq)){toast('Escolha o equipamento');$('#eq')?.focus();return}if(!METH[m.tipo]){toast('Escolha o tipo de medida');$('#mt')?.focus();return}if(!(h>.05&&h<5)){toast('Informe a altura da antena antes de iniciar');$('#h0')?.focus();return}m.h0=fmtH(h);const e=eqById(m.eq);m.eqn=eqName(e);m.ser=e.ser||'';queue();timerSheet(m)},
+  ini:()=>{const m=curM(),h=parseH(m.h0);if(!eqById(m.eq)){toast('Escolha o equipamento');$('#eq')?.focus();return}if(!METH[m.tipo]){toast('Escolha o tipo de medida');$('#mt')?.focus();return}if(!(h>.05&&h<5)){toast(h>=5?'Altura em metros, com vírgula. Ex.: 1,850':'Informe a altura da antena antes de iniciar');$('#h0')?.focus();return}m.h0=fmtH(h);const e=eqById(m.eq);m.eqn=eqName(e);m.ser=e.ser||'';queue();timerSheet(m)},
   tset:v=>startTimer(+v),
   tgo:()=>{const h=parseInt($('#th').value||'0',10)||0,mi=parseInt($('#tm2').value||'0',10)||0,t=h*60+mi;if(t<1){toast('Informe o tempo');$('#th').focus();return}startTimer(t)},
   tadd:()=>{const m=curM();if(m&&m.st==='ras'){m.dur+=10*60000;queue();R();toast(`${m.n}: +10 min · termina às ${hm(m.ini+m.dur)}`)}},
@@ -1398,7 +1405,7 @@ const A={
   bu:v=>{closeSheet();const b=DB().b.find(x=>x.id===v);if(!b)return;state.tab='lev';state.lb=null;const d=state.draft=JSON.parse(JSON.stringify(VIS?VIS.n2(b):b));state.sub=v;if(emVis(d))state.passo=d.vis.av!=='s'?0:campoFalta(d)?0:VIS.faltas(d)[0]?.[0]??VIS.locs(d).length+1;R(1)},
   pos:async()=>{const d=state.draft;toast('Buscando a posição…');const p=await pega();if(state.draft!==d)return;if(!p)return toast(semGPS()+'. Tente a céu aberto.');const {t,...g}=noUTM(p,curS());Object.assign(d,g);save();R();toast(`Posição registrada · ±${p.acc} m`)},
   savebu:()=>saveBu(),
-  modo:v=>{const d=state.draft;if(!d||emVis(d)===(v==='v'))return;d.modo=v;DB().cfg.modo=v;state.passo=0;if(v==='v'){d.vis=d.vis||VIS.novo();d.est=''}else if(!CAT.bu.F.find(F=>F.f==='est').o.includes(d.est))d.est='';R()},
+  modo:v=>{const d=state.draft;if(!d||emVis(d)===(v==='v'))return;d.modo=v;DB().cfg.modo=v;state.passo=0;if(v==='v'){d.vis=d.vis||VIS.novo();d.est=''}else if(!partes(d.est).every(p=>CAT.bu.F.find(F=>F.f==='est').o.includes(p)))d.est='';R()},
   /* vistoria */
   passo:v=>vai5(+v),
   vav:v=>{const d=state.draft;d.vis.av=v;if(v==='n'){d.vis.mot=d.vis.mot||VIS.MOT[0];if(d.la==null)pega().then(p=>{if(p&&d.la==null){const {t,...g}=noUTM(p,curS());Object.assign(d,g);if(state.draft===d)R()}else if(!p&&state.draft===d)toast(semGPS()+'. Toque em Atualizar posição a céu aberto.')})}R()},
@@ -1407,8 +1414,14 @@ const A={
   vcont:()=>{const d=state.draft,p=state.passo||0;if(fotoIndo)return toast('Espere: a foto ainda está sendo registrada.');
     if(p===0){const m=campoFalta(d);if(m){toast(`Escolha: ${m.l}`);$('#f-'+m.f)?.focus();return}}
     const q=VIS.faltas(d).find(f=>f[0]===p);if(q)return mostraFalta(q);vai5(p+1)},
-  vusa:v=>{const [k,p]=v.split('.'),o=state.draft.vis[k].pr[p];if(o.u)delete o.u;else o.u=1;R()},
-  vtira:v=>{const d=state.draft,[k,p]=v.split('.');delete d.vis[k].pr[p];d.fotos.forEach(f=>{if(f.r===v)delete f.r});R()},
+  vmc:v=>{const d=state.draft,[k,p]=v.split('.'),L=d.vis[k],tinha=!!L.pr[p],sai=VIS.marca(L,p);let ft=0;
+    /* a foto do que foi desmarcado não se perde: vai para as complementares e volta se marcar de novo */
+    [...sai,...(tinha?[p]:[])].forEach(q=>d.fotos.forEach(f=>{if(f.r===`${k}.${q}`){f.r0=f.r;delete f.r;ft=1}}));
+    if(L.pr[p]){const f=d.fotos.find(f=>!f.r&&f.r0===v);if(f){f.r=v;delete f.r0}}
+    d.est=VIS.resumo(d);R();const pr=sai.filter(q=>VIS.PROB[q]);if(pr.length||ft)toast([pr.length&&`${pr.map(VIS.nomeO).join(', ')}: desmarcado`,ft&&'A foto ficou nas complementares'].filter(Boolean).join('. '))},
+  fm:(v,el)=>{const d=state.draft,k=el.dataset.k;let P=partes(d[k]);P=P.includes(v)?P.filter(x=>x!==v):v==='Bom'?[v]:[...P.filter(x=>x!=='Bom'&&!(['Trincado','Quebrado'].includes(v)&&['Trincado','Quebrado'].includes(x))),v];d[k]=P.join(', ');R()},
+  vft:v=>{const d=state.draft,f=d?.fotos.find(f=>f.id===v);if(!f)return;const u=PH[f.id],t=f.r?VIS.nomeFoto(d,f):`Foto ${d.fotos.filter(x=>!x.r).indexOf(f)+1}`;
+    sheet('foto',`<h2>${esc(t)}</h2>${u?`<img class="fgr" src="${u}" alt="${esc(t)}">`:'<p class="mu">Esta foto já foi enviada ao escritório e não está mais neste celular.</p>'}<p class="sm mu num">${f.la==null?'Foto sem coordenada':`E ${nf(f.E)} · N ${nf(f.N)} · ±${f.acc} m`} · ${dtf(f.t)}</p>${f.r?`<label class="b bw">${entF('v:'+f.r)}${ic('cam',20)} Tirar outra no lugar desta</label>`:''}<button class="b bp bw" data-a="close" style="margin-top:8px">Fechar</button>`)},
   mesmo:v=>{const f=respMesmo;respMesmo=null;closeSheet();f?.(v==='1')},
   xls:()=>xlsSheet(),
   xlsd:()=>{const f=xlsArq,u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),30000);toast(`${f.name} baixado`)},
@@ -1433,9 +1446,11 @@ function R(top){
 document.addEventListener('click',e=>{audioInit();const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(!f)return;e.preventDefault();f(el.dataset.v,el)});
 /* campo da caderneta: "cf.0" é o primeiro ponto de conferência */
 function poeC(c,k,v,o){const i=k.startsWith('cf.')?+k.slice(3):-1;if(i>=0){c.cf[i].n=v;if(o!=null)c.cf[i].o=o}else{c[k]=v;if(k==='mar'&&o!=null)c.maro=o}}
-document.addEventListener('input',e=>{const t=e.target;
+/* medidas: só número e uma vírgula; o ponto do teclado vira vírgula */
+function virg(t){const v=t.value;let w=v.replace(/\./g,',').replace(/[^\d,]/g,'');const i=w.indexOf(',')+1;if(i)w=w.slice(0,i)+w.slice(i).replace(/,/g,'');if(w===v)return;const p=Math.max(0,(t.selectionStart??v.length)-(v.length-w.length));t.value=w;t.setSelectionRange(p,p)}
+document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='decimal')virg(t);
   if(t.id==='q'){state.q=t.value;$('#pl').innerHTML=ptsList()}
-  else if(t.dataset.ct&&t.tagName!=='SELECT'){const c=fichaC();if(c)poeC(c,t.dataset.ct,t.value)}
+  else if(t.dataset.ct&&t.tagName!=='SELECT'){const c=fichaC();if(c){poeC(c,t.dataset.ct,t.value);const o=document.querySelector(`[data-co="${t.dataset.ct}"]`);if(o)o.innerHTML=coF(curS(),t.value)}}
   else if(t.id==='h0'){const m=curM();if(m)m.h0=t.value}
   else if(t.id==='obs'){const m=curM();if(m)m.obs=t.value}
   else if(t.id==='h1'||t.id==='mot')wcheck();
@@ -1452,10 +1467,9 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='fmt'){state.fmt=t.value;dlSheet()}
   else if(t.id==='dgr'){state.dg=t.value;dlSheet()}
   else if(t.dataset.vf&&state.draft?.vis){const d=state.draft;d.vis[t.dataset.vf]=t.dataset.vf==='acao'&&t.value===VIS.acaoAuto(d)?'':t.value}
-  else if(t.dataset.vst&&state.draft?.vis){const k=t.value,L=state.draft.vis[t.dataset.vst];if(!k&&VIS.probs(L).length)return;delete L.g;if(VIS.PROB[k]){L.s='';L.pr[k]={}}else L.s=k;R()}
   else if(t.dataset.f==='tipo'&&state.draft&&emVis(state.draft)){state.draft.tipo=t.value;R()}
   else if(t.dataset.f&&state.draft){state.draft[t.dataset.f]=t.value;if(t.dataset.rr){const C=CAT[state.draft.cat]||CAT.ou;$('#flds').innerHTML=C.F.filter(F=>F.f!=='est'||!emVis(state.draft)).map(F=>fld(F,state.draft)).join('')}}
-  if(t.dataset.ph&&t.files&&t.files[0]){takePhoto(t.dataset.ph,t.files[0]);t.value=''}
+  if(t.dataset.ph&&t.files&&t.files[0]){if(shKind==='foto')closeSheet();takePhoto(t.dataset.ph,t.files[0]);t.value=''}
   if((t.id==='obs'||t.id==='h0')&&curM())queue();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#al').hidden)stopAlarm();else if(!$('#ov').hidden)$('#ov').hidden=true;else closeSheet()}});

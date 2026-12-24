@@ -35,8 +35,15 @@ function locs(x){
   const l=x.vis.l1,A=l==='jus'?'Jusante':l==='mon'?'Montante':'1º lado',B=l==='jus'?'Montante':l==='mon'?'Jusante':'2º lado';
   return[['a',A,`Boca e ala · ${A}`],['b',B,`Boca e ala · ${B}`],['c','Corpo',x.tipo==='Galeria'?'Corpo da galeria':'Corpo do bueiro']];
 }
-const temAs=L=>['as1','as2','as3'].some(k=>L.pr[k]);
-const opcoes=(x,k)=>{const L=x.vis[k];return(k==='c'?O_CORPO:caixa(x.tipo)?O_CAIXA:O_LADO).filter(p=>!L.pr[p]&&!(temAs(L)&&/^as/.test(p)))};
+/* o que dá para marcar em cada parte, na ordem da tela */
+const opcoes=(x,k)=>['bom',...(k==='c'?O_CORPO:caixa(x.tipo)?O_CAIXA:O_LADO),...(k==='c'||caixa(x.tipo)?[]:['ne']),'nv'],SIT={bom:'Bom estado',ne:'Sem boca e ala',nv:SEM},nomeO=p=>PROB[p]?PROB[p][0]:SIT[p];
+/* marcas que se contradizem: dentro de cada grupo só fica a última */
+const GRUPO=[['as1','as2','as3','so','se'],['tr','qu'],['se','ob'],['se','es']];
+/* marca ou desmarca p em L e devolve o que saiu por não combinar. Bom estado, Sem boca e ala e Sem condições ficam sozinhos */
+function marca(L,p){
+  delete L.g;if(L.pr[p]){delete L.pr[p];return[]}if(L.s===p){L.s='';return[]}
+  const sai=PROB[p]?[...(L.s?[L.s]:[]),...probs(L).filter(q=>GRUPO.some(g=>g.includes(p)&&g.includes(q)))]:[...(L.s?[L.s]:[]),...probs(L)];
+  sai.forEach(q=>delete L.pr[q]);L.s=PROB[p]?'':p;if(PROB[p])L.pr[p]={};return sai}
 const probs=L=>Object.keys(PROB).filter(k=>L.pr[k]);
 const cond=L=>{const n=Math.max(L.g==='Ruim'?2:L.g==='Regular'?1:0,L.s==='ne'?1:0,...probs(L).map(k=>PROB[k][1]));return n===2?'Ruim':n===1?'Regular':L.s==='nv'?SEM:L.s==='bom'||L.g==='Bom'?'Bom':''};
 const texto=L=>probs(L).length?probs(L).map(k=>PROB[k][0]).join(', '):L.s==='ne'?'Sem boca e ala':L.s==='bom'?'Bom estado':L.s==='nv'?SEM:'';
@@ -54,14 +61,13 @@ function resumo(x){
   return g+([...P,...F].length?`: ${[...P,...F].join('; ')}`:'');
 }
 function nomeFoto(x,f){x=n2(x);const r=(x._r?x._r(f.r):f.r)||'',[k,p]=r.split('.'),l=locs(x).find(q=>q[0]===k);return l?l[1]+(p&&PROB[p]?` · ${PROB[p][0].toLowerCase()}`:''):'Complementar'}
-/* o que falta: lista de [etapa, campo, aviso] */
+/* o que falta: lista de [etapa, campo, aviso]. A foto da boca e ala é obrigatória (dá a posição e a metragem); a de cada problema, só quando precisar */
 function faltas(x){
   x=n2(x);const v=x.vis,R=[];if(!v.av)return[[0,'av','Escolha se dá para avaliar']];if(v.av==='n')return R;
   locs(x).forEach(([k,t,tt],i)=>{const L=v[k],s=i+1;
     if(k==='a'&&!caixa(x.tipo)&&!v.l1)R.push([s,'l1','Marque se este lado é montante ou jusante']);
     if(k!=='c'&&L.s!=='nv'&&!temFoto(x,k))R.push([s,'ph-'+k,`Tire a foto: ${t.toLowerCase()}`]);
-    if(!cond(L))R.push([s,'st-'+k,`Escolha como está: ${tt.toLowerCase()}`]);
-    probs(L).filter(p=>!L.pr[p].u&&!temFoto(x,k+'.'+p)).forEach(p=>R.push([s,'ph-'+k+'.'+p,`Tire a foto que comprova: ${PROB[p][0].toLowerCase()}`]));
+    if(!cond(L))R.push([s,'st-'+k,`Marque como está: ${tt.toLowerCase()}`]);
     if(k==='c'&&!v.agua)R.push([s,'agua','Escolha a situação da água'])});
   return R;
 }
@@ -238,5 +244,5 @@ async function planilha(o){
     ['xl/_rels/workbook.xml.rels',REL([...FS.map((_,i)=>[`rId${i+1}`,'worksheet',`worksheets/sheet${i+1}.xml`]),['rId99','styles','styles.xml']])],['xl/styles.xml',estXml()]);
   return{nome:`${soCad?'Cadastro':'Vistoria'} - ${nomeS||'bueiros'}.xlsx`,blob:zip(arqs),faltou,n};
 }
-globalThis.VIS={ficha,SEM,MOT,AGUA,ACAO,PROB,caixa,local,novo,e,n2,locs,opcoes,probs,cond,texto,visto,geral,acaoAuto,acao,soBoca,resumo,nomeFoto,faltas,outroLado,planilha};
+globalThis.VIS={ficha,SEM,MOT,AGUA,ACAO,PROB,caixa,local,novo,e,n2,locs,opcoes,nomeO,marca,probs,cond,texto,visto,geral,acaoAuto,acao,soBoca,resumo,nomeFoto,faltas,outroLado,planilha};
 })();
