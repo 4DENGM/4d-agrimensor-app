@@ -44,11 +44,11 @@ const COR={
 const PT={impl:'#f07a2a',ras:'#f0c23a',ok:'#2fa866',ap:'#2f86ea',item:'#8a94a6',ponto:'#e2559a'};
 const larg=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],6,a,12,b,17,c];
 const fc=f=>({type:'FeatureCollection',features:f});
-function estilo(sol,d,eu,ma){
+function estilo(sol,d,eu,ma,al){
   const C=COR[sol?'sol':'noite'],V=[['motorway','trunk'],['primary','secondary'],['tertiary'],['minor','service','busway']],W=[larg(1.4,4,20),larg(.9,3.2,16),larg(.5,2.2,13),larg(.1,1.1,9)],B=[larg(2.2,5.6,23),larg(1.4,4.6,19),larg(.8,3.4,16),larg(.1,1.9,11.5)];
   const via=c=>['all',['==','$type','LineString'],['in','class',...c]],r={'line-cap':'round','line-join':'round'},nm=['coalesce',['get','name:pt'],['get','name:latin'],['get','name']],negr=['Noto Sans Bold'],norm=['Noto Sans Regular'],L=(id,sl,o)=>({id,source:'est','source-layer':sl,...o});
   return{version:8,glyphs:'mapa4d://letra/{fontstack}/{range}',
-    sources:{est:{type:'vector',tiles:['mapa4d://{z}/{x}/{y}'],minzoom:0,maxzoom:14},tra:{type:'geojson',data:d.tra},eu:{type:'geojson',data:eu},pts:{type:'geojson',data:d.pts},malha:{type:'geojson',data:ma||fc([])}},
+    sources:{est:{type:'vector',tiles:['mapa4d://{z}/{x}/{y}'],minzoom:0,maxzoom:14},tra:{type:'geojson',data:d.tra},eu:{type:'geojson',data:eu},pts:{type:'geojson',data:d.pts},malha:{type:'geojson',data:ma||fc([])},alvo:{type:'geojson',data:al||fc([])}},
     layers:[
       {id:'fundo',type:'background',paint:{'background-color':C.fundo}},
       L('mato','landcover',{type:'fill',filter:['in','class','wood','grass','wetland'],paint:{'fill-color':C.mato,'fill-opacity':.8}}),
@@ -71,6 +71,8 @@ function estilo(sol,d,eu,ma){
       {id:'ma-n',type:'symbol',source:'malha',filter:['in','t','e','n'],layout:{'text-field':['get','n'],'text-font':norm,'text-size':11,'text-anchor':['match',['get','t'],'e','top','left'],'text-offset':['match',['get','t'],'e',['literal',[0,.3]],['literal',[.4,-.7]]],'text-allow-overlap':true},paint:{'text-color':C.malha,'text-halo-color':C.hal,'text-halo-width':2}},
       {id:'ma-z',type:'symbol',source:'malha',filter:['==','t','z'],layout:{'text-field':['get','n'],'text-font':negr,'text-size':['interpolate',['linear'],['zoom'],3,13,6,24],'text-allow-overlap':true},paint:{'text-color':C.malha,'text-halo-color':C.hal,'text-halo-width':2.4}},
       {id:'eu-raio',type:'fill',source:'eu',filter:['==','$type','Polygon'],paint:{'fill-color':'#3d8bfd','fill-opacity':.18}},
+      {id:'alvo-b',type:'line',source:'alvo',layout:r,paint:{'line-color':'#fff','line-width':7,'line-opacity':.85}},
+      {id:'alvo',type:'line',source:'alvo',layout:r,paint:{'line-color':'#2f86ea','line-width':4}},
       {id:'aviso',type:'circle',source:'pts',filter:['==','av',1],paint:{'circle-radius':19,'circle-color':PT.impl,'circle-opacity':.16,'circle-stroke-color':PT.impl,'circle-stroke-width':2.5}},
       {id:'pts-n',type:'symbol',source:'pts',layout:{'icon-image':['get','i'],'icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','o'],'icon-size':['interpolate',['linear'],['zoom'],10,['match',['get','o'],1,.4,2,.7,.95],15,['match',['get','o'],1,.9,2,1,1.2]]}},
       {id:'pts-t',type:'symbol',source:'pts',layout:{'text-field':['get','n'],'text-font':negr,'text-size':14,'text-anchor':'left','text-offset':[1,0],'text-optional':true,'symbol-sort-key':['-',['get','o']]},paint:{'text-color':C.nome,'text-halo-color':C.hal,'text-halo-width':2.2}},
@@ -120,22 +122,25 @@ function malhaUTM(m,cv){
   return fc(f);
 }
 async function cria(el,o){
-  const M=await carrega();let sol=o.sol,d=o.dados,g=monta(d),eu=euGeo(null),cv=null,ma=null;
+  const M=await carrega();let sol=o.sol,d=o.dados,g=monta(d),eu=euGeo(null),cv=null,ma=null,al=null;
   const m=new M.Map({container:el,style:estilo(sol,g,eu),center:[-53,-15],zoom:3.4,minZoom:3,maxZoom:19,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:0,renderWorldCopies:false,...(o.cam||{})});
   m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();
   m.on('styleimagemissing',e=>{if(/^(tri|cir|qua)-/.test(e.id)&&!m.hasImage(e.id))m.addImage(e.id,figura(e.id),{pixelRatio:2})});
   m.on('error',e=>console.warn('mapa',e.error?.message||e.error));
   m.on('click',e=>{const P=e.point,L=m.queryRenderedFeatures([[P.x-20,P.y-20],[P.x+20,P.y+20]],{layers:['pts-n']}).map(f=>{const q=m.project(f.geometry.coordinates);return[Math.hypot(q.x-P.x,q.y-P.y),f.properties]}).sort((a,b)=>a[0]-b[0]);if(L[0])o.toque(L[0][1].k,L[0][1].n)});
   m.on('moveend',()=>{if(cv){ma=malhaUTM(m,cv);F('malha',ma)}});
+  m.once('load',()=>{F('eu',eu);F('alvo',al||fc([]));if(ma)F('malha',ma)}); // o que chegou antes de o mapa ficar pronto
   m.on('dragstart',()=>o.solta?.());
   const F=(n,x)=>{const s=m.getSource(n);if(s)s.setData(x)};
   const api={m,
     dados(x){d=x;g=monta(d);F('pts',g.pts);F('tra',g.tra)},
     eu(u,segue){eu=euGeo(u);F('eu',eu);if(segue&&u)m.easeTo({center:[u.lo,u.la],duration:700})},
+    alvo(L){al=fc(L?[{type:'Feature',geometry:{type:'LineString',coordinates:L.map(p=>[p.lo,p.la])},properties:{}}]:[]);F('alvo',al)},
+    junta(L){const x=L.map(p=>p.lo),y=L.map(p=>p.la);m.fitBounds([[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]],{padding:{top:80,bottom:150,left:50,right:90},maxZoom:17,duration:700})},
     vai(p,z=15){m.easeTo({center:[p.lo,p.la],zoom:Math.max(m.getZoom(),z),duration:700})},
     tudo(ja){const L=[...d.pontos.map(p=>[p.lo,p.la]),...(d.trecho||[]).flat()];if(!L.length)return false;const x=L.map(p=>p[0]),y=L.map(p=>p[1]);
       m.fitBounds([[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]],{padding:{top:70,bottom:130,left:44,right:70},maxZoom:15.5,duration:ja?0:700});return true},
-    tema(s){sol=s;m.setStyle(estilo(sol,g,eu,ma),{diff:false})},
+    tema(s){sol=s;m.setStyle(estilo(sol,g,eu,ma,al),{diff:false})},
     malha(c){cv=c||null;ma=cv?malhaUTM(m,cv):fc([]);F('malha',ma)},
     fuso(){const c=m.getCenter();return fuso(c.lng,c.lat)},
     cam:()=>({center:m.getCenter().toArray(),zoom:m.getZoom()}),

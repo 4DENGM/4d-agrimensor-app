@@ -192,8 +192,8 @@ label.f .in,div.f .seg{margin-top:6px}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin:12px 0}
 .kv dt{color:var(--mu)}.kv dd{margin:0;font-weight:800;text-align:right}
 .navs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.navs .b{flex-direction:column;min-height:72px;font-size:14px;padding:6px;gap:4px}
-.navs .b svg{color:var(--or)}
+.navs{margin-top:6px}.navs .b{min-height:44px;font-size:13px;font-weight:700;padding:4px;border-radius:12px;color:var(--mu)}
+.ou{display:block;margin-top:10px;font-size:13px;font-weight:700;color:var(--mu)}
 .map{width:100%;height:min(60vh,520px);display:block;border-radius:16px;background:var(--s1);border:1px solid var(--ln)}
 .mg{stroke:var(--mu);stroke-width:1.2;opacity:.55}
 .mt{fill:var(--mu);font-size:13px;font-weight:600}
@@ -217,6 +217,7 @@ main[hidden],#mw[hidden]{display:none}
 .mbt button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--on)}.mbt button[aria-pressed=true] svg{color:inherit}
 .mpe{position:absolute;left:10px;right:10px;bottom:28px;display:grid;gap:8px}
 .mpe .row{margin:0;background:var(--bg);box-shadow:0 2px 10px #0005}
+.mpe .ln{margin:0}.mpe .ib{background:var(--bg);box-shadow:0 2px 10px #0005}
 .mpe .av{justify-self:start;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:5px 10px}
 .mat{position:absolute;left:0;right:0;bottom:0;padding:3px 10px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mat a{color:inherit}
@@ -243,6 +244,7 @@ main[hidden],#mw[hidden]{display:none}
 .shb{position:absolute;inset:0;background:#000b;animation:fd .2s ease}
 @keyframes fd{from{opacity:0}}
 .shp{position:relative;width:100%;max-width:540px;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.shp{overscroll-behavior:contain}
 .shp::before{content:"";display:block;width:44px;height:5px;border-radius:5px;background:var(--ln);margin:0 auto 14px}
 @keyframes up{from{transform:translateY(60px);opacity:0}}
 #ov{position:fixed;inset:0;z-index:30;overflow-y:auto;background:#000}
@@ -281,7 +283,7 @@ main[hidden],#mw[hidden]{display:none}
 <div id="ov" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vistoria.js?v=5"></script>
-<script src="mapa.js?v=1"></script>
+<script src="mapa.js?v=2"></script>
 <script>
 {
 const VIS=window.VIS,MAPA=window.MAPA;
@@ -345,7 +347,7 @@ function utm(lat,lon,zone=21){
   return{E,N:Nn};
 }
 const dist=(a,b)=>{const r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r,x=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
-const fd=m=>m<1000?`${Math.round(m/10)*10} m`:`${nf(m/1000,1)} km`;
+const fd=m=>m<30?`${Math.round(m)} m`:m<1000?`${Math.round(m/10)*10} m`:`${nf(m/1000,1)} km`;
 function utmInv(E,N,zone=21){
   const a=6378137,f=1/298.257222101,e2=f*(2-f),ep=e2/(1-e2),k0=.9996,e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
   const x=E-5e5,M=(N-1e7)/k0,mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256));
@@ -356,6 +358,8 @@ function utmInv(E,N,zone=21){
   return{la:lat*180/Math.PI,lo:zone*6-183+lon*180/Math.PI};
 }
 const FZ=s=>+(s&&s.fuso)||21;
+/* o celular Android informa a altura do elipsoide (geométrica); o iPhone, acima do nível do mar */
+const CTC=()=>PLAT==='ios'?'Cota do celular':'Cota geométrica';
 const zt=(z,d=1)=>z==null||z===''?'—':`${nf(z,d)} m`;
 
 /* ---------- serviços recebidos do escritório ---------- */
@@ -572,7 +576,7 @@ async function stamp(file,label,g,s,vis){
     x.fillStyle='rgba(12,13,15,.8)';x.fillRect(0,h-bh,w,bh);x.fillStyle=vis?'#4fb3c4':'#f07a2a';x.fillRect(0,h-bh,Math.round(fs*.35),bh);
     x.fillStyle='#fff';x.font=`800 ${fs}px Manrope, sans-serif`;x.fillText(vis?label:`4D Agrimensor · ${label}`,fs,h-bh+fs*1.25);
     x.font=`600 ${Math.round(fs*.88)}px Manrope, sans-serif`;
-    x.fillText(g.la==null?'SEM COORDENADA (GPS sem posição)':`E ${nf(g.E)}   N ${nf(g.N)}${vis?'':`   Cota ${zt(g.z)}`}`,fs,h-bh+fs*2.5);
+    x.fillText(g.la==null?'SEM COORDENADA (GPS sem posição)':`E ${nf(g.E)}   N ${nf(g.N)}${vis?'':`   ${CTC()} ${zt(g.z)}`}`,fs,h-bh+fs*2.5);
     x.fillStyle='#cfcfc9';x.fillText(`${dtf(g.t)}${g.la==null?'':` · ±${g.acc} m · SIRGAS 2000 / UTM ${FZ(s)}S`}`,fs,h-bh+fs*3.65);
     const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.84));
     if(!blob)throw new Error('imagem');return blob;
@@ -597,11 +601,24 @@ async function copy(t,msg){
   try{await navigator.clipboard.writeText(t);toast(msg)}
   catch{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();toast(ok?msg:'Não foi possível copiar aqui. Selecione o texto e copie.')}
 }
-function sheet(k,html){shKind=k;$('#shp').innerHTML=html;$('#sh').hidden=false}
+function sheet(k,html){const e=$('#shp'),nova=$('#sh').hidden;shKind=k;e.innerHTML=html;$('#sh').hidden=false;if(nova){e.style.cssText='';e.scrollTop=0}}
+/* puxar a janela para baixo fecha, igual ao botão Fechar */
+{const e=$('#shp');let y0=0,x0=0,t0=0,d=0,modo='';
+  const solta=()=>{e.style.transition='transform .2s ease';e.style.transform='';setTimeout(()=>{if(!modo)e.style.transition=''},220)};
+  e.addEventListener('touchstart',ev=>{modo='';if(ev.touches.length>1)return;for(let n=ev.target;n&&n!==e;n=n.parentElement)if(n.scrollTop>0||/^(SELECT|TEXTAREA)$/.test(n.tagName))return;
+    if(e.scrollTop>0)return;const t=ev.touches[0];y0=t.clientY;x0=t.clientX;t0=Date.now();d=0;modo='espera'},{passive:true});
+  e.addEventListener('touchmove',ev=>{if(!modo)return;const t=ev.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
+    if(modo==='espera'){if(Math.abs(dy)<8&&dx<8)return;if(dy<=0||dx>dy||e.scrollTop>0||ev.touches.length>1){modo='';return}modo='puxa';e.style.animation='none';e.style.transition='none'}
+    if(ev.cancelable)ev.preventDefault();d=Math.max(0,dy);e.style.transform=`translateY(${d}px)`},{passive:false});
+  const fim=ev=>{const m=modo;modo='';if(m!=='puxa')return;const rapido=d>40&&d/(Date.now()-t0)>.6;
+    if(ev.type==='touchend'&&(d>Math.min(110,e.offsetHeight*.3)||rapido)){document.activeElement?.blur?.();e.style.transition='transform .16s ease-in';e.style.transform='translateY(100%)';const k=shKind;setTimeout(()=>{if(shKind===k)closeSheet();e.style.transition=e.style.transform=e.style.animation=''},160)}
+    else solta()};
+  e.addEventListener('touchend',fim);e.addEventListener('touchcancel',fim)}
 let respMesmo=null;
 function closeSheet(){$('#sh').hidden=true;shKind='';if(respMesmo){const f=respMesmo;respMesmo=null;f(true)}}
 function applySol(){document.documentElement.classList.toggle('sol',state.sol);$('meta[name=theme-color]').content=state.sol?'#ffffff':'#0c0d0f'}
-const navLinks=o=>{const ll=`${o.la.toFixed(7)},${o.lo.toFixed(7)}`;return[['Google Maps',`https://www.google.com/maps/dir/?api=1&destination=${ll}`],['Waze',`https://waze.com/ul?ll=${ll}&navigate=yes`],['Apple Mapas',`https://maps.apple.com/?daddr=${ll}`]].map(([t,u])=>`<a class="b" href="${u}" target="_blank" rel="noopener">${ic('nav',20)}<span>${t}</span></a>`).join('')};
+/* o mapa do app é o caminho principal; os outros são opção, para rota por voz na estrada */
+const irAte=(k,p)=>{const ll=`${p.la.toFixed(7)},${p.lo.toFixed(7)}`;return `<button class="b bp bw" data-a="ptmapa" data-k="${k}" data-v="${esc(p.n)}">${ic('mapa',20)} Ir pelo mapa do app</button><span class="ou">Ou abrir em outro mapa</span><div class="navs">${[['Google Maps',`https://www.google.com/maps/dir/?api=1&destination=${ll}`],['Waze',`https://waze.com/ul?ll=${ll}&navigate=yes`],['Apple Mapas',`https://maps.apple.com/?daddr=${ll}`]].map(([t,u])=>`<a class="b" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`};
 const cred=()=>`<footer class="cred"><span class="lg">${logo()}</span><span><b>Desenvolvido por 4D Agrimensura</b><br>Campo Grande – MS · Topografia, georreferenciamento e agrimensura</span></footer>`;
 const ST={pend:'A implantar',ras:'Rastreando',fim:'Tempo concluído',ok:'Concluído'};
 /* temporizador de rastreio */
@@ -767,7 +784,7 @@ function slot(o,k,t,h){
   const f=o.f[k],url=f&&PH[f.id];
   return `<label class="ph ${f?'has':''}"><input type="file" accept="image/*" capture="environment" data-ph="${k}" hidden>${f?`${url?`<img src="${url}" alt="${t}">`:semFoto()}<span class="tag num">${t} · ${hm(f.t)}</span>`:`${ic('cam',32)}<span>${t}</span><span class="sm mu">${h}</span>`}</label>`;
 }
-const pmeta=(t,f)=>!f?'':f.la==null?`<span class="sm" style="color:var(--er);font-weight:700">${t}: sem coordenada. Se puder, tire de novo a céu aberto.</span>`:`<span class="sm mu num">${t}: E ${nf(f.E)} · N ${nf(f.N)} · cota ${zt(f.z)} · ±${f.acc} m</span>`;
+const pmeta=(t,f)=>!f?'':f.la==null?`<span class="sm" style="color:var(--er);font-weight:700">${t}: sem coordenada. Se puder, tire de novo a céu aberto.</span>`:`<span class="sm mu num">${t}: E ${nf(f.E)} · N ${nf(f.N)} · ${CTC().toLowerCase()} ${zt(f.z)} · ±${f.acc} m</span>`;
 
 const mhint=m=>m.tipo?METH[m.tipo].d:'Escolha como a altura foi medida antes de iniciar o rastreio.';
 function vMarco(){
@@ -775,7 +792,7 @@ function vMarco(){
   const dl=m.st!=='pend'?'disabled':'',o=state.outros[state.svc]?.['mar|'+m.n];
   return `<div class="top"><button class="bk" data-a="back">${ic('back',20)} Implantação</button><span class="st ${m.st}">${ST[m.st]}</span></div>
   <h1>${esc(m.n)}</h1><p class="mu num">${m.la!=null?`Posição de projeto: E ${nf(m.E)} · N ${nf(m.N)}`:'Sem coordenada de projeto'}</p>
-  ${m.la!=null?`<div class="navs">${navLinks(m)}</div>`:''}${o&&o.st&&o.st!=='pend'?`<div class="card warnc" style="display:block"><b>${esc(o.por)}: ${ST[o.st].toLowerCase()}</b><p class="sm mu" style="margin:4px 0 0">Outro operador já registrou este marco. Combine com a equipe antes de repetir.</p></div>`:''}
+  ${m.la!=null?irAte('m',m):''}${o&&o.st&&o.st!=='pend'?`<div class="card warnc" style="display:block"><b>${esc(o.por)}: ${ST[o.st].toLowerCase()}</b><p class="sm mu" style="margin:4px 0 0">Outro operador já registrou este marco. Combine com a equipe antes de repetir.</p></div>`:''}
   ${m.st==='ras'?`<div class="card tm"><span class="sm mu">${ic('timer',16)} Faltam</span><b class="num" data-cd="${state.svc}|${esc(m.n)}">${cd(left(m))}</b><div class="bar" style="width:100%;margin:6px 0"><i data-pg="${esc(m.n)}" style="width:${(1-left(m)/m.dur)*100}%"></i></div><span class="sm mu">Programado ${fdur(m.dur)} · início ${hm(m.ini)} · termina às ${hm(m.ini+m.dur)}</span><div class="tmb"><button class="b" data-a="tadd">+10 min</button><button class="b" data-a="tcancel">Cancelar</button></div></div>`:m.st==='fim'?`<div class="card tm" style="border-color:var(--er)"><span class="sm mu">${ic('bell',16)} Tempo concluído</span><b class="num" style="color:var(--er)">${hm(m.ini+m.dur)}</b><span class="sm mu">Programado ${fdur(m.dur)} · confira a altura antes de desligar</span></div>`:''}
   <h3>Fotos</h3>
   <div class="phs">${slot(m,'marco','Foto do marco','Chapa legível')}${slot(m,'ras','Foto do rastreio','Antena e tripé visíveis')}</div>
@@ -801,7 +818,7 @@ function vCfg(){
   <div class="card sm" id="cfgtip">${cfgTip()}</div>
   <div class="act"><button class="b bp bw" data-a="cfgok" id="cfgok" ${c.cat?'':'disabled'}>${has?'Salvar configuração':'Começar levantamento'}</button></div>`;
 }
-function cfgTip(){const c=state.cfgD;return c.fotos?`${ic('cam',18)} Cada foto sai com E, N, cota, data e a logo 4D no carimbo. A posição do item vem da primeira foto.`:`${ic('gps',18)} Sem fotos: em cada item o app registra a posição do celular com um toque.`}
+function cfgTip(){const c=state.cfgD;return c.fotos?`${ic('cam',18)} Cada foto sai com E, N, ${CTC().toLowerCase()}, data e a logo 4D no carimbo. A posição do item vem da primeira foto.`:`${ic('gps',18)} Sem fotos: em cada item o app registra a posição do celular com um toque.`}
 
 /* Levantamento: lista */
 function vLev(){
@@ -867,16 +884,16 @@ function vItem(){
   return `<div class="top"><button class="bk" data-a="back">${ic('back',20)} Levantamento</button>${isNew?'':enviado('item',d.id)?`<span class="st ok">Enviado</span>`:`<span class="st">No aparelho</span>`}</div>
   <h1>${esc(d.id)}</h1><p class="mu">${isNew?'Novo':'Editar'} · ${C.um}</p>
   ${podeVis(d)?`<div class="seg" role="group" aria-label="Tipo de registro"><button data-a="modo" data-v="s" aria-pressed="true">Cadastro simples</button><button data-a="modo" data-v="v" aria-pressed="false">Vistoria</button></div>`:''}
-  ${`${fotos?`<h3>Fotos com coordenada e cota</h3>
+  ${`${fotos?`<h3>Fotos com coordenada e ${CTC().toLowerCase()}</h3>
   <div class="phs">${d.fotos.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Foto ${i+1}">`:semFoto()}<span class="tag num">Foto ${i+1} · ${f.la==null?'sem coordenada':zt(f.z)}</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="bu" hidden>${ic('cam',32)}<span>${d.fotos.length?'Mais uma foto':'Tirar foto'}</span><span class="sm mu">${d.cat==='bu'?'Montante, jusante, detalhe':'Visão geral e detalhe'}</span></label></div>
   <div class="pm">${pmeta('Última foto',last)}${d.fotos.length?`<span class="fn">${ic('cloud',14)} ${d.fotos.map((f,i)=>fnB(d,i)).map(esc).join(' · ')}</span>`:`<span class="fn">${ic('cloud',14)} As fotos são salvas como ${esc(d.id)}_1_(data)_(hora).jpg em ${esc(SUB(curS())[1])}</span>`}</div>`:`<h3>Posição</h3>
-  <div class="card pos"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><div>${d.la?`<b class="num">E ${nf(d.E)} · N ${nf(d.N)}</b><br><span class="sm mu num">Cota ${zt(d.z)} · ±${d.acc} m</span>`:'<b>Posição ainda não registrada</b><br><span class="sm mu">Fique ao lado do item e toque no botão.</span>'}</div></div>
+  <div class="card pos"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><div>${d.la?`<b class="num">E ${nf(d.E)} · N ${nf(d.N)}</b><br><span class="sm mu num">${CTC()} ${zt(d.z)} · ±${d.acc} m</span>`:'<b>Posição ainda não registrada</b><br><span class="sm mu">Fique ao lado do item e toque no botão.</span>'}</div></div>
   <button class="b bw" data-a="pos">${ic('gps',20)} ${d.la?'Atualizar posição':'Registrar posição aqui'}</button>`}
   <h3>Dados do item</h3>
   <div id="flds">${C.F.map(F=>fld(F,d)).join('')}</div>`}
   <label class="f">Ponto medido na coletora (opcional)<input class="in" data-f="pc" id="f-pc" value="${esc(d.pc)}" placeholder="Ex.: P-07" autocomplete="off"></label>
   <label class="f">Observação<textarea class="in" data-f="obs" id="f-obs" placeholder="${d.cat==='bu'?'Assoreamento, trincas, sentido do fluxo, acesso…':'Descreva o que achar importante…'}">${esc(d.obs)}</textarea></label>
-  <p class="sm mu">A cota do celular serve para localizar o item. Para cota de projeto, meça com o GNSS e informe o nome do ponto acima.</p>
+  <p class="sm mu">${CTC()==='Cota geométrica'?'A cota geométrica do celular':'A cota do celular'} serve para localizar o item. Para cota de projeto, meça com o GNSS e informe o nome do ponto acima.</p>
   <div class="act"><button class="b bp bw" data-a="savebu">${ic('check')} Salvar ${esc(d.id)}</button></div>`;
 }
 
@@ -902,7 +919,7 @@ function telaMapa(){
   const simples=e=>{if(MP!==eu)return;console.warn('mapa',e);eu.simples=1;$('#mc').innerHTML='<svg class="map" id="map" role="img" aria-label="Desenho dos pontos do serviço"></svg>';mapRO=new ResizeObserver(drawMap);mapRO.observe($('#map'));pecas()};
   if(!MAPA)return simples('sem programa');
   MAPA.cria($('#mc'),{sol:state.sol,dados,cam:camera[s.id]||(perto?{center:[u.lo,u.la],zoom:14.5}:!dados.pontos.length&&!dados.trecho.length&&u?{center:[u.lo,u.la],zoom:13}:null),toque:(k,n)=>ptSheet(k,n),solta:()=>{if(seguindo){seguindo=false;pecas()}}})
-    .then(api=>{if(MP!==eu)return api.fim();eu.api=api;window.__mapa=api;if(eu.sol!==state.sol){eu.sol=state.sol;api.tema(state.sol)}api.dados({pontos:itens(s),trecho:trecho(s)});api.eu(me(),seguindo)}).catch(simples);
+    .then(api=>{if(MP!==eu)return api.fim();eu.api=api;window.__mapa=api;if(eu.sol!==state.sol){eu.sol=state.sol;api.tema(state.sol)}api.dados({pontos:itens(s),trecho:trecho(s)});api.eu(me(),seguindo);poeAlvo()}).catch(simples);
 }
 function pecas(){
   if(!MP)return;const s=curS(),n=nAv(s.id),b=(a,i,t,p)=>`<button data-a="${a}" ${p==null?'':`aria-pressed="${p}"`}>${ic(i,22)}${t}</button>`;
@@ -910,23 +927,27 @@ function pecas(){
   $('#mt').innerHTML=MP.simples?'Desenho simples: o mapa com estradas não abriu neste celular.':'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>';
   pertoCard();
 }
+/* ponto escolhido em "Ir pelo mapa do app": linha reta da equipe até ele */
+let ALVO=null;
+const alvoP=()=>{if(!ALVO||ALVO.svc!==state.svc)return null;const p=acha(ALVO.svc,ALVO.k,ALVO.n);return p?.la!=null?p:null};
+function poeAlvo(){const p=alvoP(),u=me();if(!MP?.api)return;MP.api.alvo(p&&u?[u,p]:null);if(p&&u&&ALVO.q){ALVO.q=0;MP.api.junta([u,p])}} // q: falta enquadrar os dois
 /* marcos ainda úteis para a equipe, do mais perto para o mais longe */
 function marcosPerto(s){const u=me();return itens(s).filter(p=>(p.k==='m'||p.k==='a')&&p.c!=='ok').map(p=>({...p,d:u?dist(u,p):null})).sort((a,b)=>u?a.d-b.d:a.n.localeCompare(b.n,'pt-BR',{numeric:true}))}
 function pertoCard(){
-  const e=$('#mp');if(!e||!MP)return;const s=curS();if(!s)return;const u=me(),p=marcosPerto(s)[0],nada=!itens(s).length&&!trecho(s).length;
+  const e=$('#mp');if(!e||!MP)return;const s=curS();if(!s)return;const u=me(),al=alvoP(),p=al?{...ALVO,la:al.la,lo:al.lo,d:u?dist(u,al):null,av:!!state.av[s.id]?.[ALVO.k+'|'+ALVO.n],i:itens(s).find(x=>x.k===ALVO.k&&x.n===ALVO.n)?.i||'tri-impl'}:marcosPerto(s)[0],nada=!itens(s).length&&!trecho(s).length;
   const av=!u?(gpsNeg?'Localização bloqueada: libere nos ajustes do celular':'Buscando a sua posição…'):!navigator.onLine&&!state.gm[s.id]&&!MP.simples?'Sem internet: as estradas só aparecem onde o mapa já foi guardado':u.acc>50?`Posição com erro de ±${u.acc} m`:'';
-  const h=(av?`<span class="av">${av}</span>`:'')+(p?`<button class="row" data-a="pt" data-k="${p.k}" data-v="${esc(p.n)}"><span class="mk" style="color:${MAPA?.PT[p.i.slice(4)]||'var(--or)'}">${ic('tri',24)}</span><span class="rc"><span class="sm mu">${u?'Marco mais perto':'Primeiro marco'}${p.av?' · aviso ligado':''}</span><b>${esc(p.n)}</b></span><span class="ds num" style="font-size:20px">${u?fd(p.d):'—'}</span></button>`:nada?'<span class="av">O escritório ainda não enviou marcos nem pontos com coordenada</span>':'');
+  const h=(av?`<span class="av">${av}</span>`:'')+(p?`${al?'<div class="ln">':''}<button class="row" data-a="pt" data-k="${p.k}" data-v="${esc(p.n)}"><span class="mk" style="color:${MAPA?.PT[p.i.slice(4)]||'var(--or)'}">${ic('tri',24)}</span><span class="rc"><span class="sm mu">${al?'Indo até':u?'Marco mais perto':'Primeiro marco'}${p.av?' · aviso ligado':''}</span><b>${esc(p.n)}</b></span><span class="ds num" style="font-size:20px">${u?fd(p.d):'—'}</span></button>${al?`<button class="ib" data-a="alvox" aria-label="Parar de ir até ${esc(p.n)}">✕</button></div>`:''}`:nada?'<span class="av">O escritório ainda não enviou marcos nem pontos com coordenada</span>':'');
   if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}
 }
 /* a cada posição nova do GPS */
 function andou(){
   document.querySelectorAll('[data-ds]').forEach(e=>{const [k,...n]=e.dataset.ds.split('|'),q=acha(state.svc,k,n.join('|'));if(q)e.textContent=dTo(q)});
-  if(MP){if(MP.api)MP.api.eu(POS,seguindo);else if(MP.simples)drawMap();pertoCard()}
+  if(MP){if(MP.api){MP.api.eu(POS,seguindo);poeAlvo()}else if(MP.simples)drawMap();pertoCard()}
   chegando();
 }
 
 /* ---------- aviso de proximidade ---------- */
-const AVD=[50,100,200,500],dentro=new Set();let antes=null,avisando=[],avInt=null;
+const AVD=[5,50,100,200,500],dentro=new Set();let antes=null,avisando=[],avInt=null;
 const acha=(sid,k,n)=>k==='m'?state.db[sid]?.m.find(x=>x.n===n):k==='a'?(APO[sid]||[]).find(x=>x.n===n):k==='b'?state.db[sid]?.b.find(x=>x.id===n):(PTS[sid]||[]).find(x=>x.n===n);
 /* avisos que ainda valem: o marco concluído e o ponto locado param de avisar */
 function avisos(id){
@@ -936,18 +957,20 @@ function avisos(id){
 const nAv=id=>avisos(id).length;
 /* distância até o caminho entre as duas últimas posições: de carro, uma leitura pode pular o marco */
 function passou(a,b,p){const c=Math.cos(p.la*Math.PI/180)*111320,x1=(a.lo-p.lo)*c,y1=(a.la-p.la)*110574,x2=(b.lo-p.lo)*c,y2=(b.la-p.la)*110574,dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l)):0;return Math.hypot(x1+t*dx,y1+t*dy)}
+/* em 5 m vale o erro que o GPS informa na hora, até 15 m: senão o aviso poderia nunca tocar */
+const raio=(r,u)=>r<50?Math.max(r,Math.min(u.acc||0,15)):r;
 function chegando(){
   const u=POS;if(!u||u.acc>200)return;const a=antes&&u.t-antes.t<20000?antes:null;antes=u;let novo=false;
-  for(const v of avisos()){const d=dist(u,v.p);
-    if(dentro.has(v.id)){if(d>v.r*1.3+30)dentro.delete(v.id)}
-    else if((a?Math.min(d,passou(a,u,v.p)):d)<=v.r){dentro.add(v.id);avisando=[v,...avisando.filter(x=>x.id!==v.id)];novo=true}}
+  for(const v of avisos()){if(v.r<50&&u.acc>30)continue;const d=dist(u,v.p);
+    if(dentro.has(v.id)){if(d>v.r*1.3+(v.r<50?15:30))dentro.delete(v.id)}
+    else if((a?Math.min(d,passou(a,u,v.p)):d)<=raio(v.r,u)){dentro.add(v.id);avisando=[v,...avisando.filter(x=>x.id!==v.id)];novo=true}}
   if(novo)tocaAviso();else if(avisando.length)mostraAviso();
 }
 function bip(){if(!AC)return;try{if(AC.state!=='running')AC.resume();const t=AC.currentTime;[[0,740],[.22,990],[.44,740],[.66,990]].forEach(([d,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.22)})}catch{}}
 function mostraAviso(){
   const v=avisando[0],e=$('#pa');if(!v){e.hidden=true;return}const n=avisando.length-1,u=POS,tipo={m:'Marco a implantar',a:'Marco georreferenciado',p:'Ponto'}[v.k];
   if(e.hidden||e.dataset.id!==v.id+n){e.dataset.id=v.id+n;e.innerHTML=`<span class="sm" style="font-weight:800">CHEGANDO PERTO</span><div class="nm">${esc(v.n)}</div><p><span id="pad"></span> · ${tipo}${n?` · e mais ${n}`:''}</p><div class="two"><button class="b" data-a="paok">Entendi</button><button class="b bs2" data-a="paver">Ver no mapa</button></div>`;e.hidden=false}
-  $('#pad').textContent=`a ${Math.round(dist(u,v.p)/5)*5} m`;
+  const d=dist(u,v.p);$('#pad').textContent=`a ${d<30?Math.round(d):Math.round(d/5)*5} m`;
 }
 function tocaAviso(){
   mostraAviso();clearInterval(avInt);let n=0;const f=()=>{bip();vib([300,120,300]);if(++n>=5){clearInterval(avInt);avInt=null}};f();avInt=setInterval(f,2000);
@@ -956,7 +979,7 @@ function calaAviso(){clearInterval(avInt);avInt=null;avisando=[];if($('#al').hid
 function poeAviso(k,n,r){
   const s=curS(),o=state.av[s.id]||(state.av[s.id]={}),c=k+'|'+n,id=s.id+'|'+c,p=acha(s.id,k,n);dentro.delete(id);
   if(!r){delete o[c];avisando=avisando.filter(x=>x.id!==id);if(!avisando.length)calaAviso()}
-  else{o[c]=r;const u=me();if(u&&p?.la!=null&&dist(u,p)<=r)dentro.add(id)}
+  else{o[c]=r;const u=me();if(u&&p?.la!=null&&dist(u,p)<=raio(r,u))dentro.add(id)}
 }
 function depoisAviso(){save();keepAwake();segue();if(MP?.api)MP.api.dados({pontos:itens(curS()),trecho:trecho(curS())});pecas()}
 function listaAvisos(){
@@ -1020,10 +1043,10 @@ function find(k,id){
 function ptSheet(k,id){
   const p=find(k,id);if(!p)return;const s=curS(),db=DB(),loc=db.loc.includes(p.n);
   sheet('pt',`<h2>${esc(p.n)}</h2><p class="mu">${[esc(p.d),k==='p'&&(loc?'Locado':'A locar')].filter(Boolean).join(' · ')}</p>
-  <dl class="kv num"><dt>E</dt><dd>${nf(p.E,3)}</dd><dt>N</dt><dd>${nf(p.N,3)}</dd><dt>Cota</dt><dd>${zt(p.z,3)}</dd>${p.la!=null?`<dt>Latitude</dt><dd>${p.la.toFixed(7)}</dd><dt>Longitude</dt><dd>${p.lo.toFixed(7)}</dd>`:''}<dt>Distância de você</dt><dd data-ds="${k}|${esc(p.n)}">${dTo(p)}</dd></dl>
-  ${p.la!=null&&k!=='b'&&!(k==='p'&&loc)&&!(k==='m'&&feitoM(s,acha(s.id,k,p.n))==='ok')?`<h3 style="margin-top:8px">Avisar ao chegar perto</h3><div class="seg avs" role="group" aria-label="Distância do aviso">${[0,...AVD].map(d=>`<button data-a="av" data-k="${k}" data-n="${esc(p.n)}" data-v="${d}" aria-pressed="${(state.av[s.id]?.[k+'|'+p.n]||0)===d}">${d?d+' m':'Não'}</button>`).join('')}</div><p class="sm mu" style="margin:6px 0 12px">Toca e vibra com o app aberto e a tela ligada.</p>`:''}
-  ${p.la!=null?`<h3 style="margin-top:8px">Ir até o ponto</h3><div class="navs">${navLinks(p)}</div>${MP?'':`<button class="b bw" style="margin-top:8px" data-a="ptmapa" data-k="${k}" data-v="${esc(p.n)}">${ic('mapa',20)} Ver no mapa</button>`}`:'<p class="sm mu">Coordenada fora do padrão UTM: confira o arquivo com o escritório.</p>'}
-  <div class="two" style="margin-top:8px"><button class="b" data-a="copyc" data-k="${k}" data-v="${esc(p.n)}">${ic('copy',20)} Copiar</button>${k==='p'?`<button class="b ${loc?'':'bp'}" data-a="loc" data-v="${esc(p.n)}">${loc?'Desmarcar':`${ic('check',20)} Marcar locado`}</button>`:k==='m'?`<button class="b bp" data-a="marco" data-v="${esc(p.n)}">Abrir ficha</button>`:k==='a'?`<button class="b" data-a="close">Fechar</button>`:`<button class="b bp" data-a="bu" data-v="${esc(p.n)}">Abrir cadastro</button>`}</div>
+  <dl class="kv num"><dt>E</dt><dd>${nf(p.E,3)}</dd><dt>N</dt><dd>${nf(p.N,3)}</dd><dt>${k==='b'?CTC():'Cota geométrica'}</dt><dd>${zt(p.z,3)}</dd>${p.la!=null?`<dt>Latitude</dt><dd>${p.la.toFixed(7)}</dd><dt>Longitude</dt><dd>${p.lo.toFixed(7)}</dd>`:''}<dt>Distância de você</dt><dd data-ds="${k}|${esc(p.n)}">${dTo(p)}</dd></dl>
+  ${p.la!=null&&k!=='b'&&!(k==='p'&&loc)&&!(k==='m'&&feitoM(s,acha(s.id,k,p.n))==='ok')?`<h3 style="margin-top:8px">Avisar ao chegar perto</h3><div class="seg avs" role="group" aria-label="Distância do aviso">${[0,...AVD].map(d=>`<button data-a="av" data-k="${k}" data-n="${esc(p.n)}" data-v="${d}" aria-pressed="${(state.av[s.id]?.[k+'|'+p.n]||0)===d}">${d?d+' m':'Não'}</button>`).join('')}</div><p class="sm mu" style="margin:6px 0 12px">Toca e vibra com o app aberto e a tela ligada.${state.av[s.id]?.[k+'|'+p.n]===5?' Em 5 m, o GPS do celular pode tocar um pouco antes ou depois.':''}</p>`:''}
+  ${p.la!=null?`<h3 style="margin-top:8px">Ir até o ponto</h3>${irAte(k,p)}`:'<p class="sm mu">Coordenada fora do padrão UTM: confira o arquivo com o escritório.</p>'}
+  <div class="two" style="margin-top:18px"><button class="b" data-a="copyc" data-k="${k}" data-v="${esc(p.n)}">${ic('copy',20)} Copiar</button>${k==='p'?`<button class="b" data-a="loc" data-v="${esc(p.n)}">${loc?'Desmarcar':`${ic('check',20)} Marcar locado`}</button>`:k==='m'?`<button class="b" data-a="marco" data-v="${esc(p.n)}">Abrir ficha</button>`:k==='a'?`<button class="b" data-a="close">Fechar</button>`:`<button class="b" data-a="bu" data-v="${esc(p.n)}">Abrir cadastro</button>`}</div>
   <p class="sm mu" style="margin-top:12px">SIRGAS 2000 · UTM fuso ${FZ(s)}S</p>`);
 }
 const arqDl=()=>{const f=state.fmt;return new File([fileTxt()],`${safeName(curS().pasta||curS().nome)}_pontos.${f}`,{type:{csv:'text/csv',txt:'text/plain',kml:'application/vnd.google-earth.kml+xml',gpx:'application/gpx+xml'}[f]})};
@@ -1095,7 +1118,7 @@ async function takePhoto(k,file){
     PH[id]=URL.createObjectURL(blob);nFoto++;const meta={id,...g};
     if(d){const i=rv?d.fotos.findIndex(f=>f.r===rv):-1;if(rv)meta.r=rv;if(i<0)d.fotos.push(meta);else d.fotos[i]=meta;if(rv&&rv.includes('.')){const[l,q]=rv.split('.');if(d.vis[l].pr[q])delete d.vis[l].pr[q].u}if(emVis(d))d.est=VIS.resumo(d);if(d.la==null&&g.la!=null)Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
     else m.f[k]=meta;
-    queue();R();toast(outro?`${outro} guardado. Este é o ${d.id}: preencha os dados dele.`:p?(rv!=null?'Foto salva com E e N':'Foto salva com E, N e cota'):`Foto salva SEM coordenada. ${semGPS()}.`);
+    queue();R();toast(outro?`${outro} guardado. Este é o ${d.id}: preencha os dados dele.`:p?(rv!=null?'Foto salva com E e N':`Foto salva com E, N e ${CTC().toLowerCase()}`):`Foto salva SEM coordenada. ${semGPS()}.`);
   }catch(e){console.error(e);toast('Não foi possível ler essa foto. Tente outra.')}finally{fotoIndo--}
 }
 function newDraft(){
@@ -1139,14 +1162,16 @@ const A={
   tab:v=>{guardaSai();Object.assign(state,{tab:v,sub:null,draft:null,cfgD:null});R(1)},
   back:()=>{guardaSai();Object.assign(state,{sub:null,draft:null,cfgD:null});R(1)},
   pt:(v,el)=>ptSheet(el.dataset.k||'p',v),
-  ptmapa:(v,el)=>{const p=find(el.dataset.k,v);if(!p)return;closeSheet();camera[state.svc]={center:[p.lo,p.la],zoom:15.5};A.tab('map')},
+  ptmapa:(v,el)=>{const p=find(el.dataset.k,v);if(!p||p.la==null)return;closeSheet();ALVO={svc:state.svc,k:el.dataset.k,n:v,q:1};seguindo=false;keepAwake();
+    if(MP?.svc===state.svc&&state.tab==='map'){pecas();if(!me())MP.api?.vai(p,15.5);return poeAlvo()}camera[state.svc]={center:[p.lo,p.la],zoom:15.5};A.tab('map')},
+  alvox:()=>{ALVO=null;poeAlvo();keepAwake();pecas()},
   mseg:()=>{seguindo=!seguindo;pecas();const u=me();if(!seguindo)return;if(u)MP?.api?.vai(u,15);else toast(gpsNeg?semGPS():'Buscando a sua posição…')},
   mtudo:()=>{seguindo=false;pecas();if(MP?.api&&!MP.api.tudo())toast('Este serviço ainda não tem marcos nem pontos no mapa')},
   mlista:()=>listaAvisos(),
   mguarda:()=>guardaSheet(),
   mgok:()=>guardaMapa(),
   mglimpa:async()=>{if(!confirm('Apagar os mapas guardados neste celular? Os marcos e os serviços continuam. Dá para guardar o mapa de novo depois.'))return;await MAPA.limpa();state.gm={};save();guardaSheet();toast('Mapas apagados do celular')},
-  av:(v,el)=>{const {k,n}=el.dataset,r=+v;poeAviso(k,n,r);if(r)state.avr=r;depoisAviso();ptSheet(k,n);const u=me(),p=find(k,n);toast(!r?`Aviso de ${n} desligado`:gpsNeg?semGPS():u&&dist(u,p)<=r?`Você já está a menos de ${r} m de ${n}`:`Aviso ligado: toca a ${r} m de ${n}`)},
+  av:(v,el)=>{const {k,n}=el.dataset,r=+v;poeAviso(k,n,r);if(r)state.avr=r;depoisAviso();ptSheet(k,n);const u=me(),p=find(k,n);toast(!r?`Aviso de ${n} desligado`:gpsNeg?semGPS():u&&dist(u,p)<=raio(r,u)?`Você já está a menos de ${Math.round(raio(r,u))} m de ${n}`:`Aviso ligado: toca a ${r} m de ${n}`)},
   avum:(v,el)=>{const k=el.dataset.k,on=el.getAttribute('aria-pressed')!=='true',y=$('#shp').scrollTop;poeAviso(k,v,on?state.avr||100:0);depoisAviso();listaAvisos();$('#shp').scrollTop=y},
   avtodos:v=>{const s=curS();if(v==='1')marcosPerto(s).forEach(p=>poeAviso(p.k,p.n,state.avr||100));else avisos(s.id).forEach(a=>poeAviso(a.k,a.n,0));depoisAviso();listaAvisos();toast(v==='1'?(gpsNeg?semGPS():`Avisos ligados: tocam a ${state.avr||100} m`):'Avisos desligados')},
   paok:()=>calaAviso(),
@@ -1257,7 +1282,7 @@ addEventListener('pointerdown',e=>{if(e.isTrusted)tapped=true},true);
 const vib=p=>{try{if(tapped)navigator.vibrate?.(p)}catch{}};
 function audioInit(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch{}}
 function beep(){if(!AC)return;try{if(AC.state!=='running')AC.resume();const t=AC.currentTime;[0,.2,.4].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.18)})}catch{}}
-function keepAwake(){const on=allM().some(x=>x.m.st==='ras')||state.r!=='login'&&nAv()>0;try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{});else if(!on&&wl){wl.release();wl=null}}catch{}}
+function keepAwake(){const on=allM().some(x=>x.m.st==='ras')||state.r!=='login'&&(nAv()>0||!!ALVO&&state.r==='svc');try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{});else if(!on&&wl){wl.release();wl=null}}catch{}}
 function timerSheet(m){
   const P=[[1,'1 min (teste)'],...([15,30,60,120,240].includes(+state.cfg.tempo)||!(state.cfg.tempo>0)?[]:[[+state.cfg.tempo,`${fdur(state.cfg.tempo*60000)} (escritório)`]]),[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[240,'4 h']];
   sheet('timer',`<h2>Tempo de rastreio · ${esc(m.n)}</h2><p class="mu">Quando o tempo acabar, o celular toca um alarme e a tela pisca com o nome do marco. <b>Deixe o app aberto e a tela ligada.</b></p>
