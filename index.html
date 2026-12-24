@@ -275,6 +275,15 @@ nav.n5 button{font-size:11px;letter-spacing:-.01em}
 .cps{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.cp{min-height:46px;padding:8px 14px;border:1.5px solid var(--ln);border-radius:12px;background:var(--s1);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;gap:7px;align-items:center}.cp[aria-pressed=true]{border-color:var(--or);background:var(--or);color:#16120e}
 .bcb{border-color:var(--ok);margin-bottom:12px}.bcb .mk{color:var(--ok)}.bcn{border-style:dashed;margin-bottom:12px}.bcn .mk{color:var(--or)}
 .cfr{border:1px solid var(--ln);border-radius:12px;padding:12px 12px 0;margin-bottom:10px}.cfr .seg{margin-bottom:12px}
+/* teclado das medidas: ocupa o lugar do teclado do celular, sem o ponto */
+#tc{position:fixed;left:0;right:0;bottom:0;z-index:35;max-width:540px;height:var(--tch);margin:0 auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--s2);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:6px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#tc[hidden]{display:none}
+#tc button{grid-column:span 4;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--ink);font-size:25px;font-weight:700;cursor:pointer;touch-action:manipulation;display:grid;place-items:center}
+#tc button:active{background:var(--ln)}
+#tc .z{grid-column:span 6;justify-items:start;padding-left:calc(16.6% + 6px)}#tc .p3{grid-column:span 3}
+:root{--tch:calc(236px + env(safe-area-inset-bottom,0px))}
+.tcon #app{height:calc(100% - var(--tch))}.tcon nav,.tcon #tb{display:none}.tcon #ov,.tcon .sh{bottom:var(--tch)}
+.binf{margin:8px 2px 14px;font-weight:600}.bini{margin-top:12px}label.f[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -289,10 +298,11 @@ nav.n5 button{font-size:11px;letter-spacing:-.01em}
 <div id="pa" hidden role="alert"></div>
 <div id="sh" class="sh" hidden><div class="shb" data-a="close"></div><div class="shp" id="shp" role="dialog" aria-modal="true"></div></div>
 <div id="ov" hidden></div>
+<div id="tc" hidden role="group" aria-label="Teclado das medidas"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vistoria.js?v=7"></script>
 <script src="mapa.js?v=8"></script>
-<script src="voo.js?v=6"></script>
+<script src="voo.js?v=7"></script>
 <script>
 {
 const VIS=window.VIS,MAPA=window.MAPA,VOO=window.VOO;
@@ -302,6 +312,8 @@ const nf=(x,d=2)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maxi
 const hm=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
 const dtf=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const pad=n=>String(n).padStart(2,'0');
+/* no celular as medidas usam o teclado do app; no computador, o teclado normal */
+const DEC=matchMedia('(pointer:coarse)').matches?'none':'decimal';
 const parseH=v=>parseFloat(String(v||'').replace(',','.'));
 const fmtH=h=>h.toFixed(3).replace('.',',');
 const elapsed=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000));return [s/3600|0,(s/60|0)%60,s%60].map(pad).join(':')};
@@ -327,7 +339,7 @@ img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="
 nav:'<path d="M3 11l18-8-8 18-2-8z"/>',
 gps:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
-check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+apaga:'<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12.5 9.5l5 5m0-5l-5 5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
 cloud:'<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/>',
@@ -788,8 +800,8 @@ const modHead=t=>{const s=curS();return `<div class="top"><button class="bk" dat
 function vSvc(){
   if(!state.tab)return vHub();
   if(state.tab==='cad')return state.sub?vBase():vCads();
-  if(state.tab==='lev'){const s=curS(),bt=verBat(s);if(state.sub==='cfg'||!DB().cfg&&!bt)return vCfg();if(state.sub)return vItem();return modHead('Levantamento')+faixaB(s)+lvChips(s)+(bt?vBat():vLev())}
-  if(state.tab==='imp'){if(state.sub)return vMarco();return modHead('Implantação')+vImp()}
+  if(state.tab==='lev'){const s=curS(),bt=verBat(s);if(state.sub==='cfg'||!DB().cfg&&!bt)return vCfg();if(state.sub)return vItem();return modHead('Levantamento')+(bt&&pedeB(s)?'':faixaB(s))+lvChips(s)+(bt?vBat():vLev())}
+  if(state.tab==='imp'){if(state.sub)return vMarco();return modHead('Implantação')+faixaB(curS())+vImp()}
   if(state.tab==='map')return '';
   if(state.tab==='voo'){if(!VOO){state.tab=state.sub=null;return vHub()}return modHead('Voo com drone')+faixaB(curS())+vVoo()}
   return modHead('Pontos')+faixaB(curS())+cArq(curS())+vPts();
@@ -800,17 +812,31 @@ const lvDe=s=>[...new Set([...levsDe(s),...(state.db[s.id].cfg?[state.db[s.id].c
 const nomeL=k=>({bu:'Bueiros',po:'Pontes',ce:'Cercas',ps:'Postes',ou:'Outros itens',bat:'Batimetria'})[k];
 const verBat=s=>lvDe(s).includes('bat')&&(state.lb===s.id||!state.db[s.id].cfg);
 const lvChips=s=>{const L=lvDe(s),at=verBat(s)?'bat':state.db[s.id].cfg?.cat;return L.length>1?`<div class="cps" role="group" aria-label="O que levantar">${L.map(k=>`<button class="cp" data-a="lvt" data-v="${k}" aria-pressed="${k===at}">${ic(k==='bat'?'agua':CAT[k].ico,20)}${nomeL(k)}</button>`).join('')}</div>`:''};
+/* a base da batimetria vale enquanto estiver ligada ou, encerrada, até o fim do dia */
+const abertas=s=>cads(state.db[s.id]).filter(x=>x.st==='ab'),baseBat=s=>cads(state.db[s.id]).some(x=>(x.us||[]).includes('bat')&&(x.st==='ab'||new Date(x.fim).toDateString()===new Date().toDateString()));
+const faltaB=s=>batsDe(s).filter(b=>sitV(s,b).st!=='ok'),pedeB=s=>!baseBat(s)&&faltaB(s).length>0;
+let desB=null,depoisB=null,semB='',jaFez=false;
+function marcaB(s,I,ok){const db=state.db[s.id];for(const b of batsDe(s).filter(b=>I.includes(b.i))){let m=db.b.find(y=>y.id===b.i);if(!m)db.b.push(m={id:b.i,cat:'bat',tp:'vl',fotos:[]});Object.assign(m,{n:b.n,st:ok?'ok':'',fim:ok?Date.now():0})}queue()}
+const fazB=(s,I)=>{marcaB(s,I,true);desB=I.length>1?{s:s.id,I}:null;toast(I.length>1?`${I.length} batimetrias concluídas`:`${batsDe(s).find(b=>b.i===I[0])?.n}: batimetria concluída`)};
+/* I = o que será concluído depois de informar a base; vazio quando só está começando */
+function pedeBase(I){const s=curS(),A0=abertas(s);depoisB=I?{s:s.id,I}:null;if(!I&&!A0.length)return novaBaseB();
+  sheet('bas',`<h2>Qual base foi usada na batimetria?</h2>${A0.map(x=>`<button class="row bcb" data-a="busa" data-v="${esc(x.id)}" style="margin:12px 0 0"><span class="mk">${ic('gps',24)}</span><span class="rc"><b>Base em ${esc(x.mar)} · antena <span class="num">${esc(x.h0)} m</span></b><span class="sm mu">Já está ligada. Toque para usar.</span></span><span class="go mu">${ic('next',20)}</span></button>`).join('')}
+  <button class="b ${A0.length?'':'bp'} bw" data-a="bnov" style="margin-top:12px">${A0.length?'Registrar outra base':'Registrar a base'}</button>${I?'<button class="b bw" data-a="bsem" style="margin-top:8px">Concluir sem registrar</button>':''}`)}
+function novaBaseB(){const d=depoisB;closeSheet();A.cad('novo');depoisB=d;const c=state.cb;if(c&&!c.us.includes('bat')){c.us.push('bat');R()}}
 function vBat(){
   const s=curS(),L=batsDe(s),n=L.filter(b=>sitV(s,b).st==='ok').length;
-  return `${L.length?`<button class="b bw" data-a="bmapa">${ic('mapa',20)} Ver no mapa</button><h3>${n} de ${L.length} ${L.length===1?'concluída':'concluídas'}</h3>${L.map(b=>{const x=sitV(s,b),ok=x.st==='ok',p=VOO.batP(b);return `<div class="ln"><button class="row" data-a="pt" data-k="t" data-v="${esc(b.n)}"><span class="mk ${ok?'ok':''}">${ic(b.g?'agua':'bridge',24)}</span><span class="rc"><b>${esc(b.n)}</b><span class="sm mu">${ok?`Concluída${x.eu?'':` · ${esc(x.quem)}`}`:b.g?`Seção de ${nf(VOO.batM(b),0)} m, no lugar marcado`:'Ponte'}</span></span><span class="ds num" data-ds="t|${esc(b.n)}">${dTo(p)}</span></button><button class="ib" data-a="btok" data-v="${esc(b.i)}" aria-pressed="${ok}" aria-label="Marcar ${esc(b.n)} como concluída">${ic('check',22)}</button></div>`}).join('')}`:'<p class="mu">O escritório ainda não marcou as batimetrias no mapa.</p>'}
+  return `${L.length?`${pedeB(s)?`<button class="b bp bw bini" data-a="bini">${ic('gps',20)} Iniciar batimetria</button><p class="sm mu binf">Informe a base: marco, tipo de medida e altura da antena.</p>`:''}<button class="b bw" data-a="bmapa">${ic('mapa',20)} Ver no mapa</button><h3>${n} de ${L.length} ${L.length===1?'concluída':'concluídas'}</h3>${desB?.s===s.id?`<button class="b bw" data-a="bdesf" style="margin-bottom:12px">Desfazer: voltar ${desB.I.length} para pendentes</button>`:L.length-n>1?`<button class="b bw" data-a="btudo" style="margin-bottom:12px">${ic('check',20)} ${n?`Concluir as ${L.length-n} que faltam`:'Marcar todas como concluídas'}</button>`:''}${L.map(b=>{const x=sitV(s,b),ok=x.st==='ok',p=VOO.batP(b);return `<div class="ln"><button class="row" data-a="pt" data-k="t" data-v="${esc(b.n)}"><span class="mk ${ok?'ok':''}">${ic(b.g?'agua':'bridge',24)}</span><span class="rc"><b>${esc(b.n)}</b><span class="sm mu">${ok?`Concluída${x.eu?'':` · ${esc(x.quem)}`}`:b.g?`Seção de ${nf(VOO.batM(b),0)} m, no lugar marcado`:'Ponte'}</span></span><span class="ds num" data-ds="t|${esc(b.n)}">${dTo(p)}</span></button><button class="ib" data-a="btok" data-v="${esc(b.i)}" aria-pressed="${ok}" aria-label="Marcar ${esc(b.n)} como concluída">${ic('check',22)}</button></div>`}).join('')}`:'<p class="mu">O escritório ainda não marcou as batimetrias no mapa.</p>'}
   ${DB().cfg?'':`<button class="b bw" data-a="cfg" style="margin-top:12px">Levantar outros itens</button>`}`}
 
 /* ---------- caderneta da base: em qual marco, com qual altura e o que conferiu os dados ---------- */
-const usosDe=s=>(s.mods?.tb||[...(state.db[s.id].cfg?[state.db[s.id].cfg.cat]:[]),...(temV(s)?['voo']:[]),...(PTS[s.id].length?['loc']:[])]).filter(k=>k!=='mar'&&VOO?.TB[k]);
+const usosDe=s=>(s.mods?.tb||[...(marcosDe(state.db[s.id]).length?['mar']:[]),...(state.db[s.id].cfg?[state.db[s.id].cfg.cat]:[]),...(temV(s)?['voo']:[]),...(PTS[s.id].length?['loc']:[])]).concat(batsDe(s).length?['bat']:[]).filter((k,i,L)=>VOO?.TB[k]&&L.indexOf(k)===i);
+/* trabalho da tela aberta: serve para marcar a base e para avisar quando ela ainda não está nesse trabalho */
+const trabT=(s,t=state.tab)=>{const k={lev:verBat(s)?'bat':state.db[s.id].cfg?.cat,voo:usosDe(s).includes('voo')?'voo':'pc',pts:'loc',imp:'mar'}[t];return usosDe(s).includes(k)?k:''},usoTx=x=>VOO.usoC(x).join(', ')||'não informado';
 const usaBase=s=>!!VOO&&(!s.mods?.tb||usosDe(s).length>0);
 const quando=t=>new Date(t).toDateString()===new Date().toDateString()?`às ${hm(t)}`:`em ${dtf(t)}`;
 const faixaB=(s,hub)=>{if(!usaBase(s))return'';const L=cads(state.db[s.id]).filter(x=>x.st==='ab');
-  return L.length?L.map(x=>`<button class="row bcb" data-a="cad" data-v="${esc(x.id)}"><span class="mk">${ic('gps',24)}</span><span class="rc"><b>Base em ${esc(x.mar)} · antena <span class="num">${esc(x.h0)} m</span></b><span class="sm mu num">Altura conferida ${quando(x.cd)}</span></span><span class="go mu">${ic('next',20)}</span></button>`).join(''):hub?'':`<button class="row bcn" data-a="cad" data-v="novo"><span class="mk">${ic('gps',24)}</span><span class="rc"><b>Registrar a base</b><span class="sm mu">Marco, altura da antena e conferência</span></span><span class="go mu">${ic('next',20)}</span></button>`};
+  const K=hub?[]:[trabT(s),...(state.tab==='voo'&&usosDe(s).includes('pc')?['pc']:[])],nx=x=>K.find(k=>k&&!(x.us||[]).includes(k));
+  return L.length?L.map(x=>`<button class="row bcb" data-a="cad" data-v="${esc(x.id)}"><span class="mk">${ic('gps',24)}</span><span class="rc"><b>Base em ${esc(x.mar)} · antena <span class="num" style="white-space:nowrap">${esc(x.h0)} m</span></b><span class="sm mu num">Usada para: ${esc(usoTx(x))}</span></span><span class="go mu">${ic('next',20)}</span></button>${nx(x)?`<button class="b bw" data-a="buso" data-v="${esc(x.id)}|${nx(x)}" style="margin:-4px 0 12px">Usar esta base também em ${VOO.TB[nx(x)]}</button>`:''}`).join(''):hub?'':`<button class="row bcn" data-a="cad" data-v="novo"><span class="mk">${ic('gps',24)}</span><span class="rc"><b>Registrar a base</b><span class="sm mu">Marco, altura da antena e conferência</span></span><span class="go mu">${ic('next',20)}</span></button>`};
 const cadHub=s=>{if(!usaBase(s))return'';const n=cads(state.db[s.id]).length;return `<button class="row" data-a="cad" style="margin-top:4px"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><span class="rc"><b>Caderneta da base</b><span class="sm mu">${n?`${n} ${n===1?'base registrada':'bases registradas'}`:'Marco, altura da antena e conferência'}</span></span><span class="go mu">${ic('next',20)}</span></button>`};
 const curC=()=>DB()?.b.find(x=>x.cat==='cad'&&x.id===state.sub),fichaC=()=>state.sub==='novo'?state.cb:curC();
 const voltaC=()=>{const t=state.volta&&state.volta!=='cad'&&abas(curS()).find(a=>a[0]===state.volta);return t?`<button class="bk" data-a="tab" data-v="${t[0]}">${ic('back',20)} ${t[2]}</button>`:`<button class="bk" data-a="hub">${ic('back',20)} ${esc(curS().nome)}</button>`};
@@ -818,7 +844,7 @@ function vCads(){
   const L=[...cads(DB())].sort((a,b)=>(a.st==='ab'?0:1)-(b.st==='ab'?0:1)||b.ini-a.ini);
   return `<div class="top">${voltaC()}</div><h1>Caderneta da base</h1><p class="mu">Uma ficha para cada vez que a base for montada.</p>
   <button class="b bp bw" data-a="cad" data-v="novo" style="margin-bottom:14px">${ic('plus')} Registrar base</button>
-  ${L.map(x=>`<button class="row" data-a="cad" data-v="${esc(x.id)}"><span class="mk ${x.st==='ok'?'ok':''}">${ic('gps',24)}</span><span class="rc"><b>${esc(x.mar)} · <span class="num">${esc(x.h0)} m</span></b><span class="sm mu num">${dtf(x.ini)}${x.st==='ok'?` às ${hm(x.fim)}`:''}${VOO.confC(x).length?'':' · falta o ponto de conferência'}</span></span><span class="st ${x.st==='ok'?'ok':'ras'}">${x.st==='ok'?'Encerrada':'Ligada'}</span></button>`).join('')}`}
+  ${L.map(x=>`<button class="row" data-a="cad" data-v="${esc(x.id)}"><span class="mk ${x.st==='ok'?'ok':''}">${ic('gps',24)}</span><span class="rc"><b>${esc(x.mar)} · <span class="num">${esc(x.h0)} m</span></b><span class="sm">Usada para: ${esc(usoTx(x))}</span><span class="sm mu num">${dtf(x.ini)}${x.st==='ok'?` às ${hm(x.fim)}`:''}${VOO.confC(x).length?'':' · falta o ponto de conferência'}</span></span><span class="st ${x.st==='ok'?'ok':'ras'}">${x.st==='ok'?'Encerrada':'Ligada'}</span></button>`).join('')}`}
 const nomesP=(s,t)=>[...new Set([...APO[s.id],...marcosDe(state.db[s.id]),...(t?PTS[s.id].slice(0,300):[])].map(p=>p.n))];
 /* coordenada do ponto escolhido, com três casas, como a coletora mostra: serve para conferir em campo ou digitar a base à mão */
 const acP=(s,n)=>{n=String(n||'').trim().toLowerCase();const q=(L,k)=>{const p=L.find(p=>p.n.toLowerCase()===n);return p&&{...p,k}};return n?q(APO[s.id],'a')||q(PTS[s.id],'p')||q(marcosDe(state.db[s.id]),'m')||null:null};
@@ -838,13 +864,14 @@ function vBase(){
   if(state.sub==='novo'){const U=usosDe(s);
     return `${topo}<h1>${c.ed?'Corrigir base':'Registrar base'}</h1>
     <div class="f" style="margin-top:14px">Em qual marco a base está?${escP(nomesP(s),'mar',c.mar,c.maro,'Nome do marco')}<div data-co="mar">${coF(s,c.mar)}</div></div>
-    ${U.length>1?`<div class="f">Trabalhos com esta base<div class="cps" role="group" style="margin-bottom:0">${U.map(k=>`<button class="cp" data-a="cus" data-v="${k}" aria-pressed="${c.us.includes(k)}">${VOO.TB[k]}</button>`).join('')}</div></div>`:''}
+    ${U.length>1?`<div class="f">Para que esta base vai ser usada?<div class="cps" role="group" style="margin-bottom:0">${U.map(k=>`<button class="cp" data-a="cus" data-v="${k}" aria-pressed="${c.us.includes(k)}">${VOO.TB[k]}</button>`).join('')}</div></div>`:''}
     <label class="f">Tipo de medida<select class="in" data-ct="tk" required><option value="">Escolha…</option>${Object.entries(METH).map(([k,o])=>`<option value="${k}" ${c.tk===k?'selected':''}>${o.n}</option>`).join('')}</select><span class="sm mu" id="ctk" style="display:block;margin-top:6px;font-weight:600">${METH[c.tk]?.d||''}</span></label>
-    <label class="f">Altura da antena (m)<input class="in num big" id="ch0" data-ct="h0" inputmode="decimal" placeholder="0,000" value="${esc(c.h0)}" autocomplete="off"></label>
+    <label class="f">Altura da antena (m)<input class="in num big" id="ch0" data-ct="h0" inputmode="${DEC}" data-dec placeholder="0,000" value="${esc(c.h0)}" autocomplete="off"></label>
     ${confF(s,c)}
     <div class="act"><button class="b bp bw" data-a="cini">${ic('check',20)} ${c.ed?'Salvar correção':'Base montada'}</button></div>`}
   const d=VOO.difC(c);
-  return `${topo}<h1>Base em ${esc(c.mar)}</h1><dl class="kv num card" style="margin-top:12px"><dt>Altura da antena</dt><dd>${esc(c.h0)} m</dd><dt>Tipo de medida</dt><dd>${esc(c.tipo)}</dd><dt>Altura conferida</dt><dd>${quando(c.cd)}</dd>${VOO.usoC(c).length?`<dt>Trabalhos</dt><dd>${VOO.usoC(c).map(esc).join('<br>')}</dd>`:''}<dt>Início</dt><dd>${dtf(c.ini)}</dd>${c.st==='ok'?`<dt>Fim</dt><dd>${dtf(c.fim)}</dd><dt>Altura no fim</dt><dd>${esc(c.h1)} m${d?` · ${d} mm`:''}</dd>${c.mot?`<dt>Motivo da diferença</dt><dd>${esc(c.mot)}</dd>`:''}`:''}</dl>
+  return `${topo}<h1>Base em ${esc(c.mar)}</h1><dl class="kv num card" style="margin-top:12px"><dt>Altura da antena</dt><dd>${esc(c.h0)} m</dd><dt>Tipo de medida</dt><dd>${esc(c.tipo)}</dd><dt>Altura conferida</dt><dd>${quando(c.cd)}</dd><dt>Início</dt><dd>${dtf(c.ini)}</dd>${c.st==='ok'?`<dt>Fim</dt><dd>${dtf(c.fim)}</dd><dt>Altura no fim</dt><dd>${esc(c.h1)} m${d?` · ${d} mm`:''}</dd>${c.mot?`<dt>Motivo da diferença</dt><dd>${esc(c.mot)}</dd>`:''}`:''}</dl>
+  <div class="f">Usada para<div class="cps" role="group" style="margin-bottom:0">${[...new Set([...usosDe(s),...(c.us||[])])].filter(k=>VOO.TB[k]).map(k=>`<button class="cp" data-a="cus" data-v="${k}" aria-pressed="${(c.us||[]).includes(k)}">${VOO.TB[k]}</button>`).join('')}</div></div>
   ${coF(s,c.mar)}
   ${confF(s,c)}
   <div class="act">${c.st==='ok'?`<p class="okm">${ic('check')} ${enviado('item',c.id)?'Enviada ao escritório':'Será enviada quando houver sinal'}</p>`:`<button class="b bp bw" data-a="fim">${ic('warn',20)} Conferir altura e encerrar</button><button class="b bw" data-a="ccor" style="margin-top:8px">Corrigir marco ou altura</button>`}</div>`}
@@ -915,7 +942,7 @@ function vMarco(){
   <h3>Rastreio</h3>
   <label class="f">Equipamento<select class="in" id="eq" ${dl} required><option value="">Escolha…</option>${state.eqs.map(e=>`<option value="${e.id}" ${m.eq===e.id?'selected':''}>${esc(eqName(e))}</option>`).join('')}${!eqById(m.eq)&&m.eq?`<option value="${esc(m.eq)}" selected>${esc(m.eqn||'Equipamento removido')}</option>`:''}${dl?'':'<option value="__new">+ Cadastrar outro equipamento</option>'}</select></label>
   <label class="f">Tipo de medida<select class="in" id="mt" ${dl} required><option value="">Escolha…</option>${Object.entries(METH).map(([k,o])=>`<option value="${k}" ${m.tipo===k?'selected':''}>${o.n}</option>`).join('')}</select><span class="sm mu" id="mth" style="display:block;margin-top:6px;font-weight:600">${mhint(m)}</span></label>
-  <label class="f">Altura da antena no início (m)<input class="in num big" id="h0" inputmode="decimal" placeholder="0,000" value="${esc(m.h0)}" autocomplete="off" ${dl}></label>
+  <label class="f">Altura da antena no início (m)<input class="in num big" id="h0" inputmode="${DEC}" data-dec placeholder="0,000" value="${esc(m.h0)}" autocomplete="off" ${dl}></label>
   ${m.st==='ok'?`<dl class="kv num card"><dt>Altura no fim</dt><dd>${m.h1} m</dd><dt>Início</dt><dd>${hm(m.ini)}</dd><dt>Fim</dt><dd>${hm(m.fim)}</dd><dt>Tempo de rastreio</dt><dd>${elapsed(Date.now()-(m.fim-m.ini)).slice(0,5)} h</dd>${m.mot?`<dt>Motivo da diferença</dt><dd>${esc(m.mot)}</dd>`:''}</dl>`:''}
   <label class="f">Observação<textarea class="in" id="obs" placeholder="Ex.: marco a 2 m da cerca, lado esquerdo da porteira">${esc(m.obs)}</textarea></label>
   <div class="act">${m.st==='pend'?`<button class="b bp bw" data-a="ini">${ic('timer',20)} Iniciar temporizador</button>`:m.st==='ok'?`<p class="okm">${ic('check')} ${enviado('mar',m.n)?'Concluído e enviado':'Concluído. Será enviado quando houver sinal'}</p>`:`<button class="b ${m.st==='fim'?'bp':''} bw" data-a="fim">${ic('warn',20)} Conferir altura e concluir</button>`}</div>`;
@@ -982,7 +1009,7 @@ function fld(F,d){
   const id='f-'+F.f;
   if(F.m){const P=partes(d[F.f]);return `<div class="f">${F.l}<div class="cps" id="${id}" role="group" style="margin-bottom:0">${[...F.o,...P.filter(p=>!F.o.includes(p))].map(o=>`<button class="cp" data-a="fm" data-k="${F.f}" data-v="${esc(o)}" aria-pressed="${P.includes(o)}">${esc(o)}</button>`).join('')}</div></div>`}
   if(F.o)return `<label class="f">${F.l}<select class="in" id="${id}" data-f="${F.f}" ${F.rr?'data-rr="1"':''} required><option value="">Escolha…</option>${F.o.map(o=>`<option value="${esc(o)}" ${d[F.f]===o?'selected':''}>${esc(F.t?F.t(o):o)}</option>`).join('')}</select></label>`;
-  return `<label class="f">${F.l}<input class="in num" id="${id}" data-f="${F.f}" ${F.num?'inputmode="decimal" placeholder="0,00"':`placeholder="${esc(F.ph||'')}"`} value="${esc(d[F.f]||'')}" autocomplete="off"></label>`;
+  return `<label class="f">${F.l}<input class="in num" id="${id}" data-f="${F.f}" ${F.num?`inputmode="${DEC}" data-dec placeholder="0,00"`:`placeholder="${esc(F.ph||'')}"`} value="${esc(d[F.f]||'')}" autocomplete="off"></label>`;
 }
 /* Vistoria em etapas: dá para avaliar? › dados › um lado › outro lado › corpo › resultado */
 const podeVis=d=>!!VIS&&d.cat==='bu',emVis=d=>podeVis(d)&&d.modo==='v'&&!!d.vis;
@@ -1246,7 +1273,7 @@ function warn(){
   const c=state.tab==='cad'?curC():null,m=c||curM(),chk=(f,t)=>`<span>${f?'✓':'○'} ${t}</span>`;
   $('#ov').innerHTML=`<div class="warn" id="wb" role="alertdialog" aria-labelledby="wt">${ic('warn',60)}<h2 id="wt">CONFERIR ALTURA DA ANTENA ANTES DE DESLIGAR O EQUIPAMENTO</h2><p>Com o receptor ainda ligado, meça de novo a altura e digite abaixo.</p>
   <div class="wk"><span>Altura no início · ${esc(c?c.mar:m.n)}</span><b class="num">${esc(m.h0)} m</b><span class="sm">${c?esc(c.tipo):`${METH[m.tipo]?.n||''} · ${esc(m.eqn)}`}</span></div>
-  <label class="f">Altura medida agora (m)<input class="in num" id="h1" inputmode="decimal" placeholder="0,000" autocomplete="off"></label>
+  <label class="f">Altura medida agora (m)<input class="in num" id="h1" inputmode="${DEC}" data-dec placeholder="0,000" autocomplete="off"></label>
   <p class="wm" id="wm">Digite a altura para liberar o encerramento.</p>
   <label class="f" id="wmot" hidden>Motivo da diferença<textarea class="in" id="mot" placeholder="Ex.: tripé acomodou no solo; medida refeita"></textarea></label>
   <button class="b bp bw" data-a="wok" id="wok" disabled>Confirmar e encerrar</button>
@@ -1356,20 +1383,28 @@ const A={
   vaut:()=>autTela(),
   /* batimetria */
   lvt:k=>{state.lb=k==='bat'?state.svc:null;if(k!=='bat'){const db=DB();db.cfg={...(db.cfg||{fotos:curS().mods?.fotos!==false}),cat:k}}R(1)},
-  btok:i=>{const s=curS(),b=batsDe(s).find(b=>b.i===i),db=DB();if(!b)return;const x=sitV(s,b);if(x.st==='ok'&&!x.eu)return toast(`Já concluída por ${x.quem}`);
-    let m=db.b.find(y=>y.id===i);if(!m)db.b.push(m={id:i,cat:'bat',tp:'vl',fotos:[]});const ok=x.st!=='ok';Object.assign(m,{n:b.n,st:ok?'ok':'',fim:ok?Date.now():0});queue();R();if(shKind==='pt')ptSheet('t',b.n);toast(VOO.soma(m))},
+  btok:i=>{const s=curS(),b=batsDe(s).find(b=>b.i===i);if(!b)return;const x=sitV(s,b);if(x.st==='ok'&&!x.eu)return toast(`Já concluída por ${x.quem}`);desB=null;
+    if(x.st==='ok'){marcaB(s,[i],false);toast(`${b.n}: desmarcada`)}else{if(pedeB(s)&&semB!==s.id)return pedeBase([i]);fazB(s,[i])}
+    R();if(shKind==='pt')ptSheet('t',b.n)},
+  btudo:()=>{const s=curS(),I=faltaB(s).map(b=>b.i);if(!I.length)return;if(pedeB(s)&&semB!==s.id)return pedeBase(I);fazB(s,I);R()},
+  bdesf:()=>{const s=curS();if(desB?.s!==s.id)return;marcaB(s,desB.I,false);const n=desB.I.length;desB=null;R();toast(`${n} batimetrias voltaram para pendentes`)},
+  bini:()=>pedeBase(null),
+  bnov:()=>novaBaseB(),
+  busa:id=>{const s=curS(),x=cads(DB()).find(x=>x.id===id),d=depoisB;depoisB=null;closeSheet();if(!x)return;x.us=[...new Set([...(x.us||[]),'bat'])];queue();toast(`Base em ${x.mar} usada na batimetria`);if(d?.s===s.id)fazB(s,d.I);R()},
+  bsem:()=>{const s=curS(),d=depoisB;depoisB=null;semB=s.id;closeSheet();if(d?.s===s.id)fazB(s,d.I);R()},
   bmapa:()=>{const s=curS(),P=batsDe(s).flatMap(b=>b.g||[b.p]),x=P.map(p=>p[0]),y=P.map(p=>p[1]),a=Math.min(...x),c=Math.max(...x),b=Math.min(...y),d=Math.max(...y);ALVO=null;camera[s.id]={center:[(a+c)/2,(b+d)/2],zoom:Math.max(5,Math.min(16,Math.log2(360/Math.max(c-a,(d-b)*1.1,.002))-.9))};A.tab('map')},
   /* caderneta da base */
   cad:v=>{const s=curS();if(state.tab!=='cad')state.volta=state.tab;guardaSai();Object.assign(state,{tab:'cad',sub:v||null,draft:null,cfgD:null});
-    if(v==='novo'&&(!state.cb||state.cb.svc!==s.id||state.cb.ed)){const U=usosDe(s),t={lev:verBat(s)?'bat':DB().cfg?.cat,voo:'voo',pts:'loc'}[state.volta];state.cb={svc:s.id,mar:'',us:U.length===1?[...U]:U.includes(t)?[t]:[],tk:state.tku||'',h0:'',cf:[{n:'',q:'c'}],obs:''}}
+    if(v==='novo'&&(!state.cb||state.cb.svc!==s.id||state.cb.ed)){const U=usosDe(s),t=trabT(s,state.volta);state.cb={svc:s.id,mar:'',us:U.length===1?[...U]:U.includes(t)?[t]:[],tk:state.tku||'',h0:'',cf:[{n:'',q:'c'}],obs:''}}
     R(1)},
-  cus:(k,el)=>{const c=state.cb,on=c.us.includes(k);c.us=on?c.us.filter(x=>x!==k):[...c.us,k];el.setAttribute('aria-pressed',!on);save()},
+  cus:(k,el)=>{const c=fichaC();if(!c)return;const U=c.us||[],on=U.includes(k);if(c.st&&on&&U.length===1)return toast('Deixe pelo menos um trabalho marcado');c.us=on?U.filter(x=>x!==k):[...U,k];el.setAttribute('aria-pressed',!on);if(c.st)queue();else save()},
+  buso:v=>{const [id,k]=v.split('|'),x=cads(DB()).find(x=>x.id===id);if(!x)return;x.us=[...new Set([...(x.us||[]),k])];queue();R();toast(`Base em ${x.mar} usada também em ${VOO.TB[k]}`)},
   cfq:(v,el)=>{const c=fichaC();c.cf[+el.dataset.i].q=v;if(c.st)queue();else save();R()},
   cfmais:()=>{const c=fichaC();c.cf.push({n:'',q:'c'});if(c.st)queue();R()},
   ccor:()=>{const c=curC();state.cb={...JSON.parse(JSON.stringify(c)),svc:state.svc,ed:c.id,st:''};state.sub='novo';R(1)},
-  cini:()=>{const c=state.cb,h=parseH(c.h0),er=(t,q)=>{toast(t);$(q)?.focus()};if(!c.mar.trim())return er('Informe em qual marco a base está','[data-ct=mar],[data-cs=mar]');if(!c.us.length&&usosDe(curS()).length)return toast('Marque os trabalhos feitos com esta base');if(!METH[c.tk])return er('Escolha o tipo de medida','[data-ct=tk]');if(!(h>.05&&h<5))return er(h>=5?'Altura em metros, com vírgula. Ex.: 1,850':'Informe a altura da antena','#ch0');c.mar=c.mar.trim();c.h0=fmtH(h);save();document.activeElement?.blur?.();perguntaC()},
+  cini:()=>{const c=state.cb,h=parseH(c.h0),er=(t,q)=>{toast(t);$(q)?.focus()};if(!c.mar.trim())return er('Informe em qual marco a base está','[data-ct=mar],[data-cs=mar]');if(!c.us.length&&usosDe(curS()).length)return toast('Marque para que esta base vai ser usada');if(!METH[c.tk])return er('Escolha o tipo de medida','[data-ct=tk]');if(!(h>.05&&h<5))return er(h>=5?'Altura em metros, com vírgula. Ex.: 1,850':'Informe a altura da antena','#ch0');c.mar=c.mar.trim();c.h0=fmtH(h);save();document.activeElement?.blur?.();perguntaC()},
   cok:()=>{const {svc,ed,maro,...c}=state.cb,db=DB(),n=cads(db).reduce((a,x)=>Math.max(a,parseInt(x.id.slice(3))||0),0)+1,x=ed&&db.b.find(b=>b.id===ed),r={...c,id:ed||`BS-${pad(n)}`,cat:'cad',tp:'cb',tipo:METH[c.tk].n,cd:Date.now(),h1:'',mot:'',ini:x?.ini||Date.now(),fim:0,st:'ab',fotos:[]};
-    if(x)Object.assign(x,r);else db.b.push(r);state.tku=c.tk;state.cb=null;$('#ov').hidden=true;const t=state.volta;Object.assign(state,t&&t!=='cad'&&abas(curS()).some(a=>a[0]===t)?{tab:t,sub:null}:{sub:null});queue();R(1);toast(`Base em ${r.mar} registrada`)},
+    if(x)Object.assign(x,r);else db.b.push(r);state.tku=c.tk;state.cb=null;$('#ov').hidden=true;const dB=depoisB;depoisB=null;const t=state.volta;Object.assign(state,t&&t!=='cad'&&abas(curS()).some(a=>a[0]===t)?{tab:t,sub:null}:{sub:null});queue();const jaB=dB?.s===svc&&r.us.includes('bat');if(jaB){fazB(curS(),dB.I);jaFez=true}else toast(`Base em ${r.mar} registrada`);R(1)},
   /* projeto para a coletora */
   prj:d=>abrePrj(d),
   prjb:()=>{const f=prjF,u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),30000);toast(`${f.name} salvo no celular`)},
@@ -1435,7 +1470,7 @@ const A={
 let lastKey='',lastDepth=0;
 const depth=()=>state.r==='login'?0:state.r==='home'?1:!state.tab?2:!state.sub?3:4;
 function R(top){
-  const v=$('#v'),y=v.scrollTop,key=[state.r,state.svc,state.tab,state.sub].join('|'),dp=depth(),moved=key!==lastKey;
+  const v=$('#v'),y=v.scrollTop,key=[state.r,state.svc,state.tab,state.sub].join('|'),dp=depth(),moved=key!==lastKey;if(moved){if(!jaFez)desB=null;jaFez=false;if(state.tab!=='cad')depoisB=null}
   hdr();tabs();tbar();save();segue();
   v.innerHTML=`<div class="pg">${state.r==='login'?vLogin():state.r==='setup'?vSetup():state.r==='home'?vHome():vSvc()}</div>`;
   if(moved){v.classList.remove('fwd','bwd');void v.offsetWidth;if(lastKey)v.classList.add(dp>=lastDepth?'fwd':'bwd')}
@@ -1450,7 +1485,7 @@ document.addEventListener('click',e=>{audioInit();const el=e.target.closest('[da
 function poeC(c,k,v,o){const i=k.startsWith('cf.')?+k.slice(3):-1;if(i>=0){c.cf[i].n=v;if(o!=null)c.cf[i].o=o}else{c[k]=v;if(k==='mar'&&o!=null)c.maro=o}}
 /* medidas: só número e uma vírgula; o ponto do teclado vira vírgula */
 function virg(t){const v=t.value;let w=v.replace(/\./g,',').replace(/[^\d,]/g,'');const i=w.indexOf(',')+1;if(i)w=w.slice(0,i)+w.slice(i).replace(/,/g,'');if(w===v)return;const p=Math.max(0,(t.selectionStart??v.length)-(v.length-w.length));t.value=w;t.setSelectionRange(p,p)}
-document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='decimal')virg(t);
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.dec!=null)virg(t);
   if(t.id==='q'){state.q=t.value;$('#pl').innerHTML=ptsList()}
   else if(t.dataset.ct&&t.tagName!=='SELECT'){const c=fichaC();if(c){poeC(c,t.dataset.ct,t.value);const o=document.querySelector(`[data-co="${t.dataset.ct}"]`);if(o)o.innerHTML=coF(curS(),t.value)}}
   else if(t.id==='h0'){const m=curM();if(m)m.h0=t.value}
@@ -1476,6 +1511,18 @@ document.addEventListener('change',e=>{const t=e.target;
   if((t.id==='obs'||t.id==='h0')&&curM())queue();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#al').hidden)stopAlarm();else if(!$('#ov').hidden)$('#ov').hidden=true;else closeSheet()}});
+/* ---------- teclado das medidas ---------- */
+{const tc=$('#tc'),med=()=>{const a=document.activeElement;return a?.dataset?.dec!=null&&a.inputMode==='none'?a:null};let antes='';
+  tc.innerHTML=[7,8,9,4,5,6,1,2,3].map(n=>`<button type="button" tabindex="-1" data-n="${n}">${n}</button>`).join('')+`<button type="button" tabindex="-1" class="z" data-n="0">0</button><button type="button" tabindex="-1" class="p3" data-n="," aria-label="Vírgula">,</button><button type="button" tabindex="-1" class="p3" data-n="ap" aria-label="Apagar">${ic('apaga',26)}</button>`;
+  const muda=a=>a.dispatchEvent(new Event('input',{bubbles:true}));
+  tc.addEventListener('pointerdown',e=>e.preventDefault());tc.addEventListener('mousedown',e=>e.preventDefault());
+  tc.addEventListener('click',e=>{const k=e.target.closest('[data-n]')?.dataset.n,a=med();if(!k||!a)return;
+    let i=a.selectionStart??a.value.length,f=a.selectionEnd??i;if(k==='ap'){if(i===f)i=Math.max(0,i-1);a.setRangeText('',i,f,'end')}else{if(k===','&&(a.value.slice(0,i)+a.value.slice(f)).includes(','))return;a.setRangeText(k===','&&!i?'0,':k,i,f,'end')}muda(a)});
+  document.addEventListener('focusin',()=>{const a=med();if(!a)return;antes=a.value;tc.hidden=false;document.body.classList.add('tcon');requestAnimationFrame(()=>a.scrollIntoView({block:'center'}))});
+  document.addEventListener('focusout',e=>{const a=e.target;if(a.dataset?.dec!=null&&a.inputMode==='none'&&a.isConnected&&a.value!==antes)a.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{if(!med()){tc.hidden=true;document.body.classList.remove('tcon')}},150)});
+  /* toque fora do teclado fecha; a espera de 150 ms deixa o toque no botão valer antes de a tela descer */
+  let px=0,py=0;document.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY});document.addEventListener('pointerup',e=>{const a=med();if(a&&e.target!==a&&!tc.contains(e.target)&&Math.hypot(e.clientX-px,e.clientY-py)<10)a.blur()});
+}
 /* ---------- temporizador, alarme e barra de temporizadores ---------- */
 let AC,alInt,alStop,wl,tapped=false;const alarms=[];
 addEventListener('pointerdown',e=>{if(e.isTrusted)tapped=true},true);

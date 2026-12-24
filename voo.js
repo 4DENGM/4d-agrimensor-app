@@ -89,8 +89,8 @@ const lBt=(b,x,fuso,h)=>{const U=q=>{const u=utm(q[1],q[0],fuso);return[h.cn(u.E
 /* caderneta: {id, cat:'cad', tp:'cb', mar: marco da base, us: trabalhos, tipo, h0, cd: quando a altura foi conferida, h1, mot, ini, fim, st:'ab'|'ok', cf:[{n, q:'c' campo | 'p' processamento}], obs} */
 const num=t=>parseFloat(String(t??'').replace(',','.')),difC=x=>x.h1&&isFinite(num(x.h0)-num(x.h1))?Math.round(Math.abs(num(x.h0)-num(x.h1))*1000):'';
 const confC=x=>(x.cf||[]).filter(c=>c.n).map(c=>`${c.n} (${c.q==='p'?'no processamento':'em campo'})`),usoC=x=>(x.us||[]).map(k=>TB[k]).filter(Boolean);
-const CB=['base','marco_da_base','trabalhos','tipo_medida','altura_antena','altura_conferida_em','altura_no_fim','diferenca_mm','motivo','inicio','fim','conferencia_dos_dados','observacao','operador'];
-const lB=(x,h)=>[x.id,x.mar,usoC(x).join(' | '),x.tipo,x.h0,h.dh(x.cd),x.h1||'',difC(x),x.mot||'',h.dh(x.ini),x.st==='ok'?h.dh(x.fim):'',confC(x).join(' | '),x.obs||'',x.quem||''];
+const CB=['base','marco_da_base','base_usada_para','inicio','fim','tipo_medida','altura_antena','altura_conferida_em','altura_no_fim','diferenca_mm','motivo','conferencia_dos_dados','observacao','operador'];
+const lB=(x,h)=>[x.id,x.mar,usoC(x).join(' | ')||'não informado',h.dh(x.ini),x.st==='ok'?h.dh(x.fim):'',x.tipo,x.h0,h.dh(x.cd),x.h1||'',difC(x),x.mot||'',confC(x).join(' | '),x.obs||'',x.quem||''];
 
 /* ---------- arquivo pronto para a coletora ---------- */
 /* nome,N,E,cota,código (en: Leste antes), vírgula entre colunas, ponto decimal, sem cabeçalho e sem acento: é o que as coletoras leem direto */
