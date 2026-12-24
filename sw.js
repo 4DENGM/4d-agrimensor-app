@@ -1,20 +1,22 @@
 /* 4D Agrimensor — service worker: funciona sem internet e mostra as notificações do alarme */
-const CACHE = 'agr4d-v11';
-const SHELL = ['./', 'index.html', 'vistoria.js?v=5', 'manifest.webmanifest', 'logo-4d.png', 'campo-aba.png', 'campo-180.png', 'campo-192.png', 'campo-512.png', 'campo-maskable-512.png', 'selo-96.png'];
+const CACHE = 'agr4d-v12', MAPA = 'agr4d-mapa'; // MAPA: estradas que a equipe guardou, não são apagadas nas atualizações
+const SHELL = ['./', 'index.html', 'vistoria.js?v=5', 'mapa.js?v=1', 'manifest.webmanifest', 'logo-4d.png', 'campo-aba.png', 'campo-180.png', 'campo-192.png', 'campo-512.png', 'campo-maskable-512.png', 'selo-96.png'];
+const EXTRA = ['maplibre-gl.js?v=4.7.1', 'letra-r.pbf', 'letra-b.pbf']; // programa do mapa: não segura a instalação
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MAPA).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  caches.open(CACHE).then(c => c.addAll(EXTRA)).catch(() => {});
 });
 
 /* Página: tenta a rede primeiro (para receber atualizações) e usa a cópia salva sem sinal ou com sinal fraco (4 s).
    Demais arquivos (ícones, fonte): cópia salva primeiro. */
 self.addEventListener('fetch', e => {
   const r = e.request;
-  if (r.method !== 'GET') return;
+  if (r.method !== 'GET' || r.url.startsWith('https://tiles.openfreemap.org/')) return;
   if (r.mode === 'navigate') {
     const rede = fetch(r).then(res => { if (res.ok && !res.redirected) { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); } return res; });
     const salva = () => caches.match('index.html');

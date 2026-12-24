@@ -45,9 +45,9 @@ main.fwd .pg{animation:inR .3s cubic-bezier(.2,.8,.2,1) backwards}
 main.bwd .pg{animation:inL .3s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes inR{from{opacity:0;transform:translateX(28px)}}
 @keyframes inL{from{opacity:0;transform:translateX(-28px)}}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ln);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ln);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav[hidden]{display:none}
-nav button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:var(--mu);cursor:pointer;position:relative;transition:color .15s}
+nav button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mu);cursor:pointer;position:relative;transition:color .15s;padding:0 2px}
 nav button[aria-current=true]{color:var(--or)}
 nav button[aria-current=true]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--or)}
 h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
@@ -200,9 +200,36 @@ label.f .in,div.f .seg{margin-top:6px}
 .ml{fill:var(--ink);font-size:13px;font-weight:800;paint-order:stroke;stroke:var(--s1);stroke-width:4px;stroke-linejoin:round}
 .mp{fill:var(--or);stroke:var(--s1);stroke-width:2}.mp.ok{fill:var(--ok)}
 .mm{fill:var(--ink);stroke:var(--s1);stroke-width:2}.mm.ok{fill:var(--ok)}.mm.ras{fill:var(--wa)}
-.mb{fill:var(--bl);stroke:var(--s1);stroke-width:2}
+.mm.ap{fill:var(--bl)}.mb{fill:var(--mu);stroke:var(--s1);stroke-width:2}
 .mu1{fill:#3d8bfd;stroke:#fff;stroke-width:3}.mu2{fill:#3d8bfd;opacity:.22}
 .hit{fill:transparent;cursor:pointer}
+main[hidden],#mw[hidden]{display:none}
+#mw{flex:1;position:relative;overflow:hidden;background:var(--s1)}
+#mc,#mc .maplibregl-canvas-container{position:absolute;inset:0}
+#mc .maplibregl-canvas{position:absolute;left:0;top:0;outline:0}
+#mc .maplibregl-canvas-container.maplibregl-interactive{touch-action:none;cursor:grab}
+#mc .maplibregl-control-container{display:none}
+#mc .map{height:100%;border:0;border-radius:0}
+.mv{position:absolute;left:10px;top:10px;max-width:calc(100% - 92px);margin:0;padding:0 14px 0 6px;border-radius:12px;background:var(--bg);border:1px solid var(--ln);box-shadow:0 2px 8px #0004}
+.mbt{position:absolute;right:10px;top:10px;display:grid;gap:8px}
+.mbt button{width:62px;min-height:56px;border-radius:14px;border:1px solid var(--ln);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px #0004}
+.mbt button svg{color:var(--or)}
+.mbt button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--on)}.mbt button[aria-pressed=true] svg{color:inherit}
+.mpe{position:absolute;left:10px;right:10px;bottom:28px;display:grid;gap:8px}
+.mpe .row{margin:0;background:var(--bg);box-shadow:0 2px 10px #0005}
+.mpe .av{justify-self:start;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:5px 10px}
+.mat{position:absolute;left:0;right:0;bottom:0;padding:3px 10px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat a{color:inherit}
+.lg2{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:700;margin:0 0 12px}
+.lg2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.avs{grid-template-columns:none}.avs button{padding:0 2px;font-size:14px}.avs button[aria-pressed=true]{background:var(--or);color:var(--on)}
+.ln{display:flex;gap:8px;margin-bottom:8px}.ln .row{margin:0;flex:1}.ln .ib{width:58px;height:auto;min-height:58px}
+#pa{position:fixed;z-index:45;left:0;right:0;top:0;max-width:540px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 16px;background:#f07a2a;color:#121212;border-radius:0 0 22px 22px;box-shadow:0 8px 30px #0008;animation:cai .25s ease}
+#pa[hidden]{display:none}
+#pa .nm{font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+#pa p{margin:2px 0 12px;font-weight:700;font-size:17px}
+#pa .b{background:#121212;color:#fff;border-color:transparent}#pa .b.bs2{background:#ffffffd9;color:#121212}
+@keyframes cai{from{transform:translateY(-60px);opacity:0}}
 .pre{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:230px;white-space:pre;margin:12px 0}
 .cred{margin-top:30px;padding-top:18px;border-top:1px solid var(--ln);display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mu)}
 .cred .lg{width:46px}
@@ -244,17 +271,20 @@ label.f .in,div.f .seg{margin-top:6px}
 <div id="app">
   <header id="hd"><span class="brand"><b>4D Agrimensor</b></span></header>
   <main id="v"><p>Carregando o 4D Agrimensor…</p></main>
+  <div id="mw" hidden></div>
   <div id="tb" hidden aria-label="Temporizadores ativos"></div>
   <nav id="tabs" hidden aria-label="Opções de trabalho"></nav>
 </div>
 <div id="al" hidden role="alertdialog" aria-live="assertive"></div>
+<div id="pa" hidden role="alert"></div>
 <div id="sh" class="sh" hidden><div class="shb" data-a="close"></div><div class="shp" id="shp" role="dialog" aria-modal="true"></div></div>
 <div id="ov" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vistoria.js?v=5"></script>
+<script src="mapa.js?v=1"></script>
 <script>
 {
-const VIS=window.VIS;
+const VIS=window.VIS,MAPA=window.MAPA;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(x,d=2)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -294,6 +324,8 @@ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"
 phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
 vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
 bat:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M7 10v4M11 10v4"/>',
+mapa:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+tudo:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
 gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -327,7 +359,7 @@ const FZ=s=>+(s&&s.fuso)||21;
 const zt=(z,d=1)=>z==null||z===''?'—':`${nf(z,d)} m`;
 
 /* ---------- serviços recebidos do escritório ---------- */
-let SV=[];const PTS={};
+let SV=[];const PTS={},APO={};
 const geo=(p,s)=>p.E>1e5&&p.E<9e5&&p.N>1e6&&p.N<1e7?utmInv(p.E,p.N,FZ(s)):{};
 const novoM=n=>({n,st:'pend',h0:'',h1:'',tipo:'',eq:'',eqn:'',ser:'',ini:0,fim:0,dur:0,obs:'',mot:'',f:{}});
 const tocado=m=>m.st!=='pend'||m.f.marco||m.f.ras||m.obs;
@@ -337,7 +369,8 @@ function monta(){
   SV=state.svs.filter(s=>s.on||(s.apg&&s.id===state.svc)||falta.has(s.id)||(state.db[s.id]?.m||[]).some(m=>m.st==='ras'||m.st==='fim'));
   for(const s of state.svs){
     PTS[s.id]=(s.pts||[]).map(p=>({n:String(p.n),d:p.d||'',E:p.E,N:p.N,z:p.z??null,...geo(p,s)}));
-    const db=state.db[s.id]||(state.db[s.id]={m:[],b:[],cfg:s.mods?.lev?{cat:s.mods.lev,fotos:s.mods.fotos!==false}:null,loc:[]}),esc0=s.mar||[],nomes=new Set(esc0.map(m=>String(m.n)));
+    APO[s.id]=(s.mar||[]).filter(m=>m.g).map(m=>({n:String(m.n),d:'Marco georreferenciado',E:m.E,N:m.N,z:m.z??null,...geo(m,s)}));
+    const db=state.db[s.id]||(state.db[s.id]={m:[],b:[],cfg:s.mods?.lev?{cat:s.mods.lev,fotos:s.mods.fotos!==false}:null,loc:[]}),esc0=(s.mar||[]).filter(m=>!m.g),nomes=new Set(esc0.map(m=>String(m.n)));
     db.m=[...esc0.map(o=>Object.assign(db.m.find(m=>m.n===String(o.n))||novoM(String(o.n)),{la:null,lo:null,E:o.E,N:o.N},geo(o,s))),...db.m.filter(m=>!nomes.has(m.n)&&(tocado(m)||state.sent[`${s.id}|mar|${m.n}`]))];
   }
 }
@@ -387,18 +420,18 @@ const CAT={
 };
 
 /* ---------- estado ---------- */
-const DADOS=()=>({svs:[],db:{},sent:{},outros:{},up:{},desde:null,eqs:[]});
-const state={v:9,op:null,setup:{},setupDone:false,r:'login',svc:null,tab:null,sub:null,view:'lista',q:'',sol:false,fmt:'csv',sys:'utm',draft:null,cfgD:null,motivo:'',cfg:{tol:3,tempo:60,raiz:'4D Agrimensura'},ult:0,...DADOS()};
+const DADOS=()=>({svs:[],db:{},sent:{},outros:{},up:{},desde:null,eqs:[],av:{}});
+const state={v:9,op:null,setup:{},setupDone:false,r:'login',svc:null,tab:null,sub:null,q:'',sol:false,fmt:'csv',sys:'utm',draft:null,cfgD:null,motivo:'',gm:{},cfg:{tol:3,tempo:60,raiz:'4D Agrimensura'},ult:0,...DADOS()};
 
 /* ---------- posição do celular ---------- */
 let POS=null,wid=null,gpsNeg=false;
 const lePos=p=>({la:p.coords.latitude,lo:p.coords.longitude,z:p.coords.altitude,acc:Math.round(p.coords.accuracy),t:Date.now()});
 const me=()=>POS&&Date.now()-POS.t<6e5?POS:null;
 const dTo=p=>{const u=me();return u&&p.la!=null?fd(dist(u,p)):'—'};
-/* acompanha a posição só com um serviço aberto, para poupar bateria */
+/* acompanha a posição só com um serviço aberto ou com aviso ligado, para poupar bateria */
 function segue(){
-  const on=state.r==='svc'&&!document.hidden&&!!navigator.geolocation;
-  if(on&&wid==null)wid=navigator.geolocation.watchPosition(p=>{POS=lePos(p);gpsNeg=false;document.querySelectorAll('[data-ds]').forEach(e=>{const q=(PTS[state.svc]||[]).find(x=>x.n===e.dataset.ds);if(q)e.textContent=dTo(q)})},e=>{gpsNeg=e.code===1},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  const on=(state.r==='svc'||state.r!=='login'&&nAv()>0)&&!document.hidden&&!!navigator.geolocation;
+  if(on&&wid==null)wid=navigator.geolocation.watchPosition(p=>{POS=lePos(p);gpsNeg=false;andou()},e=>{const x=gpsNeg;gpsNeg=e.code===1;if(gpsNeg!==x)pertoCard()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
   else if(!on&&wid!=null){navigator.geolocation.clearWatch(wid);wid=null}
 }
 /* melhor posição em até 12 s; sem nenhuma, espera até 25 s */
@@ -470,7 +503,7 @@ async function arruma(){
   const fora=state.svs.filter(s=>!s.on&&s.id!==state.svc&&(s.apg||!falta.has(s.id)&&!state.db[s.id].m.some(m=>m.st==='ras'||m.st==='fim'))).map(s=>s.id);
   const some=L.filter(f=>fora.includes(f.svc)||(!r.has(f.id)&&Date.now()-f.t>6e5&&!state.draft?.fotos.some(x=>x.id===f.id)));
   if(some.length)await fotos('readwrite',o=>{some.forEach(f=>o.delete(f.id))});
-  if(fora.length){state.svs=state.svs.filter(s=>!fora.includes(s.id));fora.forEach(id=>{delete state.db[id];delete state.outros[id];Object.keys(state.sent).forEach(k=>{if(k.startsWith(id+'|'))delete state.sent[k]})});monta()}
+  if(fora.length){state.svs=state.svs.filter(s=>!fora.includes(s.id));fora.forEach(id=>{delete state.db[id];delete state.outros[id];delete state.av[id];delete state.gm[id];Object.keys(state.sent).forEach(k=>{if(k.startsWith(id+'|'))delete state.sent[k]})});monta()}
 }
 async function enviaFotos(){
   const r=refs();let n=0;
@@ -547,7 +580,7 @@ async function stamp(file,label,g,s,vis){
 }
 
 /* ---------- arquivo para coletora ---------- */
-function fileItems(){const s=curS(),db=DB();return[...PTS[s.id],...db.m.filter(m=>m.la!=null).map(m=>({n:m.n,d:'Marco a implantar',la:m.la,lo:m.lo,E:m.E,N:m.N,z:null}))].filter(p=>p.la!=null)}
+function fileItems(){const s=curS(),db=DB();return[...APO[s.id],...PTS[s.id],...db.m.filter(m=>m.la!=null).map(m=>({n:m.n,d:'Marco a implantar',la:m.la,lo:m.lo,E:m.E,N:m.N,z:null}))].filter(p=>p.la!=null)}
 function fileTxt(){
   const s=curS(),L=fileItems(),f=state.fmt,g=state.sys==='geo',x=v=>esc(v);
   if(f==='kml')return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(s.nome)}</name>\n${L.map(p=>`<Placemark><name>${x(p.n)}</name><description>${x(p.d)}</description><Point><coordinates>${p.lo.toFixed(8)},${p.la.toFixed(8)},${(+p.z||0).toFixed(3)}</coordinates></Point></Placemark>`).join('\n')}\n</Document></kml>`;
@@ -576,8 +609,8 @@ const left=m=>Math.max(0,m.ini+m.dur-Date.now());
 const cd=ms=>{const s=Math.ceil(ms/1000);return [s/3600|0,(s/60|0)%60,s%60].map(pad).join(':')};
 const fdur=ms=>{const t=Math.round(ms/60000),h=t/60|0,mi=t%60;return h?`${h} h${mi?` ${mi} min`:''}`:`${mi} min`};
 const allM=()=>SV.flatMap(s=>(state.db[s.id]?.m||[]).map(m=>({s,m})));
-const mline=m=>m.st==='ok'?`Antena ${m.h0} m · ${hm(m.ini)} às ${hm(m.fim)}`:m.st==='ras'?`Faltam <span data-cd="${state.svc}|${esc(m.n)}">${cd(left(m))}</span> · termina às ${hm(m.ini+m.dur)}`:m.st==='fim'?`Tempo concluído às ${hm(m.ini+m.dur)} · conferir altura`:'Aguardando implantação';
-const MODS=[['pts','pin','Pontos'],['lev','drain','Levantamento'],['imp','tri','Implantação']];
+const mline=m=>m.st==='ok'?`Antena ${m.h0} m · ${hm(m.ini)} às ${hm(m.fim)}`:m.st==='ras'?`Faltam <span data-cd="${state.svc}|${esc(m.n)}">${cd(left(m))}</span> · termina às ${hm(m.ini+m.dur)}`:m.st==='fim'?`Tempo concluído às ${hm(m.ini+m.dur)} · conferir altura`:`Aguardando implantação${m.la!=null?` · <span data-ds="m|${esc(m.n)}">${dTo(m)}</span>`:''}`;
+const MODS=[['map','mapa','Mapa'],['pts','pin','Pontos'],['lev','drain','Levantamento'],['imp','tri','Implantação']];
 
 /* ---------- cabeçalho e abas ---------- */
 function hdr(){
@@ -645,7 +678,7 @@ function nuvemSheet(){
   const fold=(t,n)=>`<div class="tr"><span class="ti">${ic('fold',18)}</span><b>${t}</b>${n!=null?`<span class="sm mu">${n} ${n===1?'arquivo':'arquivos'}</span>`:''}</div>`;
   const file=(t,a)=>`<div class="tr f2">${a?`<button class="lk" data-a="csv" data-v="${a}">${ic('doc',18)}<span>${t}</span><span class="sm" style="color:var(--or)">ver</span></button>`:`<span class="ti">${ic('img',16)}</span><span class="num">${esc(t)}</span>`}</div>`;
   const list=(L,max=6)=>L.slice(0,max).map(x=>file(x)).join('')+(L.length>max?`<div class="tr f2 sm mu">… e mais ${L.length-max}</div>`:'');
-  const S=SUB(s),env=[db.m.length&&'coordenadas_marcos.csv',`${s.pasta}.kml`,PTS[s.id].length&&'pontos.csv'].filter(Boolean);
+  const S=SUB(s),env=[(db.m.length||APO[s.id].length)&&'coordenadas_marcos.csv',`${s.pasta}.kml`,PTS[s.id].length&&'pontos.csv'].filter(Boolean);
   sheet('nuvem',`<h2>Arquivos do serviço</h2><p class="mu num" style="word-break:break-word">${esc(cpath(s))}</p>
   <div class="tree">
   ${fold(S[0],mf.length+1)}<div class="tsub">${list(mf)}${file('implantacao.csv','imp')}</div>
@@ -686,7 +719,9 @@ function vHome(){
 /* Tela do serviço: escolha do trabalho */
 function vHub(){
   const s=curS(),db=DB(),ok=db.m.filter(m=>m.st==='ok').length,nr=db.m.filter(m=>m.st==='ras').length,ras=nr?` · ${nr} ${nr===1?'temporizador ativo':'temporizadores ativos'}`:'',c=db.cfg;
+  const nm=db.m.length+APO[s.id].length,na=nAv(s.id);
   const sub={
+    map:[[nm?`${nm} ${nm===1?'marco':'marcos'}`:'',na?`${na} ${na===1?'aviso ligado':'avisos ligados'}`:''].filter(Boolean).join(' · ')||'Estradas e a sua posição',nm?'Estradas, sua posição e aviso ao chegar perto':'Os marcos aparecem quando o escritório enviar',null],
     pts:[`${PTS[s.id].length} pontos · ${db.loc.length} locados`,'Navegar até o ponto e baixar para a coletora',PTS[s.id].length?db.loc.length/PTS[s.id].length:null],
     lev:[c?`${CAT[c.cat].n} · ${db.b.filter(x=>x.cat===c.cat).length} itens`:'Ainda não configurado',c?(c.fotos?'Com fotos e coordenadas':'Sem fotos, só a posição'):'Escolha o que vai ser levantado',null],
     imp:[`${ok} de ${db.m.length} marcos concluídos${ras}`,'Fotos, altura da antena e temporizador',db.m.length?ok/db.m.length:null]
@@ -705,25 +740,26 @@ function vSvc(){
   if(!state.tab)return vHub();
   if(state.tab==='lev'){if(!DB().cfg||state.sub==='cfg')return vCfg();if(state.sub)return vItem();return modHead('Levantamento')+vLev()}
   if(state.tab==='imp'){if(state.sub)return vMarco();return modHead('Implantação')+vImp()}
+  if(state.tab==='map')return '';
   return modHead('Pontos')+vPts();
 }
 
 function ptsList(){
   const s=curS(),db=DB(),q=state.q.trim().toLowerCase();
-  const L=PTS[s.id].filter(p=>!q||p.n.toLowerCase().includes(q)||p.d.toLowerCase().includes(q));
-  if(!PTS[s.id].length)return '<p class="mu">O escritório não enviou pontos para este serviço.</p>';
+  const T=[...APO[s.id].map(p=>({...p,k:'a'})),...PTS[s.id]],L=T.filter(p=>!q||p.n.toLowerCase().includes(q)||p.d.toLowerCase().includes(q));
+  if(!T.length)return '<p class="mu">O escritório não enviou pontos para este serviço.</p>';
   if(!L.length)return `<p class="mu">Nenhum ponto com “${esc(state.q)}”.</p>`;
-  return L.slice(0,300).map(p=>{const ok=db.loc.includes(p.n),o=state.outros[s.id]?.['loc|'+p.n];return `<button class="row" data-a="pt" data-k="p" data-v="${esc(p.n)}"><span class="dot ${ok||o?.loc?'ok':''}"></span><span class="rc"><b>${esc(p.n)} <span class="sm mu">${esc(p.d)}${!ok&&o?.loc?`locado por ${esc(o.por)}`:''}</span></b><span class="num sm mu">E ${nf(p.E)} · N ${nf(p.N)} · ${zt(p.z)}</span></span><span class="ds num" data-ds="${esc(p.n)}">${dTo(p)}</span></button>`}).join('')+(L.length>300?`<p class="sm mu">Mostrando 300 de ${L.length}. Use a busca para achar os outros.</p>`:'');
+  return L.slice(0,300).map(p=>{const k=p.k||'p',ok=k==='p'&&db.loc.includes(p.n),o=k==='p'&&state.outros[s.id]?.['loc|'+p.n];return `<button class="row" data-a="pt" data-k="${k}" data-v="${esc(p.n)}">${k==='a'?`<span style="color:${MAPA?.PT.ap};display:flex;margin:0 -4px">${ic('tri',22)}</span>`:`<span class="dot ${ok||o?.loc?'ok':''}"></span>`}<span class="rc"><b>${esc(p.n)} <span class="sm mu">${esc(p.d)}${!ok&&o?.loc?`locado por ${esc(o.por)}`:''}</span></b><span class="num sm mu">E ${nf(p.E)} · N ${nf(p.N)} · ${zt(p.z)}</span></span><span class="ds num" data-ds="${k}|${esc(p.n)}">${dTo(p)}</span></button>`}).join('')+(L.length>300?`<p class="sm mu">Mostrando 300 de ${L.length}. Use a busca para achar os outros.</p>`:'');
 }
 function vPts(){
   const db=DB(),s=curS();
-  return `<div class="tools"><div class="seg" role="group" aria-label="Ver como"><button data-a="view" data-v="lista" aria-pressed="${state.view==='lista'}">Lista</button><button data-a="view" data-v="mapa" aria-pressed="${state.view==='mapa'}">Mapa</button></div><button class="b" data-a="dl">${ic('dl',20)} Coletora</button></div>
-  ${state.view==='mapa'?`<svg class="map" id="map" role="img" aria-label="Mapa dos pontos do serviço"></svg><p class="sm mu" style="margin-top:8px">Toque num ponto para navegar até ele.</p>`:`<input class="in" id="q" type="search" placeholder="Buscar ponto ou descrição" value="${esc(state.q)}" autocomplete="off"><p class="sm mu">${db.loc.length} de ${PTS[s.id].length} locados · distâncias a partir da sua posição</p><div id="pl">${ptsList()}</div>`}`;
+  return `<div class="two" style="margin:12px 0 10px"><button class="b" data-a="tab" data-v="map">${ic('mapa',20)} Ver no mapa</button><button class="b" data-a="dl">${ic('dl',20)} Coletora</button></div>
+  <input class="in" id="q" type="search" placeholder="Buscar ponto ou descrição" value="${esc(state.q)}" autocomplete="off"><p class="sm mu">${db.loc.length} de ${PTS[s.id].length} locados${APO[s.id].length?` · ${APO[s.id].length} ${APO[s.id].length===1?'marco georreferenciado':'marcos georreferenciados'}`:''} · distâncias a partir da sua posição</p><div id="pl">${ptsList()}</div>`;
 }
 
 function vImp(){
   const db=DB(),ok=db.m.filter(m=>m.st==='ok').length;
-  return `<div class="card"><div class="pr" style="margin-top:0"><span>Marcos concluídos</span><b class="num">${ok} de ${db.m.length}</b></div><div class="bar"><i style="width:${db.m.length?ok/db.m.length*100:0}%"></i></div><p class="sm mu" style="margin:10px 0 0">${db.m.length?'Quantidade e nomes definidos pelo escritório.':'O escritório não definiu marcos para este serviço.'}</p></div>
+  return `<div class="card"><div class="pr" style="margin-top:0"><span>Marcos concluídos</span><b class="num">${ok} de ${db.m.length}</b></div><div class="bar"><i style="width:${db.m.length?ok/db.m.length*100:0}%"></i></div><p class="sm mu" style="margin:10px 0 0">${db.m.length?'Quantidade e nomes definidos pelo escritório.':'O escritório não definiu marcos para implantar neste serviço.'}</p></div>
   ${db.m.map(m=>{const o=m.st==='pend'&&state.outros[state.svc]?.['mar|'+m.n],oo=o&&o.st&&o.st!=='pend';return `<button class="row" data-a="marco" data-v="${esc(m.n)}"><span class="mk ${m.st}">${ic('tri',24)}</span><span class="rc"><b>${esc(m.n)}</b><span class="sm mu num">${oo?`${ST[o.st]} · ${esc(o.por)}`:mline(m)}</span></span><span class="st ${oo?o.st:m.st}">${ST[oo?o.st:m.st]}</span></button>`}).join('')}`;
 }
 
@@ -845,11 +881,115 @@ function vItem(){
 }
 
 /* ---------- mapa ---------- */
+/* marcos, pontos e itens do serviço que têm coordenada */
+const feitoM=(s,m)=>m.st==='pend'?state.outros[s.id]?.['mar|'+m.n]?.st||'pend':m.st;
+function itens(s){
+  const db=state.db[s.id],av=state.av[s.id]||{},q=(k,o,c,i,ord)=>({k,n:o.n||o.id,la:o.la,lo:o.lo,E:o.E,N:o.N,c,i,o:ord,av:!!av[k+'|'+(o.n||o.id)]&&c!=='ok'});
+  return[...PTS[s.id].map(p=>{const ok=db.loc.includes(p.n)||state.outros[s.id]?.['loc|'+p.n]?.loc;return q('p',p,ok?'ok':'',ok?'cir-ok':'cir-ponto',1)}),...db.b.map(b=>q('b',b,'','qua-item',2)),...APO[s.id].map(m=>q('a',m,'ap','tri-ap',3)),...db.m.map(m=>{const st=feitoM(s,m);return q('m',m,st,st==='ok'?'tri-ok':st==='pend'?'tri-impl':'tri-ras',4)})].filter(p=>p.la!=null);
+}
+const trecho=s=>Array.isArray(s.mods?.tra)?s.mods.tra:[];
+/* ---------- tela do mapa: fica fora da área que é redesenhada a cada toque ---------- */
+let MP=null,seguindo=false,guardando=null;const camera={};
+const fimMapa=()=>{if(!MP)return;if(MP.api){camera[MP.svc]=MP.api.cam();MP.api.fim()}if(mapRO){mapRO.disconnect();mapRO=null}MP=null;$('#mw').innerHTML=''};
+function telaMapa(){
+  const on=state.r==='svc'&&state.tab==='map',w=$('#mw'),s=curS();$('#v').hidden=on;w.hidden=!on;
+  if(!on||!s)return fimMapa();
+  const dados={pontos:itens(s),trecho:trecho(s)};
+  if(MP?.svc===s.id){if(MP.api){if(MP.sol!==state.sol){MP.sol=state.sol;MP.api.tema(state.sol)}MP.api.dados(dados)}else if(MP.simples)drawMap();return pecas()}
+  fimMapa();const eu=MP={svc:s.id,sol:state.sol,api:null};
+  w.innerHTML=`<div id="mc" aria-label="Mapa do serviço"></div><button class="bk mv" data-a="hub">${ic('back',20)} ${esc(s.nome)}</button><div class="mbt" id="mb"></div><div class="mpe" id="mp"></div><div class="mat" id="mt"></div>`;pecas();
+  const u=me(),perto=u&&dados.pontos.some(p=>dist(u,p)<5000);seguindo=!camera[s.id]&&!!perto;
+  const simples=e=>{if(MP!==eu)return;console.warn('mapa',e);eu.simples=1;$('#mc').innerHTML='<svg class="map" id="map" role="img" aria-label="Desenho dos pontos do serviço"></svg>';mapRO=new ResizeObserver(drawMap);mapRO.observe($('#map'));pecas()};
+  if(!MAPA)return simples('sem programa');
+  MAPA.cria($('#mc'),{sol:state.sol,dados,cam:camera[s.id]||(perto?{center:[u.lo,u.la],zoom:14.5}:!dados.pontos.length&&!dados.trecho.length&&u?{center:[u.lo,u.la],zoom:13}:null),toque:(k,n)=>ptSheet(k,n),solta:()=>{if(seguindo){seguindo=false;pecas()}}})
+    .then(api=>{if(MP!==eu)return api.fim();eu.api=api;window.__mapa=api;if(eu.sol!==state.sol){eu.sol=state.sol;api.tema(state.sol)}api.dados({pontos:itens(s),trecho:trecho(s)});api.eu(me(),seguindo)}).catch(simples);
+}
+function pecas(){
+  if(!MP)return;const s=curS(),n=nAv(s.id),b=(a,i,t,p)=>`<button data-a="${a}" ${p==null?'':`aria-pressed="${p}"`}>${ic(i,22)}${t}</button>`;
+  $('#mb').innerHTML=(MP.simples?'':b('mseg','gps','Seguir',seguindo)+b('mtudo','tudo','Tudo'))+b('mlista','bell',n?`Avisos ${n}`:'Avisos')+(MP.simples?'':b('mguarda','dl',guardando?.svc===s.id?`${guardando.p}%`:state.gm[s.id]?'Guardado':'Guardar'));
+  $('#mt').innerHTML=MP.simples?'Desenho simples: o mapa com estradas não abriu neste celular.':'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>';
+  pertoCard();
+}
+/* marcos ainda úteis para a equipe, do mais perto para o mais longe */
+function marcosPerto(s){const u=me();return itens(s).filter(p=>(p.k==='m'||p.k==='a')&&p.c!=='ok').map(p=>({...p,d:u?dist(u,p):null})).sort((a,b)=>u?a.d-b.d:a.n.localeCompare(b.n,'pt-BR',{numeric:true}))}
+function pertoCard(){
+  const e=$('#mp');if(!e||!MP)return;const s=curS();if(!s)return;const u=me(),p=marcosPerto(s)[0],nada=!itens(s).length&&!trecho(s).length;
+  const av=!u?(gpsNeg?'Localização bloqueada: libere nos ajustes do celular':'Buscando a sua posição…'):!navigator.onLine&&!state.gm[s.id]&&!MP.simples?'Sem internet: as estradas só aparecem onde o mapa já foi guardado':u.acc>50?`Posição com erro de ±${u.acc} m`:'';
+  const h=(av?`<span class="av">${av}</span>`:'')+(p?`<button class="row" data-a="pt" data-k="${p.k}" data-v="${esc(p.n)}"><span class="mk" style="color:${MAPA?.PT[p.i.slice(4)]||'var(--or)'}">${ic('tri',24)}</span><span class="rc"><span class="sm mu">${u?'Marco mais perto':'Primeiro marco'}${p.av?' · aviso ligado':''}</span><b>${esc(p.n)}</b></span><span class="ds num" style="font-size:20px">${u?fd(p.d):'—'}</span></button>`:nada?'<span class="av">O escritório ainda não enviou marcos nem pontos com coordenada</span>':'');
+  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}
+}
+/* a cada posição nova do GPS */
+function andou(){
+  document.querySelectorAll('[data-ds]').forEach(e=>{const [k,...n]=e.dataset.ds.split('|'),q=acha(state.svc,k,n.join('|'));if(q)e.textContent=dTo(q)});
+  if(MP){if(MP.api)MP.api.eu(POS,seguindo);else if(MP.simples)drawMap();pertoCard()}
+  chegando();
+}
+
+/* ---------- aviso de proximidade ---------- */
+const AVD=[50,100,200,500],dentro=new Set();let antes=null,avisando=[],avInt=null;
+const acha=(sid,k,n)=>k==='m'?state.db[sid]?.m.find(x=>x.n===n):k==='a'?(APO[sid]||[]).find(x=>x.n===n):k==='b'?state.db[sid]?.b.find(x=>x.id===n):(PTS[sid]||[]).find(x=>x.n===n);
+/* avisos que ainda valem: o marco concluído e o ponto locado param de avisar */
+function avisos(id){
+  const o=[];for(const s of SV){if(!s.on||id&&s.id!==id)continue;for(const [c,r] of Object.entries(state.av[s.id]||{})){const k=c[0],n=c.slice(2),p=acha(s.id,k,n);
+    if(!p||p.la==null||k==='m'&&feitoM(s,p)==='ok'||k==='p'&&state.db[s.id].loc.includes(n))continue;o.push({id:s.id+'|'+c,s,k,n,p,r})}}
+  return o}
+const nAv=id=>avisos(id).length;
+/* distância até o caminho entre as duas últimas posições: de carro, uma leitura pode pular o marco */
+function passou(a,b,p){const c=Math.cos(p.la*Math.PI/180)*111320,x1=(a.lo-p.lo)*c,y1=(a.la-p.la)*110574,x2=(b.lo-p.lo)*c,y2=(b.la-p.la)*110574,dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l)):0;return Math.hypot(x1+t*dx,y1+t*dy)}
+function chegando(){
+  const u=POS;if(!u||u.acc>200)return;const a=antes&&u.t-antes.t<20000?antes:null;antes=u;let novo=false;
+  for(const v of avisos()){const d=dist(u,v.p);
+    if(dentro.has(v.id)){if(d>v.r*1.3+30)dentro.delete(v.id)}
+    else if((a?Math.min(d,passou(a,u,v.p)):d)<=v.r){dentro.add(v.id);avisando=[v,...avisando.filter(x=>x.id!==v.id)];novo=true}}
+  if(novo)tocaAviso();else if(avisando.length)mostraAviso();
+}
+function bip(){if(!AC)return;try{if(AC.state!=='running')AC.resume();const t=AC.currentTime;[[0,740],[.22,990],[.44,740],[.66,990]].forEach(([d,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.22)})}catch{}}
+function mostraAviso(){
+  const v=avisando[0],e=$('#pa');if(!v){e.hidden=true;return}const n=avisando.length-1,u=POS,tipo={m:'Marco a implantar',a:'Marco georreferenciado',p:'Ponto'}[v.k];
+  if(e.hidden||e.dataset.id!==v.id+n){e.dataset.id=v.id+n;e.innerHTML=`<span class="sm" style="font-weight:800">CHEGANDO PERTO</span><div class="nm">${esc(v.n)}</div><p><span id="pad"></span> · ${tipo}${n?` · e mais ${n}`:''}</p><div class="two"><button class="b" data-a="paok">Entendi</button><button class="b bs2" data-a="paver">Ver no mapa</button></div>`;e.hidden=false}
+  $('#pad').textContent=`a ${Math.round(dist(u,v.p)/5)*5} m`;
+}
+function tocaAviso(){
+  mostraAviso();clearInterval(avInt);let n=0;const f=()=>{bip();vib([300,120,300]);if(++n>=5){clearInterval(avInt);avInt=null}};f();avInt=setInterval(f,2000);
+}
+function calaAviso(){clearInterval(avInt);avInt=null;avisando=[];if($('#al').hidden)vib(0);$('#pa').hidden=true}
+function poeAviso(k,n,r){
+  const s=curS(),o=state.av[s.id]||(state.av[s.id]={}),c=k+'|'+n,id=s.id+'|'+c,p=acha(s.id,k,n);dentro.delete(id);
+  if(!r){delete o[c];avisando=avisando.filter(x=>x.id!==id);if(!avisando.length)calaAviso()}
+  else{o[c]=r;const u=me();if(u&&p?.la!=null&&dist(u,p)<=r)dentro.add(id)}
+}
+function depoisAviso(){save();keepAwake();segue();if(MP?.api)MP.api.dados({pontos:itens(curS()),trecho:trecho(curS())});pecas()}
+function listaAvisos(){
+  const s=curS(),L=marcosPerto(s),n=nAv(s.id),P=MAPA?.PT||{},r=state.avr||100,av=state.av[s.id]||{};
+  sheet('avisos',`<h2>Marcos e avisos</h2><p class="mu">O celular toca e vibra quando você chegar perto. <b>Deixe o app aberto e a tela ligada.</b></p>
+  ${L.length?`<div class="lg2"><span><i style="background:${P.impl}"></i>A implantar</span><span><i style="background:${P.ap}"></i>Georreferenciado</span></div>
+  <label class="f">Avisar a que distância?<select class="in" id="avr">${AVD.map(d=>`<option value="${d}" ${d===r?'selected':''}>${d} m</option>`).join('')}</select></label>
+  <div style="display:grid;gap:8px;margin-bottom:12px">${n<L.length?`<button class="b bp bw" data-a="avtodos" data-v="1">${ic('bell',20)} Ligar aviso em todos</button>`:''}${n?`<button class="b bw" data-a="avtodos" data-v="0">Desligar todos os avisos</button>`:''}</div>
+  ${L.slice(0,200).map(p=>`<div class="ln"><button class="row" data-a="pt" data-k="${p.k}" data-v="${esc(p.n)}"><span style="color:${P[p.i.slice(4)]};display:flex">${ic('tri',22)}</span><span class="rc"><b>${esc(p.n)}</b>${p.av?`<span class="sm mu">Avisa a ${av[p.k+'|'+p.n]} m</span>`:''}</span><span class="ds num" data-ds="${p.k}|${esc(p.n)}">${dTo(p)}</span></button><button class="ib" data-a="avum" data-k="${p.k}" data-v="${esc(p.n)}" aria-pressed="${!!p.av}" aria-label="Aviso de ${esc(p.n)}">${ic('bell',22)}</button></div>`).join('')}`:'<p class="mu">Nenhum marco com coordenada para avisar. Peça ao escritório para importar os marcos no Gerenciador.</p>'}
+  <button class="b bw" data-a="close">Fechar</button>`);
+}
+/* ---------- guardar o mapa para usar sem internet ---------- */
+const marca=s=>soma(JSON.stringify([itens(s).filter(p=>p.k!=='b').map(p=>[p.la,p.lo]),trecho(s)]));
+function guardaSheet(){
+  const s=curS(),g=state.gm[s.id],tem=itens(s).length||trecho(s).length,indo=guardando?.svc===s.id,novo=g&&g.h!==marca(s);
+  sheet('mguarda',`<h2>Usar o mapa sem internet</h2>${!tem?'<p class="mu">Este serviço ainda não tem marcos nem pontos com coordenada.</p>':`<p class="mu">Guarda no celular as estradas em volta dos marcos, dos pontos e do trecho. Faça no escritório, com Wi-Fi: pode chegar a 50 MB.</p>
+  ${g?`<div class="card ${novo?'warnc':''}" style="display:block"><b>${novo?'Os marcos mudaram: guarde de novo':'Mapa guardado'}</b><p class="sm mu num" style="margin:4px 0 0">${dtf(g.t)} · ${nf(g.b/1048576,1)} MB${g.p?' · área grande: longe dos marcos, só as estradas principais':''}</p></div>`:''}
+  <div id="mgp" ${indo?'':'hidden'}><div class="pr"><span>Guardando…</span><b class="num" id="mgn">${indo?guardando.p:0}%</b></div><div class="bar" style="margin-bottom:14px"><i id="mgb" style="width:${indo?guardando.p:0}%"></i></div></div>
+  <button class="b bp bw" data-a="mgok" id="mgk" ${guardando?'disabled':''}>${ic('dl',20)} ${g?'Guardar de novo':'Guardar mapa deste serviço'}</button>`}
+  ${Object.keys(state.gm).length&&!guardando?`<button class="b bw" data-a="mglimpa" style="margin-top:8px">Apagar os mapas guardados</button>`:''}<button class="b bw" data-a="close" style="margin-top:8px">Fechar</button>`);
+}
+async function guardaMapa(){
+  const s=curS();if(guardando||!s)return;if(!navigator.onLine)return toast('Sem internet agora. Guarde o mapa quando tiver sinal ou Wi-Fi.');
+  guardando={svc:s.id,p:0};guardaSheet();pecas();const o={pontos:itens(s),trecho:trecho(s)},h=marca(s);
+  try{navigator.storage?.persist?.();const r=await MAPA.guarda(o,(a,b)=>{const p=Math.floor(a/b*100);if(!guardando||p===guardando.p)return;guardando.p=p;const x=$('#mgn');if(x&&shKind==='mguarda'){x.textContent=p+'%';$('#mgb').style.width=p+'%'}if(p%5===0&&MP)pecas()});
+    state.gm[s.id]={t:Date.now(),b:r.bytes,p:r.parcial?1:0,h};save();toast(`Mapa de ${s.nome} guardado no celular`)}
+  catch(e){console.warn('guardar mapa',e);toast(e.name==='QuotaExceededError'?'Memória do celular cheia: o mapa não foi guardado. Libere espaço e tente de novo.':'Não deu para guardar o mapa todo. Confira a internet e tente de novo.')}
+  finally{guardando=null;if(shKind==='mguarda'&&curS())guardaSheet();if(MP)pecas()}
+}
 let mapRO;
 function drawMap(){
   const svg=$('#map');if(!svg)return;const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;
-  const s=curS(),db=DB(),u=me()&&{...me(),...utm(me().la,me().lo,FZ(s))};
-  const it=[...PTS[s.id].filter(p=>p.la!=null).map(p=>({...p,k:'p',c:db.loc.includes(p.n)?'ok':''})),...db.m.filter(m=>m.la!=null).map(m=>({n:m.n,la:m.la,lo:m.lo,E:m.E,N:m.N,k:'m',c:m.st})),...db.b.filter(b=>b.la).map(b=>({n:b.id,la:b.la,lo:b.lo,E:b.E,N:b.N,k:'b',c:''}))];
+  const s=curS(),u=me()&&{...me(),...utm(me().la,me().lo,FZ(s))},it=itens(s);
   const all=[...it,...(u?[u]:[])];if(!all.length){svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=`<text class="mt" x="${w/2}" y="${h/2}" text-anchor="middle">Nada com coordenada ainda</text>`;return}
   const Es=all.map(p=>p.E),Ns=all.map(p=>p.N);
   const x0=Math.min(...Es),x1=Math.max(...Es),y0=Math.min(...Ns),y1=Math.max(...Ns);
@@ -864,7 +1004,7 @@ function drawMap(){
   o+=`<g transform="translate(${w-28},${h-58})"><path d="M0 -16L8 8L0 3L-8 8Z" fill="var(--or)"/><text class="ml" y="26" text-anchor="middle">N</text></g>`;
   const sb=step*sc;o+=`<g transform="translate(14,${h-18})"><path d="M0 -6V0H${sb}V-6" fill="none" stroke="var(--ink)" stroke-width="2"/><text class="ml" x="${sb+8}" y="0">${step} m</text></g>`;
   it.forEach(p=>{const px=X(p.E),py=Y(p.N);
-    const mk=p.k==='p'?`<circle class="mp ${p.c}" cx="${px}" cy="${py}" r="7"/>`:p.k==='m'?`<path class="mm ${p.c}" d="M${px} ${py-10}L${px+9} ${py+6}H${px-9}Z"/>`:`<rect class="mb" x="${px-7}" y="${py-7}" width="14" height="14" rx="3"/>`;
+    const mk=p.k==='p'?`<circle class="mp ${p.c}" cx="${px}" cy="${py}" r="7"/>`:p.k==='m'||p.k==='a'?`<path class="mm ${p.c}" d="M${px} ${py-10}L${px+9} ${py+6}H${px-9}Z"/>`:`<rect class="mb" x="${px-7}" y="${py-7}" width="14" height="14" rx="3"/>`;
     o+=`<g data-a="pt" data-k="${p.k}" data-v="${esc(p.n)}">${mk}<text class="ml" x="${px+11}" y="${py+5}">${esc(p.n)}</text><circle class="hit" cx="${px}" cy="${py}" r="22"/></g>`});
   if(u)o+=`<circle class="mu2" cx="${X(u.E)}" cy="${Y(u.N)}" r="18"/><circle class="mu1" cx="${X(u.E)}" cy="${Y(u.N)}" r="7"/><text class="ml" x="${X(u.E)}" y="${Y(u.N)+36}" text-anchor="middle">Você</text>`;
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=o;
@@ -872,24 +1012,25 @@ function drawMap(){
 
 /* ---------- folhas ---------- */
 function find(k,id){
-  const db=DB();
-  if(k==='m'){const m=db.m.find(x=>x.n===id);return m&&{n:m.n,d:`Marco · ${ST[m.st]}`,la:m.la,lo:m.lo,E:m.E,N:m.N,z:null}}
-  if(k==='b'){const b=db.b.find(x=>x.id===id);return b&&{n:b.id,d:itemTxt(b),la:b.la,lo:b.lo,E:b.E,N:b.N,z:b.z}}
-  return PTS[state.svc].find(p=>p.n===id);
+  const s=curS(),x=acha(s.id,k,id);if(!x)return;
+  if(k==='m')return{n:x.n,d:`Marco · ${ST[feitoM(s,x)]}`,la:x.la,lo:x.lo,E:x.E,N:x.N,z:null};
+  if(k==='b')return{n:x.id,d:itemTxt(x),la:x.la,lo:x.lo,E:x.E,N:x.N,z:x.z};
+  return x;
 }
 function ptSheet(k,id){
   const p=find(k,id);if(!p)return;const s=curS(),db=DB(),loc=db.loc.includes(p.n);
   sheet('pt',`<h2>${esc(p.n)}</h2><p class="mu">${[esc(p.d),k==='p'&&(loc?'Locado':'A locar')].filter(Boolean).join(' · ')}</p>
-  <dl class="kv num"><dt>E</dt><dd>${nf(p.E,3)}</dd><dt>N</dt><dd>${nf(p.N,3)}</dd><dt>Cota</dt><dd>${zt(p.z,3)}</dd>${p.la!=null?`<dt>Latitude</dt><dd>${p.la.toFixed(7)}</dd><dt>Longitude</dt><dd>${p.lo.toFixed(7)}</dd>`:''}<dt>Distância de você</dt><dd>${dTo(p)}</dd></dl>
-  ${p.la!=null?`<h3 style="margin-top:8px">Ir até o ponto</h3><div class="navs">${navLinks(p)}</div>`:'<p class="sm mu">Coordenada fora do padrão UTM: confira o arquivo com o escritório.</p>'}
-  <div class="two" style="margin-top:8px"><button class="b" data-a="copyc" data-k="${k}" data-v="${esc(p.n)}">${ic('copy',20)} Copiar</button>${k==='p'?`<button class="b ${loc?'':'bp'}" data-a="loc" data-v="${esc(p.n)}">${loc?'Desmarcar':`${ic('check',20)} Marcar locado`}</button>`:k==='m'?`<button class="b bp" data-a="marco" data-v="${esc(p.n)}">Abrir ficha</button>`:`<button class="b bp" data-a="bu" data-v="${esc(p.n)}">Abrir cadastro</button>`}</div>
+  <dl class="kv num"><dt>E</dt><dd>${nf(p.E,3)}</dd><dt>N</dt><dd>${nf(p.N,3)}</dd><dt>Cota</dt><dd>${zt(p.z,3)}</dd>${p.la!=null?`<dt>Latitude</dt><dd>${p.la.toFixed(7)}</dd><dt>Longitude</dt><dd>${p.lo.toFixed(7)}</dd>`:''}<dt>Distância de você</dt><dd data-ds="${k}|${esc(p.n)}">${dTo(p)}</dd></dl>
+  ${p.la!=null&&k!=='b'&&!(k==='p'&&loc)&&!(k==='m'&&feitoM(s,acha(s.id,k,p.n))==='ok')?`<h3 style="margin-top:8px">Avisar ao chegar perto</h3><div class="seg avs" role="group" aria-label="Distância do aviso">${[0,...AVD].map(d=>`<button data-a="av" data-k="${k}" data-n="${esc(p.n)}" data-v="${d}" aria-pressed="${(state.av[s.id]?.[k+'|'+p.n]||0)===d}">${d?d+' m':'Não'}</button>`).join('')}</div><p class="sm mu" style="margin:6px 0 12px">Toca e vibra com o app aberto e a tela ligada.</p>`:''}
+  ${p.la!=null?`<h3 style="margin-top:8px">Ir até o ponto</h3><div class="navs">${navLinks(p)}</div>${MP?'':`<button class="b bw" style="margin-top:8px" data-a="ptmapa" data-k="${k}" data-v="${esc(p.n)}">${ic('mapa',20)} Ver no mapa</button>`}`:'<p class="sm mu">Coordenada fora do padrão UTM: confira o arquivo com o escritório.</p>'}
+  <div class="two" style="margin-top:8px"><button class="b" data-a="copyc" data-k="${k}" data-v="${esc(p.n)}">${ic('copy',20)} Copiar</button>${k==='p'?`<button class="b ${loc?'':'bp'}" data-a="loc" data-v="${esc(p.n)}">${loc?'Desmarcar':`${ic('check',20)} Marcar locado`}</button>`:k==='m'?`<button class="b bp" data-a="marco" data-v="${esc(p.n)}">Abrir ficha</button>`:k==='a'?`<button class="b" data-a="close">Fechar</button>`:`<button class="b bp" data-a="bu" data-v="${esc(p.n)}">Abrir cadastro</button>`}</div>
   <p class="sm mu" style="margin-top:12px">SIRGAS 2000 · UTM fuso ${FZ(s)}S</p>`);
 }
 const arqDl=()=>{const f=state.fmt;return new File([fileTxt()],`${safeName(curS().pasta||curS().nome)}_pontos.${f}`,{type:{csv:'text/csv',txt:'text/plain',kml:'application/vnd.google-earth.kml+xml',gpx:'application/gpx+xml'}[f]})};
 const podeComp=()=>{try{return !!navigator.canShare?.({files:[arqDl()]})}catch{return false}};
 function dlSheet(){
   const s=curS(),f=state.fmt,geoOnly=f==='kml'||f==='gpx';
-  sheet('dl',`<h2>Baixar para a coletora</h2><p class="mu">${PTS[s.id].length} pontos e ${DB().m.length} marcos de ${esc(s.nome)}</p>
+  sheet('dl',`<h2>Baixar para a coletora</h2><p class="mu">${PTS[s.id].length} pontos e ${DB().m.length+APO[s.id].length} marcos de ${esc(s.nome)}</p>
   <label class="f">Formato<select class="in" id="fmt">${[['csv','CSV (P, E, N, Z, D)'],['txt','TXT separado por espaço'],['kml','KML (Google Earth)'],['gpx','GPX (GPS de navegação)']].map(([k,t])=>`<option value="${k}" ${f===k?'selected':''}>${t}</option>`).join('')}</select></label>
   ${geoOnly?'<p class="sm mu">KML e GPX usam latitude e longitude.</p>':`<label class="f">Coordenadas<select class="in" id="sys"><option value="utm" ${state.sys==='utm'?'selected':''}>UTM fuso ${FZ(s)}S (E, N)</option><option value="geo" ${state.sys==='geo'?'selected':''}>Geográficas (latitude, longitude)</option></select></label>`}
   <pre class="pre" id="dlp">${esc(fileTxt().slice(0,4000))}</pre>
@@ -997,8 +1138,19 @@ const A={
   hub:()=>{guardaSai();Object.assign(state,{tab:null,sub:null,draft:null,cfgD:null});R(1)},
   tab:v=>{guardaSai();Object.assign(state,{tab:v,sub:null,draft:null,cfgD:null});R(1)},
   back:()=>{guardaSai();Object.assign(state,{sub:null,draft:null,cfgD:null});R(1)},
-  view:v=>{state.view=v;R()},
   pt:(v,el)=>ptSheet(el.dataset.k||'p',v),
+  ptmapa:(v,el)=>{const p=find(el.dataset.k,v);if(!p)return;closeSheet();camera[state.svc]={center:[p.lo,p.la],zoom:15.5};A.tab('map')},
+  mseg:()=>{seguindo=!seguindo;pecas();const u=me();if(!seguindo)return;if(u)MP?.api?.vai(u,15);else toast(gpsNeg?semGPS():'Buscando a sua posição…')},
+  mtudo:()=>{seguindo=false;pecas();if(MP?.api&&!MP.api.tudo())toast('Este serviço ainda não tem marcos nem pontos no mapa')},
+  mlista:()=>listaAvisos(),
+  mguarda:()=>guardaSheet(),
+  mgok:()=>guardaMapa(),
+  mglimpa:async()=>{if(!confirm('Apagar os mapas guardados neste celular? Os marcos e os serviços continuam. Dá para guardar o mapa de novo depois.'))return;await MAPA.limpa();state.gm={};save();guardaSheet();toast('Mapas apagados do celular')},
+  av:(v,el)=>{const {k,n}=el.dataset,r=+v;poeAviso(k,n,r);if(r)state.avr=r;depoisAviso();ptSheet(k,n);const u=me(),p=find(k,n);toast(!r?`Aviso de ${n} desligado`:gpsNeg?semGPS():u&&dist(u,p)<=r?`Você já está a menos de ${r} m de ${n}`:`Aviso ligado: toca a ${r} m de ${n}`)},
+  avum:(v,el)=>{const k=el.dataset.k,on=el.getAttribute('aria-pressed')!=='true',y=$('#shp').scrollTop;poeAviso(k,v,on?state.avr||100:0);depoisAviso();listaAvisos();$('#shp').scrollTop=y},
+  avtodos:v=>{const s=curS();if(v==='1')marcosPerto(s).forEach(p=>poeAviso(p.k,p.n,state.avr||100));else avisos(s.id).forEach(a=>poeAviso(a.k,a.n,0));depoisAviso();listaAvisos();toast(v==='1'?(gpsNeg?semGPS():`Avisos ligados: tocam a ${state.avr||100} m`):'Avisos desligados')},
+  paok:()=>calaAviso(),
+  paver:()=>{const v=avisando[0];calaAviso();if(!v)return;closeSheet();$('#ov').hidden=true;guardaSai();camera[v.s.id]={center:[v.p.lo,v.p.la],zoom:16};fimMapa();Object.assign(state,{r:'svc',svc:v.s.id,tab:'map',sub:null,draft:null,cfgD:null});R(1)},
   dl:()=>dlSheet(),
   copydl:()=>copy(fileTxt(),`Arquivo ${state.fmt.toUpperCase()} copiado`),
   copyc:(v,el)=>{const p=find(el.dataset.k,v);copy(`${p.n}  E ${p.E.toFixed(3)}  N ${p.N.toFixed(3)}  (${p.la.toFixed(7)}, ${p.lo.toFixed(7)})`,'Coordenada copiada')},
@@ -1010,13 +1162,13 @@ const A={
   user:()=>userSheet(),
   nuvem:()=>nuvemSheet(),
   csv:v=>csvSheet(v),
-  sol:()=>{state.sol=!state.sol;applySol();hdr();if(shKind==='user')userSheet();if($('#map'))drawMap()},
+  sol:()=>{state.sol=!state.sol;applySol();hdr();if(shKind==='user')userSheet();telaMapa()},
   logout:async()=>{
     if(allM().some(x=>x.m.st==='ras')&&!confirm('Há rastreio em andamento e o alarme não vai tocar. Desativar mesmo assim?'))return;
     toast('Enviando o que falta…');await sync();const n=pendentes().length+nFoto;
     if(!confirm(n?`${n} registros ainda não foram enviados. Eles ficam guardados neste celular e só serão enviados quando você ativar de novo aqui. Desativar mesmo assim?`:'Desativar este celular? Para usar de novo, peça um código ao escritório.'))return;
     try{await rpc('campo_sair',{p_chave:state.op.chave})}catch{if(!n)toast('Sem internet: avise o escritório para desativar o acesso.')}
-    guarda();closeSheet();Object.assign(state,DADOS(),{r:'login',svc:null,tab:null,sub:null,draft:null,op:null,motivo:''});SV=[];nFoto=0;save();R(1)},
+    calaAviso();guarda();closeSheet();Object.assign(state,DADOS(),{r:'login',svc:null,tab:null,sub:null,draft:null,op:null,motivo:''});SV=[];nFoto=0;save();R(1)},
   marco:v=>{closeSheet();state.tab='imp';state.sub=v;R(1)},
   eqs:()=>eqList(),
   eqnew:()=>eqSheet(),
@@ -1072,8 +1224,7 @@ function R(top){
   if(moved){v.classList.remove('fwd','bwd');void v.offsetWidth;if(lastKey)v.classList.add(dp>=lastDepth?'fwd':'bwd')}
   lastKey=key;lastDepth=dp;
   v.scrollTop=top||moved?0:y;
-  if(mapRO){mapRO.disconnect();mapRO=null}
-  const map=$('#map');if(map){mapRO=new ResizeObserver(drawMap);mapRO.observe(map)}
+  telaMapa();
   if(state.r==='login'){$('#lf').addEventListener('submit',e=>{e.preventDefault();enviaCod()})}
 }
 
@@ -1086,7 +1237,8 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.f&&state.draft)state.draft[t.dataset.f]=t.value;
 });
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='eq'){const m=curM();if(!m)return;if(t.value==='__new'){t.value=m.eq||'';eqSheet()}else m.eq=t.value}
+  if(t.id==='avr'){state.avr=+t.value;avisos(state.svc).filter(a=>a.k!=='p').forEach(a=>poeAviso(a.k,a.n,state.avr));depoisAviso();listaAvisos()}
+  else if(t.id==='eq'){const m=curM();if(!m)return;if(t.value==='__new'){t.value=m.eq||'';eqSheet()}else m.eq=t.value}
   else if(t.id==='mt'){const m=curM();if(m){m.tipo=t.value;$('#mth').textContent=mhint(m)}}
   else if(t.id==='cfgcat'){state.cfgD.cat=t.value;$('#cfgok').disabled=!t.value}
   else if(t.id==='fmt'){state.fmt=t.value;dlSheet()}
@@ -1105,7 +1257,7 @@ addEventListener('pointerdown',e=>{if(e.isTrusted)tapped=true},true);
 const vib=p=>{try{if(tapped)navigator.vibrate?.(p)}catch{}};
 function audioInit(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch{}}
 function beep(){if(!AC)return;try{if(AC.state!=='running')AC.resume();const t=AC.currentTime;[0,.2,.4].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.18)})}catch{}}
-function keepAwake(){const on=allM().some(x=>x.m.st==='ras');try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{});else if(!on&&wl){wl.release();wl=null}}catch{}}
+function keepAwake(){const on=allM().some(x=>x.m.st==='ras')||state.r!=='login'&&nAv()>0;try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{});else if(!on&&wl){wl.release();wl=null}}catch{}}
 function timerSheet(m){
   const P=[[1,'1 min (teste)'],...([15,30,60,120,240].includes(+state.cfg.tempo)||!(state.cfg.tempo>0)?[]:[[+state.cfg.tempo,`${fdur(state.cfg.tempo*60000)} (escritório)`]]),[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[240,'4 h']];
   sheet('timer',`<h2>Tempo de rastreio · ${esc(m.n)}</h2><p class="mu">Quando o tempo acabar, o celular toca um alarme e a tela pisca com o nome do marco. <b>Deixe o app aberto e a tela ligada.</b></p>
@@ -1152,8 +1304,8 @@ function steps(){
     w:stNotif()==='no'?(PLAT==='ios'?'Bloqueado. Libere em Ajustes › Notificações › 4D Agrimensor.':'Bloqueado. Libere em Configurações › Apps › 4D Agrimensor › Notificações.'):'',btn:'Permitir',a:'snotif'});
   L.push({k:'som',i:'vol',t:'Testar o alarme',st:u.som||'',d:'Toca o som, vibra e pisca a tela por 3 segundos, igual ao fim do rastreio.',
     w:u.som==='no'?(PLAT==='ios'?'Aumente o volume e desligue o modo silencioso (chave na lateral do iPhone). Depois teste de novo.':'Aumente o volume e desative o Não perturbe. Depois teste de novo.'):'',btn:u.som?'Testar de novo':'Testar alarme',a:'stest',ask:u.somAsk&&!u.som});
-  L.push({k:'tela',i:'sun',t:'Manter a tela ligada no rastreio',st:u.tela||'',d:'A tela não apaga enquanto houver temporizador ativo, assim o alarme toca na hora.',btn:'Ativar',a:'swake'});
-  L.push({k:'loc',i:'pin',t:'Permitir localização',st:u.loc||'',d:'Para gravar coordenadas nas fotos e mostrar a distância até os pontos.',btn:'Permitir',a:'sloc'});
+  L.push({k:'tela',i:'sun',t:'Manter a tela ligada no rastreio',st:u.tela||'',d:'A tela não apaga enquanto houver temporizador ou aviso de marco ligado, assim o alarme toca na hora.',btn:'Ativar',a:'swake'});
+  L.push({k:'loc',i:'pin',t:'Permitir localização',st:u.loc||'',d:'Para gravar coordenadas nas fotos, mostrar você no mapa e avisar perto dos marcos.',btn:'Permitir',a:'sloc'});
   if(PLAT!=='pc')L.push({k:'aj',i:PLAT==='and'?'bat':'gear',t:PLAT==='and'?'Liberar o uso de bateria':'Liberar no modo Foco',st:u.aj||'',
     d:PLAT==='and'?'Configurações › Apps › 4D Agrimensor › Bateria › “Sem restrições”. Assim o Android não fecha o app no meio do rastreio.':'Ajustes › Foco › Não perturbe › Apps › adicione o 4D Agrimensor, para o aviso tocar mesmo no Foco.',
     btn:'Já fiz',a:'saj'});
@@ -1210,13 +1362,15 @@ if('serviceWorker' in navigator&&!inFrame&&location.protocol!=='file:')addEventL
 const KEY='agr4d-campo';let cheio=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));cheio=false}catch(e){console.error(e);if(!cheio){cheio=true;alert('A memória do app está cheia e as últimas mudanças podem se perder. Conecte à internet para enviar os dados e libere espaço no celular.')}}}
 addEventListener('pagehide',save);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{audioInit();keepAwake();sync()}segue()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{antes=null;audioInit();keepAwake();sync()}segue()});
+['online','offline'].forEach(e=>addEventListener(e,()=>{hdr();pertoCard()}));
 (async()=>{
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.v===9)Object.assign(state,d)}catch(e){console.error(e)}
   if(!state.op)state.r='login';else if(codLink&&state.motivo==='aparelho')state.r='login';
   if(VIS&&VIS.e(state.draft)&&state.draft.vis.v!==2){state.draft=JSON.parse(JSON.stringify(VIS.n2(state.draft)));state.passo=0}
   if(state.svc&&!state.svs.some(s=>s.id===state.svc))Object.assign(state,{r:'home',svc:null,tab:null,sub:null,draft:null});
   monta();applySol();await abreFotos();R(1);keepAwake();sync();
+  if(state.op&&nAv())toast('Avisos de proximidade ligados. Toque na tela uma vez para liberar o som.');
 })();
 }
 </script>
