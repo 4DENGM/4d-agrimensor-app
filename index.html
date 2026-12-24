@@ -639,7 +639,7 @@ const cd=ms=>{const s=Math.ceil(ms/1000);return [s/3600|0,(s/60|0)%60,s%60].map(
 const fdur=ms=>{const t=Math.round(ms/60000),h=t/60|0,mi=t%60;return h?`${h} h${mi?` ${mi} min`:''}`:`${mi} min`};
 const allM=()=>SV.flatMap(s=>(state.db[s.id]?.m||[]).map(m=>({s,m})));
 const mline=m=>m.st==='ok'?`Antena ${m.h0} m · ${hm(m.ini)} às ${hm(m.fim)}`:m.st==='ras'?`Faltam <span data-cd="${state.svc}|${esc(m.n)}">${cd(left(m))}</span> · termina às ${hm(m.ini+m.dur)}`:m.st==='fim'?`Tempo concluído às ${hm(m.ini+m.dur)} · conferir altura`:`${m.v?(m.la!=null?'Posição aproximada':'Posição definida em campo'):'Aguardando implantação'}${m.la!=null?` · <span data-ds="m|${esc(m.n)}">${dTo(m)}</span>`:''}`;
-const abas=s=>[...MODS,...(temV(s)?[['voo','drone','Drone']]:[])];
+const abas=s=>[...MODS,...(VOO?[['voo','drone','Drone']]:[])];
 const MODS=[['map','mapa','Mapa'],['pts','pin','Pontos'],['lev','drain','Levantamento'],['imp','tri','Implantação']];
 
 /* ---------- cabeçalho e abas ---------- */
@@ -757,7 +757,7 @@ function vHub(){
     pts:[`${PTS[s.id].length} pontos · ${db.loc.length} locados`,'Navegar até o ponto e baixar para a coletora',PTS[s.id].length?db.loc.length/PTS[s.id].length:null],
     lev:[c?`${CAT[c.cat].n} · ${db.b.filter(x=>x.cat===c.cat).length} itens`:'Ainda não configurado',c?(c.fotos?'Com fotos e coordenadas':'Sem fotos, só a posição'):'Escolha o que vai ser levantado',null],
     imp:[`${ok} de ${MM.length} marcos concluídos${ras}`,'Fotos, altura da antena e temporizador',MM.length?ok/MM.length:null],
-    ...(temV(s)?{voo:[`${s.mods.voo.dia?`Voo em ${VOO.datas(s.mods.voo)} · `:''}${autSit(s)[1]}`,'Autorização, clima, base, pontos e registro dos voos',null]}:{})
+    ...(temV(s)?{voo:[`${s.mods.voo.dia?`Voo em ${VOO.datas(s.mods.voo)} · `:''}${autSit(s)[1]}`,'Autorização, clima, base, pontos e registro dos voos',null]}:{voo:['Sem voo planejado','O escritório monta o plano no Gerenciador',null]})
   };
   return `<div class="top"><button class="bk" data-a="home">${ic('back',20)} Serviços</button></div>
   <h1>${esc(s.nome)}</h1><p class="mu">${[s.tipo,s.mun].filter(Boolean).map(esc).join(' · ')}</p>${avisoMot()}
@@ -774,7 +774,7 @@ function vSvc(){
   if(state.tab==='lev'){if(!DB().cfg||state.sub==='cfg')return vCfg();if(state.sub)return vItem();return modHead('Levantamento')+vLev()}
   if(state.tab==='imp'){if(state.sub)return vMarco();return modHead('Implantação')+vImp()}
   if(state.tab==='map')return '';
-  if(state.tab==='voo'){if(!temV(curS())){state.tab=state.sub=null;return vHub()}return state.sub?vMarco():modHead('Voo com drone')+vVoo()}
+  if(state.tab==='voo'){if(!VOO){state.tab=state.sub=null;return vHub()}if(!temV(curS()))return modHead('Voo com drone')+`<div class="card"><b>Este serviço ainda não tem voo planejado.</b><p class="mu" style="margin:8px 0 0">No Gerenciador, o escritório abre este serviço, entra na aba Drone e toca em “Ativar voo com drone”. O plano aparece aqui na próxima vez que houver sinal.</p></div>`;return state.sub?vMarco():modHead('Voo com drone')+vVoo()}
   return modHead('Pontos')+vPts();
 }
 
