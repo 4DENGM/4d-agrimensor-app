@@ -289,7 +289,7 @@ nav.n5 button{font-size:11px;letter-spacing:-.01em}
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vistoria.js?v=5"></script>
 <script src="mapa.js?v=3"></script>
-<script src="voo.js?v=1"></script>
+<script src="voo.js?v=2"></script>
 <script>
 {
 const VIS=window.VIS,MAPA=window.MAPA,VOO=window.VOO;
@@ -745,7 +745,7 @@ function vHome(){
   const d=new Date(),h=d.getHours(),g=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   return `${avisoMot()}${setupLeft()?`<button class="card warnc row" data-a="setup" style="min-height:0">${ic('bell',24)}<span class="rc"><b>Celular não está pronto para o alarme</b><span class="sm mu">${setupLeft()} ${setupLeft()>1?'itens pendentes':'item pendente'} · toque para configurar</span></span><span class="go">${ic('next',22)}</span></button>`:''}<section class="hero">${contours()}<div><p class="sm mu">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${g}, ${esc(nome)}</h1><p class="mu" style="margin:0">${SV.length?`${SV.length} ${SV.length===1?'serviço liberado':'serviços liberados'} para você`:'Nenhum serviço liberado ainda'}</p></div></section>${SV.length?'':`<div class="card"><b>Aguardando o escritório</b><p class="mu sm" style="margin:4px 0 10px">Quando um serviço for liberado para você, ele aparece aqui sozinho.</p><button class="b bw" data-a="sinc">Verificar agora</button></div>`}${SV.map(s=>{
     const db=state.db[s.id],MM=marcosDe(db),IT=itB(db),ok=MM.filter(m=>m.st==='ok').length;
-    return `<button class="mod" data-a="svc" data-v="${s.id}"><span class="tx"><b>${esc(s.nome)}</b><span class="sm mu">${[s.tipo,s.mun].filter(Boolean).map(esc).join(' · ')}</span><span class="sm mu num" style="margin-top:6px">${PTS[s.id].length} ${PTS[s.id].length===1?'ponto':'pontos'} · ${IT.length} ${IT.length===1?'item levantado':'itens levantados'} · ${ok} de ${MM.length} marcos</span>${temV(s)?`<span class="sm num" style="font-weight:700">Voo com drone${s.mods.voo.dia?` em ${VOO.dm(s.mods.voo.dia)}`:''}</span>`:''}<span class="badge">${ic('check',16)} ${s.on?'Salvo no aparelho':'Encerrado pelo escritório'}</span></span><span class="go">${ic('next',26)}</span></button>`}).join('')}${cred()}`;
+    return `<button class="mod" data-a="svc" data-v="${s.id}"><span class="tx"><b>${esc(s.nome)}</b><span class="sm mu">${[s.tipo,s.mun].filter(Boolean).map(esc).join(' · ')}</span><span class="sm mu num" style="margin-top:6px">${PTS[s.id].length} ${PTS[s.id].length===1?'ponto':'pontos'} · ${IT.length} ${IT.length===1?'item levantado':'itens levantados'} · ${ok} de ${MM.length} marcos</span>${temV(s)?`<span class="sm num" style="font-weight:700">Voo com drone${s.mods.voo.dia?` em ${VOO.datas(s.mods.voo)}`:''}</span>`:''}<span class="badge">${ic('check',16)} ${s.on?'Salvo no aparelho':'Encerrado pelo escritório'}</span></span><span class="go">${ic('next',26)}</span></button>`}).join('')}${cred()}`;
 }
 
 /* Tela do serviço: escolha do trabalho */
@@ -757,7 +757,7 @@ function vHub(){
     pts:[`${PTS[s.id].length} pontos · ${db.loc.length} locados`,'Navegar até o ponto e baixar para a coletora',PTS[s.id].length?db.loc.length/PTS[s.id].length:null],
     lev:[c?`${CAT[c.cat].n} · ${db.b.filter(x=>x.cat===c.cat).length} itens`:'Ainda não configurado',c?(c.fotos?'Com fotos e coordenadas':'Sem fotos, só a posição'):'Escolha o que vai ser levantado',null],
     imp:[`${ok} de ${MM.length} marcos concluídos${ras}`,'Fotos, altura da antena e temporizador',MM.length?ok/MM.length:null],
-    ...(temV(s)?{voo:[`${s.mods.voo.dia?`Voo em ${VOO.dm(s.mods.voo.dia)} · `:''}${autSit(s)[1]}`,'Autorização, clima, base, pontos e registro dos voos',null]}:{})
+    ...(temV(s)?{voo:[`${s.mods.voo.dia?`Voo em ${VOO.datas(s.mods.voo)} · `:''}${autSit(s)[1]}`,'Autorização, clima, base, pontos e registro dos voos',null]}:{})
   };
   return `<div class="top"><button class="bk" data-a="home">${ic('back',20)} Serviços</button></div>
   <h1>${esc(s.nome)}</h1><p class="mu">${[s.tipo,s.mun].filter(Boolean).map(esc).join(' · ')}</p>${avisoMot()}
@@ -830,20 +830,22 @@ const hoje=()=>VOO.iso(new Date()),CLI={};
 function autSit(s){const v=s.mods.voo,a=v.aut||{};if(a.sit!=='ok')return['fim',a.sit==='pedida'?'autorização pedida, ainda sem resposta':'sem autorização'];if(a.ate&&a.ate<hoje())return['fim',`autorização venceu em ${VOO.dm(a.ate)}`];return['ok','autorizado']}
 const noAr=db=>db?.b.find(x=>x.cat==='voo'&&x.tp==='voo'&&!x.fim);
 /* previsão: guarda a última leitura, para abrir também sem sinal */
-function vejaCli(s){const v=s.mods.voo;if(!v.area||!v.dia||v.dia<hoje())return;const [lo,la]=VOO.meio(v.area),k=la.toFixed(2)+lo.toFixed(2),c=CLI[s.id];if(c&&c.k===k&&(c.indo||Date.now()-c.t<18e5))return;
+function vejaCli(s){const v=s.mods.voo;if(!v.area||!v.dia||VOO.fimV(v)<hoje())return;const [lo,la]=VOO.meio(v.area),k=la.toFixed(2)+lo.toFixed(2),c=CLI[s.id];if(c&&c.k===k&&(c.indo||Date.now()-c.t<18e5))return;
   CLI[s.id]={k,t:Date.now(),indo:1,P:c?.k===k?c.P:null};VOO.previsao(la,lo).then(P=>{CLI[s.id]={k,t:Date.now(),P}}).catch(e=>{console.warn('clima',e.message);CLI[s.id]={k,t:Date.now()-15e5,P:c?.k===k?c.P:null}}).finally(()=>{const x=$('#vcl');if(x&&state.svc===s.id)x.innerHTML=cliLin(s);if(shKind==='vcli'&&state.svc===s.id)cliSheet()})}
-const cliDe=s=>{const v=s.mods.voo,c=CLI[s.id];return v.area&&v.dia&&c?.P?VOO.clima(c.P,v):null};
-function cliLin(s){const v=s.mods.voo,r=cliDe(s),c=CLI[s.id],cor={ok:'ok',wa:'wa',er:'er'}[r?.n];return `<b ${cor?`style="color:var(--${cor})"`:''}>${r?r.tit:!v.dia?'Sem data de voo':!v.area?'Sem área definida':v.dia<hoje()?'A data do voo já passou':c?.indo?'Buscando a previsão…':'Previsão ainda não carregada'}</b><span class="sm mu num">${r?.H.length?`Vento até ${r.vmax} km/h · chuva ${VOO.nf(r.chuva,1)} mm`:'Clima no dia do voo'}</span>`}
-function cliSheet(){const s=curS(),v=s.mods.voo,r=cliDe(s),hr=t=>new Date(t).getHours()+'h';
-  sheet('vcli',`<h2>Clima no dia do voo</h2><p class="mu num">${VOO.quando(v)}</p>${r?`<div class="card" style="border-color:var(--${{ok:'ok',wa:'wa',er:'er'}[r.n]||'ln'})"><b>${r.tit}</b>${r.jan?`<br>${r.jan}`:''}${r.H.length?`<br><span class="sm mu num">${r.te[0]} a ${r.te[1]} °C · ${r.nu}% de nuvens</span>`:''}</div>
-  ${r.H.length?`<div class="hrs num">${r.H.map(x=>`<div class="${VOO.boa(x)?'':'n'}"><b>${x.pas>1?`${hr(x.h)}–${hr(x.h+x.pas*36e5)}`:hr(x.h)}</b><span>${x.v} km/h ${x.di}</span><span>${VOO.nf(x.ch,1)} mm</span></div>`).join('')}</div><p class="sm mu">Vento medido a 10 m do chão: na altura do voo costuma ser mais forte.</p>`:''}<p class="sm mu">Lida em ${dtf(r.t)}. Fonte: MET Norway (CC BY 4.0).</p>`:`<p>${navigator.onLine?'A previsão ainda não chegou.':'Sem internet agora. A previsão aparece quando houver sinal.'}</p>`}<button class="b bw" data-a="close">Fechar</button>`)}
+/* voo de mais de um dia: mostra o de hoje ou o próximo */
+const diaV=v=>VOO.dias(v).find(d=>d>=hoje())||VOO.fimV(v);
+const cliDe=(s,d)=>{const v=s.mods.voo,c=CLI[s.id];return v.area&&v.dia&&c?.P?VOO.clima(c.P,{...v,dia:d||diaV(v),dia2:''}):null};
+function cliLin(s){const v=s.mods.voo,r=cliDe(s),c=CLI[s.id],cor={ok:'ok',wa:'wa',er:'er'}[r?.n];return `<b ${cor?`style="color:var(--${cor})"`:''}>${r?r.tit:!v.dia?'Sem data de voo':!v.area?'Sem área definida':VOO.fimV(v)<hoje()?'A data do voo já passou':c?.indo?'Buscando a previsão…':'Previsão ainda não carregada'}</b><span class="sm mu num">${r?.H.length?`Vento até ${r.vmax} km/h · chuva ${VOO.nf(r.chuva,1)} mm`:'Clima no dia do voo'}${VOO.dias(v).length>1?` · ${VOO.dm(diaV(v)).slice(0,5)}`:''}</span>`}
+function cliSheet(){const s=curS(),v=s.mods.voo,r=cliDe(s),hr=t=>new Date(t).getHours()+'h',D=VOO.dias(v),F=D.filter(d=>d>=hoje());
+  sheet('vcli',`<h2>Clima no dia do voo</h2><p class="mu num">${VOO.quando(v)}</p>${r?`${(F.length?F:D.slice(-1)).slice(0,10).map(d=>{const r=cliDe(s,d);return `${D.length>1?`<h3 class="num">${VOO.dm(d)}</h3>`:''}<div class="card" style="border-color:var(--${{ok:'ok',wa:'wa',er:'er'}[r.n]||'ln'})"><b>${r.tit}</b>${r.jan?`<br>${r.jan}`:''}${r.H.length?`<br><span class="sm mu num">${r.te[0]} a ${r.te[1]} °C · ${r.nu}% de nuvens</span>`:''}</div>
+  ${r.H.length?`<div class="hrs num">${r.H.map(x=>`<div class="${VOO.boa(x)?'':'n'}"><b>${x.pas>1?`${hr(x.h)}–${hr(x.h+x.pas*36e5)}`:hr(x.h)}</b><span>${x.v} km/h ${x.di}</span><span>${VOO.nf(x.ch,1)} mm</span></div>`).join('')}</div><p class="sm mu">Vento medido a 10 m do chão: na altura do voo costuma ser mais forte.</p>`:''}`}).join('')}<p class="sm mu">Lida em ${dtf(r.t)}. Fonte: MET Norway (CC BY 4.0).</p>`:`<p>${navigator.onLine?'A previsão ainda não chegou.':'Sem internet agora. A previsão aparece quando houver sinal.'}</p>`}<button class="b bw" data-a="close">Fechar</button>`)}
 const chkHoje=cria=>{const db=DB(),id='CHK-'+hoje().replace(/-/g,'');let x=db.b.find(b=>b.id===id);if(!x&&cria){x={id,cat:'voo',tp:'chk',ck:{},fotos:[],t:Date.now()};db.b.push(x)}return x};
 const nChk=()=>VOO.CHK.filter(c=>chkHoje()?.ck[c[0]]).length;
 function chkSheet(){const x=chkHoje(),n=nChk();sheet('vchk',`<h2>Conferência antes do voo</h2><p class="mu num">${n} de ${VOO.CHK.length} · vale para hoje</p>${VOO.CHK.map(([k,t])=>`<button class="ckv" data-a="vck" data-v="${k}" aria-pressed="${!!x?.ck[k]}"><i>${ic('check',18)}</i><span>${t}</span></button>`).join('')}<button class="b ${n===VOO.CHK.length?'bp':''} bw" data-a="close" style="margin-top:8px">${n===VOO.CHK.length?'Tudo conferido':'Fechar'}</button>`)}
 /* o que falta antes de decolar; avisa, e o operador decide */
 function faltaV(s){const v=s.mods.voo,a=autSit(s),c=cliDe(s),n=nChk(),o=[];
   if(a[0]!=='ok')o.push([a[1][0].toUpperCase()+a[1].slice(1),'Voar sem autorização do DECEA é irregular. Fale com o escritório.']);if(v.esp?.n==='er')o.push([esc(v.esp.tit),'O plano está em área onde drone não pode voar.']);
-  if(v.dia&&v.dia!==hoje())o.push([`O plano é para ${VOO.dm(v.dia)}`,'A autorização vale só para as datas pedidas.']);if(c&&c.n==='er'&&v.dia===hoje())o.push([c.tit,'Confira o céu e o vento antes de decolar.']);
+  if(v.dia&&!VOO.dias(v).includes(hoje()))o.push([`O plano é para ${VOO.datas(v)}`,'A autorização vale só para as datas pedidas.']);if(c&&c.n==='er'&&VOO.dias(v).includes(hoje()))o.push([c.tit,'Confira o céu e o vento antes de decolar.']);
   if(n<VOO.CHK.length)o.push(['Conferência incompleta',`${n} de ${VOO.CHK.length} itens marcados hoje.`]);return o}
 function decola(){const db=DB(),s=curS();if(noAr(db))return R();const n=db.b.reduce((a,x)=>x.id.startsWith('VOO-')?Math.max(a,parseInt(x.id.slice(4))||0):a,0)+1,x={id:`VOO-${pad(n)}`,cat:'voo',tp:'voo',fotos:[],t:Date.now(),ini:Date.now(),fim:0,bat:'',nf:'',oc:'Nenhuma',obs:''};db.b.push(x);queue();keepAwake();R(1);toast(`${x.id}: decolagem às ${hm(x.ini)}`);
   pega().then(p=>{if(!p)return;const {t,...g}=noUTM(p,s);Object.assign(x,g);queue()})}
@@ -864,7 +866,7 @@ function vVoo(){
   const s=curS(),db=DB(),v=s.mods.voo,a=autSit(s),ar=noAr(db),n=nChk(),P=pvDe(db).sort((x,y)=>'bcx'.indexOf(x.v)-'bcx'.indexOf(y.v)||x.n.localeCompare(y.n,'pt-BR',{numeric:true})),V=voosDe(db).filter(x=>x.fim).sort((x,y)=>y.ini-x.ini),c=VOO.conta(v),l=(ac,i,h,cor='')=>`<button class="row" data-a="${ac}"><span class="mk" ${cor?`style="color:var(--${cor})"`:''}>${ic(i,24)}</span><span class="rc" ${ac==='vcli'?'id="vcl"':''}>${h}</span><span class="go mu">${ic('next',20)}</span></button>`;
   vejaCli(s);
   return `<p class="mu num" style="margin:0 0 12px">${VOO.quando(v)}${v.alt?` · até ${esc(v.alt)} m de altura`:''}</p>
-  ${ar?`<div class="card tm"><span class="sm mu">${ic('drone',16)} ${esc(ar.id)} em voo desde ${hm(ar.ini)}</span><b class="num" data-vt="${ar.ini}">${elapsed(ar.ini)}</b>${c?`<span class="sm mu">Cada bateria rende cerca de ${VOO.cam(v).tu} min</span>`:''}<button class="b bp bw" data-a="vpou" style="margin-top:12px">Pousou: registrar</button></div>`:''}
+  ${ar?`<div class="card tm"><span class="sm mu">${ic('drone',16)} ${esc(ar.id)} em voo desde ${hm(ar.ini)}</span><b class="num" data-vt="${ar.ini}">${elapsed(ar.ini)}</b>${c.gsd?`<span class="sm mu">Cada bateria rende cerca de ${VOO.cam(v).tu} min</span>`:''}<button class="b bp bw" data-a="vpou" style="margin-top:12px">Pousou: registrar</button></div>`:''}
   ${l('vaut','doc',`<b style="color:var(--${a[0]==='ok'?'ok':'er'})">${a[0]==='ok'?'Autorizado':a[1][0].toUpperCase()+a[1].slice(1)}</b><span class="sm mu num">${v.aut?.p?'Toque para mostrar em tela cheia':'Autorização do DECEA'}${v.aut?.ate&&a[0]==='ok'?` · até ${VOO.dm(v.aut.ate)}`:''}</span>`,a[0]==='ok'?'ok':'er')}
   ${l('vcli','cloud',cliLin(s))}
   ${l('vplano','drone',`<b>Plano e cuidados</b><span class="sm mu">${esc(v.esp?v.esp.tit:'Área, altura e descrição')}</span>`,{er:'er',wa:'wa',in:'wa'}[v.esp?.n]||'')}

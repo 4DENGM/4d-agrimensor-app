@@ -3,7 +3,10 @@
 (()=>{
 const K=Math.PI/180,nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),pad=n=>String(n).padStart(2,'0');
 /* câmera: sensor (mm), focal (mm), imagem (px), velocidade máxima no mapeamento (m/s), intervalo entre fotos (s), minutos úteis por bateria */
-const CAMS={m3e:{n:'DJI Mavic 3 Enterprise ou Matrice 4E',sw:17.3,f:12.29,iw:5280,ih:3956,v:15,it:.7,tu:32},p4r:{n:'DJI Phantom 4 RTK ou 4 Pro',sw:13.2,f:8.8,iw:5472,ih:3648,v:10,it:2.5,tu:22},a2s:{n:'DJI Air 2S',sw:13.2,f:8.38,iw:5472,ih:3648,v:10,it:2,tu:22},mini:{n:'DJI Mini 3 Pro ou 4 Pro',sw:9.6,f:6.72,iw:4032,ih:3024,v:8,it:2,tu:24},outro:{n:'Outro drone'}};
+const CAMS={p1:{n:'câmera P1 de 35 mm',sw:35.9,f:35,iw:8192,ih:5460,v:15,it:.7,tu:35},m3e:{n:'DJI Mavic 3 Enterprise ou Matrice 4E',sw:17.3,f:12.29,iw:5280,ih:3956,v:15,it:.7,tu:32},p4r:{n:'DJI Phantom 4 RTK ou 4 Pro',sw:13.2,f:8.8,iw:5472,ih:3648,v:10,it:2.5,tu:22},a2s:{n:'DJI Air 2S',sw:13.2,f:8.38,iw:5472,ih:3648,v:10,it:2,tu:22},mini:{n:'DJI Mini 3 Pro ou 4 Pro',sw:9.6,f:6.72,iw:4032,ih:3024,v:8,it:2,tu:24}};
+/* o nome do drone é livre: quando dá para reconhecer a câmera, as contas saem sozinhas */
+const acha=n=>{n=String(n||'').toLowerCase();return/\bp1\b/.test(n)||/(^|\D)3[05]0(?!\d)/.test(n)&&!/\b([lz]\d|h[23]0|s1)/.test(n)?'p1':/mavic ?3 ?(e\b|ent|m\b|mul)|\bm3[em]\b|matrice ?4[et]?\b|\bm4[et]\b/.test(n)?'m3e':/phantom ?4|\bp4\b/.test(n)?'p4r':/air ?2 ?s/.test(n)?'a2s':/mini ?[34]/.test(n)?'mini':''};
+const drone=n=>{const k=acha(n);if(!k)return{n};const{n:c,...x}=CAMS[k];return{n,c,...x}};
 const TP={b:['Base','BASE','base','alv-base'],c:['Controle','PC','ponto de controle','alv-ctl'],x:['Verificação','PV','ponto de verificação','alv-ver']};
 const AUT={pedir:'A pedir',pedida:'Pedida, aguardando',ok:'Autorizada'};
 const CHK=[['aut','Autorização em mãos e dentro do horário'],['cli','Sem chuva, neblina ou vento forte'],['pla','Área e altura conferidas no controle'],['ret','Ponto de retorno gravado, com altura acima dos obstáculos'],['obs','Fios, torres e árvores observados'],['pes','Pessoas e animais fora da área'],['bat','Baterias do drone e do controle carregadas'],['car','Cartão de memória com espaço'],['hel','Hélices firmes e sem trincas'],['bas','Base ligada e pontos de controle no chão']];
@@ -29,11 +32,12 @@ const m2=A=>{let s=0;for(let i=0;i<A.length;i++){const p=A[i],q=A[(i+1)%A.length
 const casca=P=>{P=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const f=L=>{const h=[];for(const p of L){while(h.length>1&&lado(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h};return P.length<3?P:[...f(P),...f([...P].reverse())]};
 /* contorno em volta de pontos, com folga */
 function contorno(L,folga=50){if(!L.length)return null;const T=plano(meio(L)),P=L.map(T.ida).flatMap(p=>Array.from({length:12},(_,i)=>[p[0]+folga*Math.cos(i*30*K),p[1]+folga*Math.sin(i*30*K)]));return casca(P).map(T.volta)}
+/* linha paralela ao eixo, a w metros */
+const desl=(P,w)=>P.map((p,i)=>{const a=P[i-1]||p,b=P[i+1]||p,n=(q,r)=>{const l=Math.hypot(r[0]-q[0],r[1]-q[1])||1;return[-(r[1]-q[1])/l,(r[0]-q[0])/l]},u=i?n(a,p):n(p,b),v=i<P.length-1?n(p,b):u;let x=u[0]+v[0],y=u[1]+v[1];const l=Math.hypot(x,y)||1;x/=l;y/=l;const k=w/Math.max(.5,x*u[0]+y*u[1]);return[p[0]+x*k,p[1]+y*k]});
 /* faixa ao longo de um eixo: a área do voo de estrada */
 function faixa(L,larg=100){
-  const T=plano(meio(L)),P=L.map(T.ida).filter((p,i,a)=>!i||Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>1);if(P.length<2)return null;const E=[],D=[],w=larg/2;
-  P.forEach((p,i)=>{const a=P[i-1]||p,b=P[i+1]||p,n=(q,r)=>{const l=Math.hypot(r[0]-q[0],r[1]-q[1])||1;return[-(r[1]-q[1])/l,(r[0]-q[0])/l]},u=i?n(a,p):n(p,b),v=i<P.length-1?n(p,b):u;let x=u[0]+v[0],y=u[1]+v[1];const l=Math.hypot(x,y)||1;x/=l;y/=l;const k=w/Math.max(.5,x*u[0]+y*u[1]);E.push([p[0]+x*k,p[1]+y*k]);D.push([p[0]-x*k,p[1]-y*k])});
-  return[...E,...D.reverse()].map(T.volta)}
+  const T=plano(meio(L)),P=L.map(T.ida).filter((p,i,a)=>!i||Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>1);if(P.length<2)return null;const w=larg/2;
+  return[...desl(P,w),...desl(P,-w).reverse()].map(T.volta)}
 /* pontos bem espalhados: primeiro os de controle, na borda e no meio; depois os de verificação, no que sobrou */
 function distribui(area,nc,nx){
   const T=plano(meio(area)),A=area.map(T.ida),[x0,y0,x1,y1]=caixa(A),r=Math.min(x1-x0,y1-y0),folga=Math.min(25,r*.08),p=Math.max(1,Math.sqrt((x1-x0)*(y1-y0)/3000)),C=[];
@@ -46,16 +50,20 @@ function distribui(area,nc,nx){
 const cam=v=>v.cam==='outro'?{v:8,it:2,tu:20,...v.camx}:CAMS[v.cam]||CAMS.m3e;
 const num=(v,d)=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:d};
 function conta(v){
-  const c=cam(v),alt=num(v.alt,0),r={};if(!(alt>0&&c.sw>0&&c.f>0&&c.iw>0&&c.ih>0))return null;
+  const c=cam(v),alt=num(v.alt,0),r={},tem=v.area?.length>2,T=tem&&plano(meio(v.area)),A=tem&&v.area.map(T.ida);
+  if(tem){r.m2=m2(A);r.ha=r.m2/1e4;const [a,b,c2,d]=caixa(A);r.raio=Math.max(...A.map(p=>Math.hypot(p[0]-(a+c2)/2,p[1]-(b+d)/2)))}
+  if(!(alt>0&&c.sw>0&&c.f>0&&c.iw>0&&c.ih>0))return r;
   const px=r.gsd=alt*c.sw/(c.f*c.iw);r.larg=px*c.iw;r.comp=px*c.ih;const fx=r.faixa=r.larg*(1-Math.min(95,num(v.lat,70))/100),bs=r.base=r.comp*(1-Math.min(95,num(v.lon,80))/100);r.vel=Math.min(c.v,bs/c.it);
-  if(!v.area||v.area.length<3)return r;
-  const T=plano(meio(v.area)),A=v.area.map(T.ida);r.m2=m2(A);r.ha=r.m2/1e4;
+  if(!tem)return r;let dist=0,fotos=0;r.linhas=[];const fim=()=>{r.fotos=fotos;r.min=dist/r.vel/60+r.linhas.length*5/60;r.bat=Math.max(1,Math.ceil(r.min/c.tu));return r};
+  /* estrada: as linhas acompanham o eixo */
+  if(v.eixo?.length>1){const E=v.eixo.map(T.ida).filter((p,i,a)=>!i||Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>1),w=num(v.larg,100),n=Math.max(1,Math.ceil(w/fx));
+    for(let i=0;i<n;i++){const L=desl(E,(i-(n-1)/2)*w/n),k=L.reduce((s,p,j)=>j?s+Math.hypot(p[0]-L[j-1][0],p[1]-L[j-1][1]):0,0)+2*bs;dist+=k+fx;fotos+=Math.ceil(k/bs)+1;r.linhas.push((i%2?L.reverse():L).map(T.volta))}return fim()}
   /* linhas no sentido mais comprido: o menor retângulo que cabe a área */
   let me=1/0,g=0;const h=casca(A);h.forEach((p,i)=>{const q=h[(i+1)%h.length],a=Math.atan2(q[1]-p[1],q[0]-p[0]);for(const t of [a,a+Math.PI/2]){const Y=h.map(z=>-z[0]*Math.sin(t)+z[1]*Math.cos(t)),w=Math.max(...Y)-Math.min(...Y);if(w<me){me=w;g=t}}});
-  const co=Math.cos(g),se=Math.sin(g),B=A.map(([x,y])=>[x*co+y*se,-x*se+y*co]),[,y0,,y1]=caixa(B),n=Math.min(2000,Math.ceil((y1-y0)/fx)+1);let dist=0,fotos=0;r.linhas=[];
+  const co=Math.cos(g),se=Math.sin(g),B=A.map(([x,y])=>[x*co+y*se,-x*se+y*co]),[,y0,,y1]=caixa(B),n=Math.min(2000,Math.ceil((y1-y0)/fx)+1);
   for(let i=0;i<n;i++){const y=y0+(y1-y0)*Math.min(.9999,Math.max(.0001,n>1?i/(n-1):.5)),X=[];for(let k=0;k<B.length;k++){const p=B[k],q=B[(k+1)%B.length];if((p[1]>y)!==(q[1]>y))X.push(p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1]))}
     X.sort((a,b)=>a-b);for(let k=0;k+1<X.length;k+=2){const a=X[k]-bs,b=X[k+1]+bs;dist+=b-a+fx;fotos+=Math.ceil((b-a)/bs)+1;r.linhas.push([[a,y],[b,y]].map(([u,w])=>T.volta([u*co-w*se,u*se+w*co])))}}
-  r.fotos=fotos;r.min=dist/r.vel/60+r.linhas.length*5/60;r.bat=Math.max(1,Math.ceil(r.min/c.tu));const [a,b,c2,d]=caixa(A);r.raio=Math.max(...A.map(p=>Math.hypot(p[0]-(a+c2)/2,p[1]-(b+d)/2)));return r}
+  return fim()}
 const tempo=m=>{m=Math.ceil(m);return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`};
 
 /* ---------- espaço aéreo: distâncias da ICA 100-40 (em vigor desde 1/7/2026) para aerolevantamento ---------- */
@@ -65,7 +73,8 @@ const alt1=(d,L)=>{for(const [m,h] of L)if(d<m)return h;return 120};
 const setor=(p,u,r,ab)=>{const a=Math.atan2(u[1],u[0]),P=[p];for(let i=-4;i<=4;i++){const t=a+ab*K*i/4;P.push([p[0]+r*Math.cos(t),p[1]+r*Math.sin(t)])}return P};
 /* pistas do aeródromo, com os 300 m além de cada cabeceira que a norma desenha */
 const pistas=(a,T)=>a[5].map(([x0,y0,x1,y1])=>{const p=T.ida([x0,y0]),q=T.ida([x1,y1]),l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,u=[(q[0]-p[0])/l,(q[1]-p[1])/l];return{p,q,u,e:[[p[0]-u[0]*300,p[1]-u[1]*300],[q[0]+u[0]*300,q[1]+u[1]*300]]}});
-function confere(D,area,alt){
+/* terra: altitude do terreno, quando se sabe; separa a área que só começa bem acima do voo */
+function confere(D,area,alt,terra){
   const o=meio(area),T=plano(o),A=area.map(T.ida),raio=Math.max(...A.map(p=>Math.hypot(...p))),L=[],km=d=>d<=0?'dentro da área':d<1000?`a ${nf(Math.round(d/10)*10)} m`:`a ${nf(d/1000,1)} km`;alt=num(alt,0);let hmax=120,termo=false,proib=false;
   const frz=(nome,d,h,o1)=>{if(h>=120)return;hmax=Math.min(hmax,h);const fora=alt>h||!h;if(fora)termo=true;
     L.push({c:fora?'wa':'in',o:o1,h,d:Math.round(d),t:`${nome}, ${km(d)}`,x:!h?'A área entra na parte em que nenhuma altura é livre. Precisa do Termo de Coordenação com o responsável.':fora?`A essa distância, só fica fora da zona restrita quem voa até ${h} m. Baixe a altura ou peça o Termo de Coordenação ao responsável.`:`Voe no máximo a ${h} m neste local. Acima disso, precisa do Termo de Coordenação.`})};
@@ -76,7 +85,9 @@ function confere(D,area,alt){
   for(const a of D.h){const c=T.ida(a);if(Math.hypot(...c)>raio+4000)continue;const d=perto(A,[c]);frz(`Heliponto ${a[2]}`,d,alt1(d,a[3]?ENT:HEL),2)}
   const [x0,y0,x1,y1]=caixa(area),em={p:'Área proibida',r:'Área restrita',d:'Área perigosa',h:'Rota de helicópteros'},vi=new Set();
   for(const [t,nome,inf,,g] of D.z){if(inf>=10000)continue;const [a,b,c,d]=caixa(g);if(a>x1||c<x0||b>y1||d<y0||vi.has(t+nome)||perto(A,g.map(T.ida),true)>0)continue;vi.add(t+nome);
-    const ini=inf>0?` Ela começa a ${nf(inf*.3048)} m acima do nível do mar: confira a altitude do terreno.`:'';if(t==='p'||t==='h')proib=true;if(t==='r')termo=true;
+    const ini=inf>0?` Ela começa a ${nf(inf*.3048)} m acima do nível do mar: confira a altitude do terreno.`:'';
+    if(inf>0&&terra!=null&&inf*.3048-terra-300>alt){L.push({c:'in',o:3,d:0,t:`${em[t]}: ${nome}`,x:`Só começa a ${nf(inf*.3048)} m acima do nível do mar, bem acima do voo. O terreno aqui fica perto de ${nf(terra)} m.`});continue}
+    if(t==='p'||t==='h')proib=true;if(t==='r')termo=true;
     L.push({c:t==='p'||t==='h'?'er':t==='r'?'wa':'in',o:0,d:0,t:`${em[t]}: ${nome}`,x:({p:'Voo de drone proibido. Mude a área.',h:'A norma não permite voo de drone cruzando rota especial de helicópteros. Mude a área.',r:'Precisa do Termo de Coordenação com quem controla a área.',d:'Não exige Termo de Coordenação, mas há risco no local. O piloto decide se aceita.'})[t]+ini})}
   if(alt>120)L.push({c:'wa',o:0,d:0,t:`Altura de ${nf(alt)} m`,x:'Acima de 120 m o pedido precisa de 8 dias corridos e de mais análise.'});
   const P={er:0,wa:1,in:2};L.sort((a,b)=>P[a.c]-P[b.c]||a.d-b.d);const n=proib?'er':termo||alt>120?'wa':L.length?'in':'ok';
@@ -100,7 +111,7 @@ const guardados=()=>{try{return JSON.parse(localStorage.getItem('voo-clima')||'{
 async function previsao(la,lo){
   const k=`${la.toFixed(2)},${lo.toFixed(2)}`,G=guardados(),v=G[k];if(v&&v.exp>Date.now())return v;
   try{const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${la.toFixed(2)}&lon=${lo.toFixed(2)}`);if(!r.ok)throw new Error('clima '+r.status);
-    const j=await r.json(),S=j.properties.timeseries.map(x=>{const i=x.data.instant.details,p=x.data.next_1_hours||x.data.next_6_hours;return p?[Date.parse(x.time),Math.round(i.wind_speed*3.6),Math.round(i.wind_from_direction),p.details?.precipitation_amount??0,x.data.next_1_hours?1:6,Math.round(i.cloud_area_fraction??0),Math.round(i.air_temperature),Math.round(i.fog_area_fraction??0)]:null}).filter(Boolean),n={t:Date.now(),exp:Math.max(Date.now()+18e5,Date.parse(r.headers.get('expires'))||0),S};
+    const j=await r.json(),S=j.properties.timeseries.map(x=>{const i=x.data.instant.details,p=x.data.next_1_hours||x.data.next_6_hours;return p?[Date.parse(x.time),Math.round(i.wind_speed*3.6),Math.round(i.wind_from_direction),p.details?.precipitation_amount??0,x.data.next_1_hours?1:6,Math.round(i.cloud_area_fraction??0),Math.round(i.air_temperature),Math.round(i.fog_area_fraction??0)]:null}).filter(Boolean),n={t:Date.now(),exp:Math.max(Date.now()+18e5,Date.parse(r.headers.get('expires'))||0),S,z:j.geometry?.coordinates?.[2]};
     for(const q in G)if(Date.now()-G[q].t>2*864e5)delete G[q];G[k]=n;try{localStorage.setItem('voo-clima',JSON.stringify(G))}catch{}return n}
   catch(e){if(v)return v;throw e}}
 const boa=h=>h.v<=VENTO&&h.ch/h.pas<.1&&h.ne<20;
@@ -120,16 +131,21 @@ function clima(P,v){
 const X=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gms=(v,p,n)=>{const a=Math.abs(v);let s=Math.round(a*3600);const g=Math.floor(s/3600);s-=g*3600;return`${pad(g)}°${pad(Math.floor(s/60))}'${pad(s%60)}" ${v<0?n:p}`};
 const lugar=v=>{const [lo,la]=meio(v.area);return{la,lo,t:`${gms(la,'N','S')}  ${gms(lo,'L','O')}`}};
-const quando=v=>v.dia?`${dm(v.dia)}${v.h0?`, das ${v.h0} às ${v.h1||'—'}`:''}`:'Sem data';
+/* voo de mais de um dia: dia é o primeiro e dia2, o último */
+const fimV=v=>v.dia&&v.dia2>v.dia?v.dia2:v.dia||'';
+const dias=v=>{const L=[];if(!v.dia)return L;const d=dia(v.dia),f=fimV(v);while(L.length<31){const s=iso(d);if(s>f)break;L.push(s);d.setDate(d.getDate()+1)}return L};
+const datas=v=>{const f=fimV(v),n=dias(v).length;return n<2?dm(f):n<3?`${dm(v.dia).slice(0,5)} e ${dm(f)}`:`${dm(v.dia).slice(0,5)} a ${dm(f)}`};
+const quando=v=>v.dia?`${datas(v)}${v.h0?`, das ${v.h0} às ${v.h1||'—'}`:''}`:'Sem data';
 /* pts: [{n,v,la,lo}] */
-function kml(nome,v,pts=[]){pts=pts.filter(p=>p.lo!=null);const pm=p=>`    <Placemark><name>${X(p.n)}</name><description>${X(TP[p.v]?.[0]||'')}</description><Point><coordinates>${p.lo.toFixed(7)},${p.la.toFixed(7)},0</coordinates></Point></Placemark>`,A=v.area?.length>2?[...v.area,v.area[0]]:null;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${X(nome)} - voo</name>\n<Style id="a"><LineStyle><color>ff2a7af0</color><width>3</width></LineStyle><PolyStyle><color>332a7af0</color></PolyStyle></Style>\n${A?`  <Placemark><name>Área do voo</name><description>Altura ${X(v.alt)} m</description><styleUrl>#a</styleUrl><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>${A.map(p=>`${p[0].toFixed(7)},${p[1].toFixed(7)},0`).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n`:''}${pts.length?`  <Folder><name>Base e pontos</name>\n${pts.map(pm).join('\n')}\n  </Folder>\n`:''}</Document>\n</kml>`}
+function kml(nome,v,pts){const eixo=pts&&v.eixo?.length>1?v.eixo:null;pts=(pts||[]).filter(p=>p.lo!=null);const pm=p=>`    <Placemark><name>${X(p.n)}</name><description>${X(TP[p.v]?.[0]||'')}</description><Point><coordinates>${p.lo.toFixed(7)},${p.la.toFixed(7)},0</coordinates></Point></Placemark>`,A=v.area?.length>2?[...v.area,v.area[0]]:null;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${X(nome)} - voo</name>\n<Style id="a"><LineStyle><color>ff2a7af0</color><width>3</width></LineStyle><PolyStyle><color>332a7af0</color></PolyStyle></Style>\n${A?`  <Placemark><name>Área do voo</name><description>Altura ${X(v.alt)} m</description><styleUrl>#a</styleUrl><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>${A.map(p=>`${p[0].toFixed(7)},${p[1].toFixed(7)},0`).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n`:''}${eixo?`  <Placemark><name>Eixo</name><Style><LineStyle><color>ff00ffff</color><width>3</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>${eixo.map(p=>`${p[0].toFixed(7)},${p[1].toFixed(7)},0`).join(' ')}</coordinates></LineString></Placemark>\n`:''}${pts.length?`  <Folder><name>Base e pontos</name>\n${pts.map(pm).join('\n')}\n  </Folder>\n`:''}</Document>\n</kml>`}
 /* só a área: é o que se envia no pedido e no programa do drone */
+const nomeD=v=>v.cam==='outro'?v.camx?.n||'':cam(v).n;
 function resumo(nome,v,pts=[]){
-  const c=conta(v),e=v.esp,a=v.aut||{},q=k=>pts.filter(p=>p.v===k).length,L=[['Serviço',nome],['Descrição',v.desc],['Data do voo',quando(v)],['Tipo de operação','Aerolevantamento, com o drone à vista do piloto (VLOS)'],['Drone',v.cam==='outro'?v.camx?.n||'Outro drone':cam(v).n]];
+  const c=conta(v),e=v.esp,a=v.aut||{},q=k=>pts.filter(p=>p.v===k).length,L=[['Serviço',nome],['Descrição',v.desc],['Data do voo',quando(v)],['Tipo de operação','Aerolevantamento, com o drone à vista do piloto (VLOS)'],['Drone',nomeD(v)]];
   if(v.area?.length>2){const p=lugar(v);L.push(['Centro da área',`${p.t}  (${p.la.toFixed(6)}, ${p.lo.toFixed(6)})`],['Raio que cobre a área',`${nf(Math.ceil((c?.raio||0)/10)*10)} m`],['Área',`${nf(c?.ha||0,1)} ha (${nf((c?.ha||0)/100,3)} km²)`])}
   L.push(['Altura máxima do voo',`${v.alt||'—'} m (${nf(num(v.alt,0)*3.28084)} pés) acima do terreno`],['Sobreposição',`${v.lon||80}% frontal e ${v.lat||70}% lateral`]);
-  if(c)L.push(['Tamanho do pixel no chão (GSD)',`${nf(c.gsd*100,1)} cm`]);if(c?.fotos)L.push(['Estimativa',`${nf(c.fotos)} fotos, ${tempo(c.min)} de voo, ${c.bat} ${c.bat===1?'bateria':'baterias'}`]);
+  if(c.gsd)L.push(['Tamanho do pixel no chão (GSD)',`${nf(c.gsd*100,1)} cm`]);if(c?.fotos)L.push(['Estimativa',`${nf(c.fotos)} fotos, ${tempo(c.min)} de voo, ${c.bat} ${c.bat===1?'bateria':'baterias'}`]);
   L.push(['Base e pontos',`${q('b')} de base, ${q('c')} de controle, ${q('x')} de verificação`],['Autorização',`${AUT[a.sit||'pedir']}${a.num?` · nº ${a.num}`:''}${a.ate?` · válida até ${dm(a.ate)}`:''}`]);
   if(e){L.push(['Espaço aéreo',`${e.tit} (dados do DECEA de ${dm(e.em)})`]);e.L.forEach(x=>L.push(['',`${x.t}. ${x.x}`]))}
   return L.filter(x=>x[1])}
@@ -141,5 +157,5 @@ const CV=['voo','inicio','fim','minutos','bateria','fotos','ocorrencia','e_decol
 /* m: ponto com o registro do campo; x: voo ou conferência; q: operador; h: {dh: data e hora, cn: número} */
 const lP=(m,q,h)=>[m.n,TP[m.v]?.[0]||'',h.cn(m.E,3),h.cn(m.N,3),m.h0,m.h1,m.dif,m.mot,m.tipo,m.eqn,m.ser,h.dh(m.t),h.dh(m.tf),h.cn(m.fa?.E,3),h.cn(m.fa?.N,3),m.fa?`${m.n}_A.jpg`:'',m.fb?`${m.n}_B.jpg`:'',m.obs,q];
 const lV=(x,q,h)=>[x.id,h.dh(x.ini),h.dh(x.fim),dur(x)||'',x.bat,x.nf,x.oc,h.cn(x.E,3),h.cn(x.N,3),x.acc,x.obs,q],lC=(x,q,h)=>[x.id,h.dh(x.t),...CHK.map(c=>x.ck?.[c[0]]?'Sim':'Não'),q];
-globalThis.VOO={lP,lV,lC,CAMS,TP,AUT,CHK,OCO,AVISO,SARPAS,VENTO,CV,CP,CC,nf,num,cam,conta,tempo,contorno,faixa,distribui,confere,zonas,meio,dentro,dia,iso,dm,prazo,previsao,clima,boa,lugar,quando,kml,resumo,texto,dur,soma,tem:s=>!!s?.mods?.voo&&!s.mods.voo.off};
+globalThis.VOO={drone,nomeD,fimV,dias,datas,lP,lV,lC,CAMS,TP,AUT,CHK,OCO,AVISO,SARPAS,VENTO,CV,CP,CC,nf,num,cam,conta,tempo,contorno,faixa,distribui,confere,zonas,meio,dentro,dia,iso,dm,prazo,previsao,clima,boa,lugar,quando,kml,resumo,texto,dur,soma,tem:s=>!!s?.mods?.voo&&!s.mods.voo.off};
 })();
