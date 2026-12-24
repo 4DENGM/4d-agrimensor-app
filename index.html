@@ -483,7 +483,7 @@ async function enviaFotos(){
 const digitando=()=>/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||!$('#sh').hidden||!$('#ov').hidden||!$('#al').hidden;
 async function sync(){
   if(!state.op?.chave)return;if(emSync){denovo=true;return}
-  emSync=true;let mudou=false;const op=state.op;
+  emSync=true;let mudou=false,novo=false;const op=state.op;
   try{
     for(let volta=0;volta<50;volta++){
       const L=pendentes().slice(0,60),u=L.length&&me(),s=curS();hdr();
@@ -494,9 +494,10 @@ async function sync(){
       if(state.motivo){state.motivo='';mudou=true}
       const ok=new Set(r.aceitas.map(a=>a.join('|')));L.forEach(l=>{if(ok.has(l.k))state.sent[l.k]=l.h});
       if(aplica(r))mudou=true;if(curS()?.apg&&!digitando()){Object.assign(state,{r:'home',svc:null,tab:null,sub:null,draft:null});mudou=true}save();
-      if(ok.size)continue;
-      if(await enviaFotos())continue;
+      if(ok.size){novo=true;continue}
+      if(await enviaFotos()){novo=true;continue}
       break}
+    if(novo)api('/functions/v1/nuvem',{acao:'enviar'}).catch(()=>{}); // não espera o próximo minuto
     await arruma();
   }catch(e){rede='sem';console.warn('envio',e.message)}
   finally{emSync=false;save();await abreFotos();if(mudou&&!digitando())R();else hdr();if(denovo){denovo=false;queue()}}

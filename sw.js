@@ -1,5 +1,5 @@
 /* 4D Agrimensor — service worker: funciona sem internet e mostra as notificações do alarme */
-const CACHE = 'agr4d-v8';
+const CACHE = 'agr4d-v9';
 const SHELL = ['./', 'index.html', 'vistoria.js?v=3', 'manifest.webmanifest', 'logo-4d.png', 'campo-aba.png', 'campo-180.png', 'campo-192.png', 'campo-512.png', 'campo-maskable-512.png', 'selo-96.png'];
 
 self.addEventListener('install', e => {
