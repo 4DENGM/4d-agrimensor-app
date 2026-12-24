@@ -172,9 +172,14 @@ label.f .in,div.f .seg{margin-top:6px}
 .cfg b{font-size:18px}
 .cfg .b{min-height:44px;padding:0 14px;font-size:15px}
 .pos{display:flex;align-items:center;gap:12px}
-.pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
-.pts label.f{font-size:14px;margin-bottom:12px}
-.pts select.in{padding:12px 34px 12px 12px;font-size:16px;background-position:right 10px center;background-size:18px}
+.ps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin:0 0 18px}
+.ps button{border:0;background:none;padding:0;cursor:pointer;min-height:44px;font-weight:700;font-size:12.5px;color:var(--mu);display:flex;flex-direction:column;gap:7px;justify-content:center}
+.ps button::before{content:"";height:5px;border-radius:9px;background:var(--s2)}
+.ps button.ok::before{background:var(--ok)}
+.ps button[aria-current=true]{color:var(--ink)}.ps button[aria-current=true]::before{background:var(--or)}
+.seg.gr button{min-height:58px;line-height:1.2}
+.pb>div:last-child{display:flex;flex-direction:column;align-items:flex-start}.pb .lk2{margin:0;padding:0;min-height:44px;text-align:left}
+.phs.um{grid-template-columns:minmax(0,1fr)}.phs.um .ph{aspect-ratio:16/10}
 .cg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;margin:2px 0 0;padding:12px 14px;border-radius:12px;background:var(--s2)}
 .cg.g1{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.cg.g2{background:color-mix(in srgb,var(--wa) 20%,transparent);color:var(--wa)}.cg.g3{background:color-mix(in srgb,var(--er) 18%,transparent);color:var(--er)}
 .pb{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}
@@ -229,7 +234,8 @@ label.f .in,div.f .seg{margin-top:6px}
 .wk b{font-size:28px;line-height:1.1}
 .wm{font-weight:800;font-size:17px}
 .ck{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;font-size:14px}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:40;width:max-content;max-width:calc(100% - 32px);text-align:center}
+.brand b{white-space:nowrap}@media(max-width:400px){.brand b{font-size:15.5px}}
+#toast{position:fixed;left:50%;bottom:calc(158px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:40;width:max-content;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -245,7 +251,7 @@ label.f .in,div.f .seg{margin-top:6px}
 <div id="sh" class="sh" hidden><div class="shb" data-a="close"></div><div class="shp" id="shp" role="dialog" aria-modal="true"></div></div>
 <div id="ov" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="vistoria.js?v=1"></script>
+<script src="vistoria.js?v=2"></script>
 <script>
 {
 const VIS=window.VIS;
@@ -357,7 +363,7 @@ const CAT={
     {f:'lar',l:'Largura (m)',num:1,w:cel},{f:'alt',l:'Altura (m)',num:1,w:cel},
     {f:'mat',l:'Material',o:['Concreto','PEAD','Metálico (chapa)','Alvenaria','Outro']},
     {f:'est',l:'Estado',o:['Bom','Assoreado','Danificado','Obstruído','Sem boca/ala']}],
-    sum:x=>tub(x)?`Bueiro tubular ${(x.lin||'simples').toLowerCase()}${x.dia?` · Ø ${x.dia==='Outro'?(x.diaO||'?'):x.dia} m`:''}`:cel(x)?`${x.tipo}${x.lar?` · ${x.lar} × ${x.alt||'?'} m`:''}`:(x.tipo||'Item')},
+    sum:x=>emVis(x)&&VIS.n2(x).vis.av==='n'?'Bueiro':tub(x)?`Bueiro tubular ${(x.lin||'simples').toLowerCase()}${x.dia?` · Ø ${x.dia==='Outro'?(x.diaO||'?'):x.dia} m`:''}`:cel(x)?`${x.tipo}${x.lar?` · ${x.lar} × ${x.alt||'?'} m`:''}`:(x.tipo||'Item')},
   po:{n:'Pontes e passagens',um:'ponte ou passagem',pre:'PO',ico:'bridge',novo:'Nova ponte ou passagem',F:[
     {f:'tipo',l:'Tipo',o:['Ponte de concreto','Ponte de madeira','Ponte mista','Passagem molhada','Mata-burro'],req:1},
     {f:'ext',l:'Extensão (m)',num:1},{f:'lar',l:'Largura (m)',num:1},
@@ -558,7 +564,8 @@ async function copy(t,msg){
   catch{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();toast(ok?msg:'Não foi possível copiar aqui. Selecione o texto e copie.')}
 }
 function sheet(k,html){shKind=k;$('#shp').innerHTML=html;$('#sh').hidden=false}
-function closeSheet(){$('#sh').hidden=true;shKind=''}
+let respMesmo=null;
+function closeSheet(){$('#sh').hidden=true;shKind='';if(respMesmo){const f=respMesmo;respMesmo=null;f(true)}}
 function applySol(){document.documentElement.classList.toggle('sol',state.sol);$('meta[name=theme-color]').content=state.sol?'#ffffff':'#0c0d0f'}
 const navLinks=o=>{const ll=`${o.la.toFixed(7)},${o.lo.toFixed(7)}`;return[['Google Maps',`https://www.google.com/maps/dir/?api=1&destination=${ll}`],['Waze',`https://waze.com/ul?ll=${ll}&navigate=yes`],['Apple Mapas',`https://maps.apple.com/?daddr=${ll}`]].map(([t,u])=>`<a class="b" href="${u}" target="_blank" rel="noopener">${ic('nav',20)}<span>${t}</span></a>`).join('')};
 const cred=()=>`<footer class="cred"><span class="lg">${logo()}</span><span><b>Desenvolvido por 4D Agrimensura</b><br>Campo Grande – MS · Topografia, georreferenciamento e agrimensura</span></footer>`;
@@ -768,7 +775,7 @@ function vLev(){
   ${L.length?L.map(row).join(''):`<p class="mu">Nenhum item ainda. Toque em “${C.novo}”.</p>`}
   ${others?`<p class="sm mu">Também neste serviço: ${others} ${others===1?'item':'itens'} de outras categorias.</p>`:''}`;
 }
-const row=x=>`<button class="row" data-a="bu" data-v="${esc(x.id)}"><span class="th">${thumb(x)}</span><span class="rc"><b>${esc(x.id)}${VIS?.e(x)?' <span class="pill ok">Vistoria</span>':''}</b><span class="sm">${esc(itemTxt(x))}</span><span class="sm mu num">${[x.mat,x.est||'estado não informado'].filter(Boolean).map(esc).join(' · ')} · ${x.fotos.length?`${x.fotos.length} ${x.fotos.length===1?'foto':'fotos'}`:'sem fotos'}</span></span><span class="go mu">${ic('next',20)}</span></button>`;
+const row=x=>`<button class="row" data-a="bu" data-v="${esc(x.id)}"><span class="th">${thumb(x)}</span><span class="rc"><b>${esc(x.id)}${VIS?.e(x)?VIS.outroLado(x)?` <span class="st ras">Falta ${VIS.locs(VIS.n2(x)).find(l=>l[0]===VIS.outroLado(x))[1].toLowerCase()}</span>`:VIS.faltas(x).length?' <span class="st ras">Incompleta</span>':' <span class="st ok">Vistoria</span>':''}</b><span class="sm">${esc(itemTxt(x))}</span><span class="sm mu num">${[x.mat,x.est||'estado não informado'].filter(Boolean).map(esc).join(' · ')} · ${x.fotos.length?`${x.fotos.length} ${x.fotos.length===1?'foto':'fotos'}`:'sem fotos'}</span></span><span class="go mu">${ic('next',20)}</span></button>`;
 
 /* Levantamento: cadastro do item, com listas de escolha */
 function fld(F,d){
@@ -777,31 +784,53 @@ function fld(F,d){
   if(F.o)return `<label class="f">${F.l}<select class="in" id="${id}" data-f="${F.f}" ${F.rr?'data-rr="1"':''} required><option value="">Escolha…</option>${F.o.map(o=>`<option value="${esc(o)}" ${d[F.f]===o?'selected':''}>${esc(F.t?F.t(o):o)}</option>`).join('')}</select></label>`;
   return `<label class="f">${F.l}<input class="in num" id="${id}" data-f="${F.f}" ${F.num?'inputmode="decimal" placeholder="0,00"':`placeholder="${esc(F.ph||'')}"`} value="${esc(d[F.f]||'')}" autocomplete="off"></label>`;
 }
-/* Vistoria: avaliação de cada parte, problemas com foto e conclusão */
-const podeVis=d=>!!VIS&&d.cat==='bu',emVis=d=>podeVis(d)&&d.modo==='v';
-const vsel=(k,l,L,v,vazio='Escolha…')=>`<label class="f">${l}<select class="in" id="v-${k}" data-vf="${k}" required><option value="">${vazio}</option>${L.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></label>`;
-function vslot(d,r,t,h){const i=d.fotos.findIndex(f=>f.r===r),f=d.fotos[i],u=f&&PH[f.id];
-  return `<label class="ph ${f?'has':''}" id="v-pr-${r}"><input type="file" accept="image/*" capture="environment" data-ph="v:${r}" hidden>${f?`${u?`<img src="${u}" alt="${esc(t)}">`:semFoto()}<span class="tag num">${esc(t)} · ${hm(f.t)}</span>`:`${ic('cam',30)}<span>${esc(t)}</span>${h?`<span class="sm mu">${h}</span>`:''}`}</label>`}
-const cgTxt=d=>{const g=VIS.geral(d),c={Bom:'g1',Regular:'g2',Ruim:'g3','Crítico':'g3'}[g]||'';return `<div class="cg ${c}" id="cg"><span>Condição geral</span><span>${g}</span></div>`};
-function vVis(d){
-  const v=d.vis,ok=v.sit==='Avaliado',cx=VIS.caixa(d.tipo),P0=VIS.partes(d.tipo),P=cx?P0:['mb','jb','ma','ja','mc','jc','co'].map(k=>P0.find(p=>p[0]===k)),L=VIS.probs(d),res=VIS.PROB.filter(p=>!v.pr[p[0]]),ex=d.fotos.filter(f=>!f.r);
-  return `<h3>Dados do item</h3><div id="flds">${CAT.bu.F.filter(F=>F.f!=='est').map(F=>fld(F,d)).join('')}</div>
-  <h3>Vistoria</h3>${vsel('sit','Situação',VIS.SIT,v.sit)}${v.sit===VIS.SIT[2]?vsel('mot','Por que não foi possível?',VIS.MOT,v.mot):''}
-  ${v.sit?`<h3>${ok?'Fotos principais':v.sit==='Soterrado'?'Foto do local':'Fotos, se for seguro'}</h3><div class="phs" id="v-fotos">${VIS.principais(d).map(([r,t])=>vslot(d,r,t,ok&&!cx?'Boca e alas':'')).join('')}</div><div class="pm">${pvis(d)}</div>`:''}
-  ${ok?`<h3>Condição de cada parte</h3>${P.some(p=>!v.pt[p[0]])?`<button class="b bw" data-a="vbom" style="margin-bottom:12px">${ic('check',20)} Marcar o que falta como Bom</button>`:''}<div class="pts">${P.map(([k,t])=>vsel('pt.'+k,t,VIS.COND,v.pt[k])).join('')}</div>${cgTxt(d)}
-  <h3>Problemas encontrados</h3>${L.map(([k,t])=>`<div class="card pb">${vslot(d,k,'Foto','Obrigatória')}<div><b>${t}</b>${cx?'':`<select class="in" data-vf="pr.${k}.o" aria-label="Onde: ${t}" required><option value="">Onde?</option>${VIS.ONDE.map(o=>`<option ${v.pr[k].o===o?'selected':''}>${o}</option>`).join('')}</select>`}${k==='as'?`<select class="in" data-vf="pr.as.p" aria-label="Quanto da seção" required><option value="">Quanto da seção?</option>${VIS.ASS.map(o=>`<option ${v.pr.as.p===o?'selected':''}>${o}</option>`).join('')}</select>`:''}<button class="lk2" data-a="vtira" data-v="${k}">Remover</button></div></div>`).join('')}
-  ${res.length?`<label class="f">${L.length?'Outro problema':'Tem algum problema?'}<select class="in" id="v-add" data-vadd required><option value="">${L.length?'Adicionar…':'Nenhum. Toque para adicionar'}</option>${res.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label>`:''}
-  <h3>Conclusão</h3>${vsel('agua','Água',VIS.AGUA,v.agua)}`:''}
-  ${v.sit?`${vsel('acao','Ação sugerida (opcional)',VIS.ACAO,v.acao)}<h3>Fotos complementares (opcional)</h3><div class="phs">${ex.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Complementar ${i+1}">`:semFoto()}<span class="tag num">Complementar ${i+1}</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="v:" hidden>${ic('cam',30)}<span>Mais uma foto</span></label></div><div style="height:20px"></div>`:''}`;
+/* Vistoria em etapas: dá para avaliar? › dados › um lado › outro lado › corpo › resultado */
+const podeVis=d=>!!VIS&&d.cat==='bu',emVis=d=>podeVis(d)&&d.modo==='v'&&!!d.vis;
+const vsel=(k,l,L,v,vazio='Escolha…')=>`<label class="f">${l}<select class="in" id="${k}" data-vf="${k}" required><option value="">${vazio}</option>${L.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></label>`;
+function vslot(d,r,t,h){const f=d.fotos.find(f=>f.r===r),u=f&&PH[f.id];
+  return `<label class="ph ${f?'has':''}" id="ph-${r}"><input type="file" accept="image/*" capture="environment" data-ph="v:${r}" hidden>${f?`${u?`<img src="${u}" alt="${esc(t)}">`:semFoto()}<span class="tag num">${esc(t)} · ${hm(f.t)}</span>`:`${ic('cam',30)}<span>${esc(t)}</span>${h?`<span class="sm mu">${h}</span>`:''}`}</label>`}
+/* foto de um lado que também pode comprovar o problema */
+const fotoLado=(d,k)=>d.fotos.find(f=>f.r===k)||(k==='c'?d.fotos.find(f=>f.r==='a'||f.r==='b'):null);
+function vsit(d,k,t){
+  const L=d.vis[k],P=VIS.probs(L),fl=fotoLado(d,k),op=VIS.opcoes(d,k).map(p=>`<option value="${p}">${VIS.PROB[p][0]}</option>`).join(''),um=(v,n)=>`<option value="${v}" ${L.s===v?'selected':''}>${n}</option>`;
+  return `${P.map(p=>{const u=L.pr[p].u&&fl;return `<div class="card pb">${u?`<div class="ph has" id="ph-${k}.${p}">${PH[fl.id]?`<img src="${PH[fl.id]}" alt="">`:semFoto()}<span class="tag">Foto da boca</span></div>`:vslot(d,`${k}.${p}`,'Foto','Comprova')}<div><b>${VIS.PROB[p][0]}</b>${d.fotos.some(f=>f.r===`${k}.${p}`)?'':u?`<button class="lk2" data-a="vusa" data-v="${k}.${p}">Tirar outra foto</button>`:fl?`<button class="lk2 lk3" data-a="vusa" data-v="${k}.${p}">A foto da boca já mostra</button>`:''}<button class="lk2" data-a="vtira" data-v="${k}.${p}">Remover</button></div></div>`}).join('')}
+  ${P.length?(op?`<label class="f">Mais algum problema?<select class="in" id="st-${k}" data-vst="${k}" required><option value="">Não. Toque para adicionar</option>${op}</select></label>`:''):`<label class="f">Como está?<select class="in" id="st-${k}" data-vst="${k}" required><option value="">Escolha…</option>${um('bom','Bom estado')}${op}${k==='c'||VIS.caixa(d.tipo)?'':um('ne','Sem boca e ala')}${um('nv',VIS.SEM)}</select></label>`}`;
 }
-const pvis=d=>d.fotos.some(f=>f.la==null)?'<span class="sm" style="color:var(--er);font-weight:700">Há foto sem coordenada. Se puder, tire de novo a céu aberto.</span>':d.la!=null?`<span class="sm mu num">E ${nf(d.E)} · N ${nf(d.N)} · ±${d.acc} m · posição do celular</span>`:'';
+const cgCor=g=>({Bom:'g1',Regular:'g2',Ruim:'g3'})[g]||'';
+const comple=d=>{const ex=d.fotos.filter(f=>!f.r);return `<div class="phs">${ex.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Complementar ${i+1}">`:semFoto()}<span class="tag num">Complementar ${i+1}</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="v:" hidden>${ic('cam',30)}<span>${ex.length?'Mais uma foto':'Tirar foto'}</span></label></div>`};
+const vObs=(d,h)=>`<label class="f" style="margin-top:18px">Observação (opcional)<textarea class="in" data-f="obs" id="f-obs" placeholder="${h}">${esc(d.obs)}</textarea></label>`;
+function vVis(d,isNew){
+  const v=d.vis,L=VIS.locs(d),fim=L.length+1,ok=v.av==='s',p=ok?Math.min(state.passo||0,fim):0,F=ok?VIS.faltas(d):[],cont=(t='Continuar')=>`<button class="b bp bw" data-a="vcont">${t} ${ic('next',20)}</button>`;
+  const topo=`<div class="top"><button class="bk" data-a="back">${ic('back',20)} Levantamento</button>${isNew?'':enviado('item',d.id)?`<span class="st ok">Enviado</span>`:`<span class="st">No aparelho</span>`}</div><h1>${esc(d.id)}</h1>`;
+  const barra=ok?`<div class="ps" role="group" aria-label="Etapas da vistoria">${['Bueiro',...L.map(l=>l[1]),'Final'].map((t,i)=>`<button data-a="passo" data-v="${i}" aria-current="${i===p}" class="${(i===0?!campoFalta(d):i<fim?!F.some(f=>f[0]===i):!F.length&&!campoFalta(d))?'ok':''}">${t}</button>`).join('')}</div>`:'';
+  if(p===0)return `${topo}<div class="seg" role="group" aria-label="Tipo de registro" style="margin:12px 0 18px"><button data-a="modo" data-v="s" aria-pressed="false">Cadastro simples</button><button data-a="modo" data-v="v" aria-pressed="true">Vistoria</button></div>${barra}
+  <h3 id="av">Dá para avaliar este bueiro?</h3><div class="seg gr" role="group"><button data-a="vav" data-v="s" aria-pressed="${ok}">Avaliação</button><button data-a="vav" data-v="n" aria-pressed="${v.av==='n'}">Sem condições de avaliar</button></div>
+  ${ok?`<h3>Dados do bueiro</h3><div id="flds">${CAT.bu.F.filter(F=>F.f!=='est').map(F=>fld(F,d)).join('')}</div><div class="act">${cont()}</div>`
+    :v.av==='n'?`<p class="mu" style="margin:10px 0 16px">Fique perto dos sinais do bueiro. O app grava a posição, e não é preciso preencher mais nada.</p>${vsel('mot','Motivo',VIS.MOT,v.mot)}
+    <div class="card pos"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><div>${d.la!=null?`<b class="num">E ${nf(d.E)} · N ${nf(d.N)}</b><br><span class="sm mu num">±${d.acc} m · posição do celular</span>`:'<b>Buscando a posição…</b>'}</div></div><button class="b bw" data-a="pos">${ic('gps',20)} Atualizar posição</button>
+    ${vObs(d,'Que sinal do bueiro existe no local?')}<h3>Foto do local (opcional)</h3>${comple(d)}<div class="act"><button class="b bp bw" data-a="savebu">${ic('check')} Salvar ${esc(d.id)}</button></div>`:''}`;
+  if(p<fim){const [k,t,tt]=L[p-1],lado=k!=='c'&&!VIS.caixa(d.tipo),outro=k==='b'&&!VIS.visto(d,'b');
+    return `${topo}${barra}${lado?`<h3 id="l1">${v.l1?'Você está em':'Qual lado é este?'}</h3><div class="seg gr" role="group"><button data-a="vlado" data-v="mon" aria-pressed="${t==='Montante'}">Montante</button><button data-a="vlado" data-v="jus" aria-pressed="${t==='Jusante'}">Jusante</button></div>${v.l1?`<p class="sm mu" style="margin:8px 0 0">${k==='a'?`O outro lado já fica como ${L[1][1].toLowerCase()}.`:'Marcou errado? Toque no outro lado: os dois trocam, sem perder nada.'}</p>`:''}`:''}
+    ${lado&&!v.l1?'':`<h3>${tt}</h3>${k==='c'?'':`<div class="phs um">${vslot(d,k,k==='a'&&!lado?'Foto da caixa':'Foto da boca e ala')}</div><div class="pm">${pvis(d,k)}</div>`}${vsit(d,k,tt)}${k==='c'?vsel('agua','Água',VIS.AGUA,v.agua):''}`}
+    <div class="act">${cont()}${outro?`<button class="b bw" data-a="back">Deixar ${t.toLowerCase()} para depois</button>`:''}</div>`}
+  const g=VIS.geral(d),au=VIS.acaoAuto(d),cf=campoFalta(d);
+  return `${topo}${barra}<h3>Resultado</h3><div class="cg ${cgCor(g)}" id="cg"><span>Estado final</span><span>${g}</span></div>
+  ${VIS.soBoca(d)?`<p class="sm" style="margin:8px 0 0"><b>O corpo está bom.</b> O serviço é só na boca e ala.</p>`:''}
+  <div style="margin:12px 0 16px">${L.map(([k,t],i)=>{const c=VIS.cond(v[k]),q=F.find(f=>f[0]===i+1);return `<button class="row" data-a="passo" data-v="${i+1}" style="min-height:58px"><span class="rc"><b>${t}</b><span class="sm mu">${esc(q?q[2]:VIS.texto(v[k])||c)}</span></span><span class="st ${{Bom:'ok',Regular:'ras',Ruim:'fim'}[c]||''}">${q?'Falta':c===VIS.SEM?'Sem condições':c}</span></button>`}).join('')}</div>
+  ${cf?`<p class="sm" style="color:var(--er);font-weight:700">Falta em Bueiro: ${cf.l.toLowerCase()}.</p>`:''}
+  ${vsel('acao',`Ação sugerida${v.acao&&v.acao!==au?'':' (automática, pode trocar)'}`,VIS.ACAO,VIS.acao(d))}
+  <label class="f">Ponto medido na coletora (opcional)<input class="in" data-f="pc" id="f-pc" value="${esc(d.pc)}" placeholder="Ex.: P-07" autocomplete="off"></label>${vObs(d,'Sentido do fluxo, acesso, o que mais chamar atenção…')}
+  <h3>Fotos complementares (opcional)</h3>${comple(d)}<div class="act"><button class="b bp bw" data-a="savebu">${ic('check')} Salvar ${esc(d.id)}</button></div>`;
+}
+const pvis=(d,k)=>{const f=d.fotos.find(f=>f.r===k);return !f?'':f.la==null?'<span class="sm" style="color:var(--er);font-weight:700">Há foto sem coordenada. Se puder, tire de novo a céu aberto.</span>':`<span class="sm mu num">E ${nf(f.E)} · N ${nf(f.N)} · ±${f.acc} m · posição do celular</span>`};
 function vItem(){
   const d=state.draft;if(!d){state.sub=null;return vSvc()}
   const C=CAT[d.cat]||CAT.ou,isNew=state.sub==='novo',fotos=DB().cfg.fotos||d.fotos.length,last=d.fotos[d.fotos.length-1];
+  if(emVis(d))return vVis(d,isNew);
   return `<div class="top"><button class="bk" data-a="back">${ic('back',20)} Levantamento</button>${isNew?'':enviado('item',d.id)?`<span class="st ok">Enviado</span>`:`<span class="st">No aparelho</span>`}</div>
   <h1>${esc(d.id)}</h1><p class="mu">${isNew?'Novo':'Editar'} · ${C.um}</p>
-  ${podeVis(d)?`<div class="seg" role="group" aria-label="Tipo de registro"><button data-a="modo" data-v="s" aria-pressed="${!emVis(d)}">Cadastro simples</button><button data-a="modo" data-v="v" aria-pressed="${emVis(d)}">Vistoria</button></div>`:''}
-  ${emVis(d)?vVis(d):`${fotos?`<h3>Fotos com coordenada e cota</h3>
+  ${podeVis(d)?`<div class="seg" role="group" aria-label="Tipo de registro"><button data-a="modo" data-v="s" aria-pressed="true">Cadastro simples</button><button data-a="modo" data-v="v" aria-pressed="false">Vistoria</button></div>`:''}
+  ${`${fotos?`<h3>Fotos com coordenada e cota</h3>
   <div class="phs">${d.fotos.map((f,i)=>`<div class="ph has">${PH[f.id]?`<img src="${PH[f.id]}" alt="Foto ${i+1}">`:semFoto()}<span class="tag num">Foto ${i+1} · ${f.la==null?'sem coordenada':zt(f.z)}</span></div>`).join('')}<label class="ph"><input type="file" accept="image/*" capture="environment" data-ph="bu" hidden>${ic('cam',32)}<span>${d.fotos.length?'Mais uma foto':'Tirar foto'}</span><span class="sm mu">${d.cat==='bu'?'Montante, jusante, detalhe':'Visão geral e detalhe'}</span></label></div>
   <div class="pm">${pmeta('Última foto',last)}${d.fotos.length?`<span class="fn">${ic('cloud',14)} ${d.fotos.map((f,i)=>fnB(d,i)).map(esc).join(' · ')}</span>`:`<span class="fn">${ic('cloud',14)} As fotos são salvas como ${esc(d.id)}_1_(data)_(hora).jpg em ${esc(SUB(curS())[1])}</span>`}</div>`:`<h3>Posição</h3>
   <div class="card pos"><span class="mk" style="color:var(--or)">${ic('gps',24)}</span><div>${d.la?`<b class="num">E ${nf(d.E)} · N ${nf(d.N)}</b><br><span class="sm mu num">Cota ${zt(d.z)} · ±${d.acc} m</span>`:'<b>Posição ainda não registrada</b><br><span class="sm mu">Fique ao lado do item e toque no botão.</span>'}</div></div>
@@ -810,7 +839,7 @@ function vItem(){
   <div id="flds">${C.F.map(F=>fld(F,d)).join('')}</div>`}
   <label class="f">Ponto medido na coletora (opcional)<input class="in" data-f="pc" id="f-pc" value="${esc(d.pc)}" placeholder="Ex.: P-07" autocomplete="off"></label>
   <label class="f">Observação<textarea class="in" data-f="obs" id="f-obs" placeholder="${d.cat==='bu'?'Assoreamento, trincas, sentido do fluxo, acesso…':'Descreva o que achar importante…'}">${esc(d.obs)}</textarea></label>
-  <p class="sm mu">${emVis(d)?'A vistoria não registra cota. Para a cota, meça com o GNSS e informe o nome do ponto acima.':'A cota do celular serve para localizar o item. Para cota de projeto, meça com o GNSS e informe o nome do ponto acima.'}</p>
+  <p class="sm mu">A cota do celular serve para localizar o item. Para cota de projeto, meça com o GNSS e informe o nome do ponto acima.</p>
   <div class="act"><button class="b bp bw" data-a="savebu">${ic('check')} Salvar ${esc(d.id)}</button></div>`;
 }
 
@@ -914,39 +943,59 @@ function wcheck(){
 /* ---------- ações ---------- */
 let fotoIndo=0;
 async function takePhoto(k,file){
-  const s=curS(),rv=k.startsWith('v:')?k.slice(2):null,d=k==='bu'||rv!=null?state.draft:null,m=d?null:curM();if(!d&&!m)return;
+  const s=curS(),m=k==='bu'||k.startsWith('v:')?null:curM();let rv=k.startsWith('v:')?k.slice(2):null,d=m?null:state.draft,outro='';if(!d&&!m)return;
   toast('Registrando a posição da foto…');fotoIndo++;
   try{
-    const p=await pega(),g=noUTM(p,s),blob=await stamp(file,d?d.id+(rv!=null?` · ${VIS.nomeFoto(d,{r:rv})}`:''):`${m.n} · ${k==='marco'?'marco':'rastreio'}`,g,s,rv!=null),id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    const p=await pega(),g=noUTM(p,s);
+    if(d&&state.draft===d&&/^[ab]$/.test(rv||'')){const m2=longe(d,rv,g);if(m2){if(await mesmoB(d,rv,m2))d.vis.perto=1;else{outro=d.id;d=separa(d,rv);rv='a'}}}
+    const blob=await stamp(file,d?d.id+(rv&&rv.includes('.')?` · ${VIS.PROB[rv.split('.')[1]][0]}`:''):`${m.n} · ${k==='marco'?'marco':'rastreio'}`,g,s,rv!=null),id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
     try{await fotos('readwrite',o=>o.put({id,op:state.op.id,svc:s.id,blob,t:Date.now()}))}catch(e){console.error(e);return toast('A foto NÃO foi salva: memória do celular cheia. Libere espaço e tire de novo.')}
     PH[id]=URL.createObjectURL(blob);nFoto++;const meta={id,...g};
-    if(d){const i=rv?d.fotos.findIndex(f=>f.r===rv):-1;if(rv)meta.r=rv;if(i<0)d.fotos.push(meta);else d.fotos[i]=meta;if(d.la==null&&g.la!=null)Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
+    if(d){const i=rv?d.fotos.findIndex(f=>f.r===rv):-1;if(rv)meta.r=rv;if(i<0)d.fotos.push(meta);else d.fotos[i]=meta;if(rv&&rv.includes('.')){const[l,q]=rv.split('.');if(d.vis[l].pr[q])delete d.vis[l].pr[q].u}if(emVis(d))d.est=VIS.resumo(d);if(d.la==null&&g.la!=null)Object.assign(d,{la:g.la,lo:g.lo,E:g.E,N:g.N,z:g.z,acc:g.acc})}
     else m.f[k]=meta;
-    queue();R();toast(p?(rv!=null?'Foto salva com E e N':'Foto salva com E, N e cota'):`Foto salva SEM coordenada. ${semGPS()}.`);
+    queue();R();toast(outro?`${outro} guardado. Este é o ${d.id}: preencha os dados dele.`:p?(rv!=null?'Foto salva com E e N':'Foto salva com E, N e cota'):`Foto salva SEM coordenada. ${semGPS()}.`);
   }catch(e){console.error(e);toast('Não foi possível ler essa foto. Tente outra.')}finally{fotoIndo--}
 }
 function newDraft(){
   const db=DB(),cat=db.cfg.cat,C=CAT[cat],n=db.b.filter(x=>x.id.startsWith(C.pre+'-')).reduce((a,x)=>Math.max(a,parseInt(x.id.slice(3))||0),0)+1;
-  const d={id:`${C.pre}-${String(n).padStart(3,'0')}`,cat,pc:'',obs:'',fotos:[],t:Date.now()};C.F.forEach(F=>d[F.f]='');if(cat==='bu'&&VIS&&db.cfg.modo==='v')Object.assign(d,{modo:'v',vis:VIS.novo()});return d;
+  const d={id:`${C.pre}-${String(n).padStart(3,'0')}`,cat,pc:'',obs:'',fotos:[],t:Date.now()};C.F.forEach(F=>d[F.f]='');if(cat==='bu'&&VIS&&db.cfg.modo==='v')Object.assign(d,{modo:'v',vis:VIS.novo()});state.passo=0;return d;
 }
+/* ---------- vistoria: etapas, guardar pela metade e conferir se é o mesmo bueiro ---------- */
+const vai5=p=>{state.passo=p;$('#toast').classList.remove('on');R(1)};
+const campoFalta=d=>CAT.bu.F.find(F=>F.req&&(!F.w||F.w(d))&&!String(d[F.f]||'').trim());
+function mostraFalta(q){if(state.passo!==q[0])vai5(q[0]);toast(q[2]);const el=document.getElementById(q[1]);el?.scrollIntoView({block:'center',behavior:'smooth'});if(el?.tagName==='SELECT')el.focus({preventScroll:true})}
+function poeBu(d){const db=DB();if(emVis(d))d.est=VIS.resumo(d);const i=db.b.findIndex(x=>x.id===d.id);if(i<0)db.b.push(d);else db.b[i]=d}
+/* sair no meio não perde a vistoria: o item fica na lista como incompleto */
+function guardaSai(){
+  const d=state.draft;if(!d||!emVis(d)||!state.svc)return;const x=DB().b.find(b=>b.id===d.id);
+  if(!x&&!d.fotos.length&&!fotoIndo&&!d.obs&&!VIS.locs(d).some(l=>VIS.visto(d,l[0])))return;
+  if(x&&JSON.stringify({...VIS.n2(x),est:''})===JSON.stringify({...d,est:''}))return;
+  poeBu(d);queue();const o=VIS.outroLado(d);toast(o?`${d.id} guardado. Falta ${VIS.locs(d).find(l=>l[0]===o)[1].toLowerCase()}.`:`${d.id} guardado`)}
+/* distância até a foto do outro lado, quando é grande demais para ser o mesmo bueiro */
+function longe(d,k,g){if(!emVis(d)||VIS.caixa(d.tipo)||d.vis.perto||g.E==null)return 0;const o=d.fotos.find(f=>f.r===(k==='a'?'b':'a')&&f.E!=null);if(!o)return 0;const m=Math.hypot(o.E-g.E,o.N-g.N);return m>60+(+o.acc||0)+(+g.acc||0)?Math.round(m):0}
+const mesmoB=(d,k,m)=>new Promise(ok=>{sheet('mesmo',`<h2>É o mesmo bueiro?</h2><p>Esta foto está a <b class="num">${m.toLocaleString('pt-BR')} m</b> da foto do outro lado do ${esc(d.id)}.</p><button class="b bp bw" data-a="mesmo" data-v="1">Sim, é o ${esc(d.id)}</button><button class="b bw" data-a="mesmo" data-v="0" style="margin-top:10px">Não, é outro bueiro</button>`);respMesmo=ok});
+function separa(d,k){
+  const n0=VIS.novo();n0.av='s';n0.a=d.vis[k];d.vis[k]=VIS.local();const vai=d.fotos.filter(f=>f.r&&f.r.split('.')[0]===k);d.fotos=d.fotos.filter(f=>!vai.includes(f));vai.forEach(f=>f.r='a'+f.r.slice(1));
+  poeBu(d);const n=newDraft();Object.assign(n,{modo:'v',vis:n0,fotos:vai});state.draft=n;state.sub='novo';return n}
+function perguntaLado(x){const y=VIS.n2(x),k=VIS.outroLado(x),l=VIS.locs(y).find(l=>l[0]===k)[1].toLowerCase(),t=VIS.locs(y).find(l=>l[0]===(k==='a'?'b':'a'))[1].toLowerCase();
+  sheet('lado',`<h2>É do mesmo bueiro?</h2><p>O <b>${esc(x.id)}</b> está só com ${t}. O que você vai avaliar agora é ${l==='montante'?'o montante':'a jusante'} dele?</p><button class="b bp bw" data-a="bu" data-v="${esc(x.id)}">Sim, completar o ${esc(x.id)}</button><button class="b bw" data-a="novob" style="margin-top:10px">Não, é outro bueiro</button>`)}
 async function saveBu(){
   if(fotoIndo)return toast('Espere: a foto ainda está sendo registrada.');
   const d=state.draft,db=DB(),C=CAT[d.cat]||CAT.ou;
-  const vt=emVis(d),miss=C.F.find(F=>F.req&&(!F.w||F.w(d))&&!(vt&&F.f!=='tipo'&&d.vis.sit!=='Avaliado')&&!String(d[F.f]||'').trim());
-  if(miss){toast(`Escolha: ${miss.l}`);$('#f-'+miss.f)?.focus();return}
-  if(vt){const q=VIS.falta(d);if(q){toast(q[1]);const el=document.getElementById('v-'+q[0]);el?.scrollIntoView({block:'center',behavior:'smooth'});if(el?.tagName==='SELECT')el.focus({preventScroll:true});return}if(VIS.geral(d)==='Bom'&&VIS.probs(d).length&&!d.okBom){d.okBom=1;$('#v-pt\\.co')?.scrollIntoView({block:'center',behavior:'smooth'});return toast('Tem problema marcado, mas tudo está como Bom. Ajuste a parte afetada ou toque em Salvar de novo.')}d.est=VIS.resumo(d)}
+  const vt=emVis(d),miss=C.F.find(F=>F.req&&(!F.w||F.w(d))&&!(vt&&d.vis.av!=='s')&&!String(d[F.f]||'').trim());
+  if(miss){if(vt&&state.passo)vai5(0);toast(`Escolha: ${miss.l}`);$('#f-'+miss.f)?.focus();return}
+  if(vt){const q=VIS.faltas(d)[0];if(q)return mostraFalta(q)}
   if(d.la==null&&!d.semPos){toast('Buscando a posição…');const p=await pega();if(state.draft!==d)return;if(!p){d.semPos=1;return toast(`${semGPS()}. Toque em Salvar de novo para salvar sem coordenada.`)}const {t,...g}=noUTM(p,curS());Object.assign(d,g)}
-  delete d.semPos;delete d.okBom;
-  const i=db.b.findIndex(x=>x.id===d.id);if(i<0)db.b.push(d);else db.b[i]=d;
-  state.draft=null;state.sub=null;queue();R(1);toast(`${d.id} salvo`);
+  delete d.semPos;
+  poeBu(d);state.draft=null;state.sub=null;queue();R(1);toast(`${d.id} salvo`);
 }
 
 const A={
-  home:()=>{if(state.r==='login')return;Object.assign(state,{r:'home',svc:null,tab:null,sub:null,draft:null,cfgD:null});R(1)},
-  svc:v=>{Object.assign(state,{r:'svc',svc:v,tab:null,sub:null,q:'',draft:null,cfgD:null});R(1)},
-  hub:()=>{Object.assign(state,{tab:null,sub:null,draft:null,cfgD:null});R(1)},
-  tab:v=>{Object.assign(state,{tab:v,sub:null,draft:null,cfgD:null});R(1)},
-  back:()=>{Object.assign(state,{sub:null,draft:null,cfgD:null});R(1)},
+  home:()=>{if(state.r==='login')return;guardaSai();Object.assign(state,{r:'home',svc:null,tab:null,sub:null,draft:null,cfgD:null});R(1)},
+  svc:v=>{guardaSai();Object.assign(state,{r:'svc',svc:v,tab:null,sub:null,q:'',draft:null,cfgD:null});R(1)},
+  hub:()=>{guardaSai();Object.assign(state,{tab:null,sub:null,draft:null,cfgD:null});R(1)},
+  tab:v=>{guardaSai();Object.assign(state,{tab:v,sub:null,draft:null,cfgD:null});R(1)},
+  back:()=>{guardaSai();Object.assign(state,{sub:null,draft:null,cfgD:null});R(1)},
   view:v=>{state.view=v;R()},
   pt:(v,el)=>ptSheet(el.dataset.k||'p',v),
   dl:()=>dlSheet(),
@@ -989,13 +1038,23 @@ const A={
   cfg:()=>{state.cfgD=null;state.sub='cfg';R(1)},
   cfgf:v=>{state.cfgD.fotos=v==='1';document.querySelectorAll('[data-a=cfgf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#cfgtip').innerHTML=cfgTip()},
   cfgok:()=>{const c=state.cfgD;if(!c.cat){toast('Escolha o que vai ser levantado');return}DB().cfg={...c};save();Object.assign(state,{cfgD:null,sub:null});R(1);toast(`Levantamento de ${CAT[c.cat].n.toLowerCase()} pronto`)},
-  newbu:()=>{state.draft=newDraft();state.sub='novo';R(1)},
-  bu:v=>{closeSheet();const b=DB().b.find(x=>x.id===v);if(!b)return;state.tab='lev';state.draft=JSON.parse(JSON.stringify(b));state.sub=v;R(1)},
+  newbu:()=>{const x=DB().cfg.cat==='bu'&&DB().cfg.modo==='v'&&DB().b.filter(b=>VIS?.outroLado(b)).sort((a,b)=>b.t-a.t)[0];$('#toast').classList.remove('on');if(x)return perguntaLado(x);A.novob()},
+  novob:()=>{closeSheet();state.draft=newDraft();state.sub='novo';R(1)},
+  bu:v=>{closeSheet();const b=DB().b.find(x=>x.id===v);if(!b)return;state.tab='lev';const d=state.draft=JSON.parse(JSON.stringify(VIS?VIS.n2(b):b));state.sub=v;if(emVis(d))state.passo=d.vis.av!=='s'?0:campoFalta(d)?0:VIS.faltas(d)[0]?.[0]??VIS.locs(d).length+1;R(1)},
   pos:async()=>{const d=state.draft;toast('Buscando a posição…');const p=await pega();if(state.draft!==d)return;if(!p)return toast(semGPS()+'. Tente a céu aberto.');const {t,...g}=noUTM(p,curS());Object.assign(d,g);save();R();toast(`Posição registrada · ±${p.acc} m`)},
   savebu:()=>saveBu(),
-  modo:v=>{const d=state.draft;if(!d||emVis(d)===(v==='v'))return;d.modo=v;DB().cfg.modo=v;if(v==='v'){d.vis=d.vis||VIS.novo();d.est=''}else if(!CAT.bu.F.find(F=>F.f==='est').o.includes(d.est))d.est='';R()},
-  vbom:()=>{const d=state.draft;VIS.partes(d.tipo).forEach(([k])=>{if(!d.vis.pt[k])d.vis.pt[k]='Bom'});R()},
-  vtira:k=>{const d=state.draft;delete d.vis.pr[k];d.fotos.forEach(f=>{if(f.r===k)delete f.r});R()},
+  modo:v=>{const d=state.draft;if(!d||emVis(d)===(v==='v'))return;d.modo=v;DB().cfg.modo=v;state.passo=0;if(v==='v'){d.vis=d.vis||VIS.novo();d.est=''}else if(!CAT.bu.F.find(F=>F.f==='est').o.includes(d.est))d.est='';R()},
+  /* vistoria */
+  passo:v=>vai5(+v),
+  vav:v=>{const d=state.draft;d.vis.av=v;if(v==='n'){d.vis.mot=d.vis.mot||VIS.MOT[0];if(d.la==null)pega().then(p=>{if(p&&d.la==null){const {t,...g}=noUTM(p,curS());Object.assign(d,g);if(state.draft===d)R()}else if(!p&&state.draft===d)toast(semGPS()+'. Toque em Atualizar posição a céu aberto.')})}R()},
+  /* o toque diz o que é ESTE lado; o outro muda junto, e os dados ficam onde foram colhidos */
+  vlado:v=>{const d=state.draft,k=VIS.locs(d)[state.passo-1][0],n=k==='a'?v:v==='mon'?'jus':'mon',tinha=d.vis.l1;if(tinha===n)return;d.vis.l1=n;R();if(tinha)toast('Montante e jusante trocados. Nada foi perdido.')},
+  vcont:()=>{const d=state.draft,p=state.passo||0;if(fotoIndo)return toast('Espere: a foto ainda está sendo registrada.');
+    if(p===0){const m=campoFalta(d);if(m){toast(`Escolha: ${m.l}`);$('#f-'+m.f)?.focus();return}}
+    const q=VIS.faltas(d).find(f=>f[0]===p);if(q)return mostraFalta(q);vai5(p+1)},
+  vusa:v=>{const [k,p]=v.split('.'),o=state.draft.vis[k].pr[p];if(o.u)delete o.u;else o.u=1;R()},
+  vtira:v=>{const d=state.draft,[k,p]=v.split('.');delete d.vis[k].pr[p];d.fotos.forEach(f=>{if(f.r===v)delete f.r});R()},
+  mesmo:v=>{const f=respMesmo;respMesmo=null;closeSheet();f?.(v==='1')},
   xls:()=>xlsSheet(),
   xlsd:()=>{const f=xlsArq,u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),30000);toast(`${f.name} baixado`)},
   xlsc:()=>navigator.share({files:[xlsArq]}).catch(()=>{}),
@@ -1031,8 +1090,8 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='cfgcat'){state.cfgD.cat=t.value;$('#cfgok').disabled=!t.value}
   else if(t.id==='fmt'){state.fmt=t.value;dlSheet()}
   else if(t.id==='sys'){state.sys=t.value;dlSheet()}
-  else if(t.dataset.vf&&state.draft?.vis){const p=t.dataset.vf.split('.'),u=p.pop(),o=p.reduce((a,k)=>a[k],state.draft.vis);o[u]=t.value;if(t.dataset.vf==='sit'||(p[0]==='pt'&&VIS.partes(state.draft.tipo).every(q=>state.draft.vis.pt[q[0]])))R();else if(p[0]==='pt')$('#cg').outerHTML=cgTxt(state.draft)}
-  else if('vadd' in t.dataset&&state.draft?.vis){if(t.value){state.draft.vis.pr[t.value]={};R()}}
+  else if(t.dataset.vf&&state.draft?.vis){const d=state.draft;d.vis[t.dataset.vf]=t.dataset.vf==='acao'&&t.value===VIS.acaoAuto(d)?'':t.value}
+  else if(t.dataset.vst&&state.draft?.vis){const k=t.value,L=state.draft.vis[t.dataset.vst];if(!k&&VIS.probs(L).length)return;delete L.g;if(VIS.PROB[k]){L.s='';L.pr[k]={}}else L.s=k;R()}
   else if(t.dataset.f==='tipo'&&state.draft&&emVis(state.draft)){state.draft.tipo=t.value;R()}
   else if(t.dataset.f&&state.draft){state.draft[t.dataset.f]=t.value;if(t.dataset.rr){const C=CAT[state.draft.cat]||CAT.ou;$('#flds').innerHTML=C.F.filter(F=>F.f!=='est'||!emVis(state.draft)).map(F=>fld(F,state.draft)).join('')}}
   if(t.dataset.ph&&t.files&&t.files[0]){takePhoto(t.dataset.ph,t.files[0]);t.value=''}
@@ -1154,6 +1213,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else
 (async()=>{
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.v===9)Object.assign(state,d)}catch(e){console.error(e)}
   if(!state.op)state.r='login';else if(codLink&&state.motivo==='aparelho')state.r='login';
+  if(VIS&&VIS.e(state.draft)&&state.draft.vis.v!==2){state.draft=JSON.parse(JSON.stringify(VIS.n2(state.draft)));state.passo=0}
   if(state.svc&&!state.svs.some(s=>s.id===state.svc))Object.assign(state,{r:'home',svc:null,tab:null,sub:null,draft:null});
   monta();applySol();await abreFotos();R(1);keepAwake();sync();
 })();
