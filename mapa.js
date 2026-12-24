@@ -39,16 +39,16 @@ function carrega(){return prog||(prog=new Promise((ok,no)=>{const s=document.cre
 
 /* ---------- desenho ---------- */
 const COR={
-  noite:{fundo:'#14171b',mato:'#172119',cidade:'#1b1e24',agua:'#17303f',pred:'#23272e',borda:'#0c0d0f',via:['#d9a066','#a98b6c','#6d737e','#4d525b'],trilha:'#6b6257',div:'#6b6f78',txt:'#dcdad4',hal:'#0c0d0f',nome:'#f4f2ec'},
-  sol:{fundo:'#f7f5f0',mato:'#dfeada',cidade:'#eae7e0',agua:'#a9d3e8',pred:'#dcd8cf',borda:'#8b867b',via:['#f2a03d','#f7cf7d','#ffffff','#ffffff'],trilha:'#8a6d4a',div:'#7a776f',txt:'#33312c',hal:'#ffffff',nome:'#0b0c0e'}};
+  noite:{fundo:'#14171b',mato:'#172119',cidade:'#1b1e24',agua:'#17303f',pred:'#23272e',borda:'#0c0d0f',via:['#d9a066','#a98b6c','#6d737e','#4d525b'],trilha:'#6b6257',div:'#6b6f78',txt:'#dcdad4',hal:'#0c0d0f',nome:'#f4f2ec',malha:'#7cc7ff'},
+  sol:{fundo:'#f7f5f0',mato:'#dfeada',cidade:'#eae7e0',agua:'#a9d3e8',pred:'#dcd8cf',borda:'#8b867b',via:['#f2a03d','#f7cf7d','#ffffff','#ffffff'],trilha:'#8a6d4a',div:'#7a776f',txt:'#33312c',hal:'#ffffff',nome:'#0b0c0e',malha:'#0f62a8'}};
 const PT={impl:'#f07a2a',ras:'#f0c23a',ok:'#2fa866',ap:'#2f86ea',item:'#8a94a6',ponto:'#e2559a'};
 const larg=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],6,a,12,b,17,c];
 const fc=f=>({type:'FeatureCollection',features:f});
-function estilo(sol,d,eu){
+function estilo(sol,d,eu,ma){
   const C=COR[sol?'sol':'noite'],V=[['motorway','trunk'],['primary','secondary'],['tertiary'],['minor','service','busway']],W=[larg(1.4,4,20),larg(.9,3.2,16),larg(.5,2.2,13),larg(.1,1.1,9)],B=[larg(2.2,5.6,23),larg(1.4,4.6,19),larg(.8,3.4,16),larg(.1,1.9,11.5)];
   const via=c=>['all',['==','$type','LineString'],['in','class',...c]],r={'line-cap':'round','line-join':'round'},nm=['coalesce',['get','name:pt'],['get','name:latin'],['get','name']],negr=['Noto Sans Bold'],norm=['Noto Sans Regular'],L=(id,sl,o)=>({id,source:'est','source-layer':sl,...o});
   return{version:8,glyphs:'mapa4d://letra/{fontstack}/{range}',
-    sources:{est:{type:'vector',tiles:['mapa4d://{z}/{x}/{y}'],minzoom:0,maxzoom:14},tra:{type:'geojson',data:d.tra},eu:{type:'geojson',data:eu},pts:{type:'geojson',data:d.pts}},
+    sources:{est:{type:'vector',tiles:['mapa4d://{z}/{x}/{y}'],minzoom:0,maxzoom:14},tra:{type:'geojson',data:d.tra},eu:{type:'geojson',data:eu},pts:{type:'geojson',data:d.pts},malha:{type:'geojson',data:ma||fc([])}},
     layers:[
       {id:'fundo',type:'background',paint:{'background-color':C.fundo}},
       L('mato','landcover',{type:'fill',filter:['in','class','wood','grass','wetland'],paint:{'fill-color':C.mato,'fill-opacity':.8}}),
@@ -61,11 +61,15 @@ function estilo(sol,d,eu){
       L('trem','transportation',{type:'line',minzoom:10,filter:['==','class','rail'],paint:{'line-color':C.div,'line-width':1.4,'line-dasharray':[2,2]}}),
       ...[3,2,1,0].map(i=>L('b'+i,'transportation',{type:'line',filter:via(V[i]),layout:r,paint:{'line-color':C.borda,'line-width':B[i]}})),
       ...[3,2,1,0].map(i=>L('v'+i,'transportation',{type:'line',filter:via(V[i]),layout:r,paint:{'line-color':C.via[i],'line-width':W[i]}})),
+      {id:'ma-l',type:'line',source:'malha',filter:['==','t','l'],paint:{'line-color':C.malha,'line-width':1,'line-opacity':.45}},
+      {id:'ma-f',type:'line',source:'malha',filter:['==','t','f'],paint:{'line-color':C.malha,'line-width':2.4,'line-opacity':.95}},
       {id:'tra-b',type:'line',source:'tra',layout:r,paint:{'line-color':C.hal,'line-width':8,'line-opacity':.7}},
       {id:'tra',type:'line',source:'tra',layout:r,paint:{'line-color':PT.impl,'line-width':3.5,'line-dasharray':[2,1.4]}},
       L('via-nome','transportation_name',{type:'symbol',minzoom:13,filter:['has','name'],layout:{'symbol-placement':'line','text-field':nm,'text-font':norm,'text-size':12},paint:{'text-color':C.txt,'text-halo-color':C.hal,'text-halo-width':1.6}}),
       L('via-cod','transportation_name',{type:'symbol',minzoom:7,filter:['has','ref'],layout:{'symbol-placement':'line','symbol-spacing':320,'text-rotation-alignment':'viewport','text-field':['get','ref'],'text-font':negr,'text-size':12},paint:{'text-color':C.txt,'text-halo-color':C.hal,'text-halo-width':2.4}}),
       L('lugar','place',{type:'symbol',filter:['in','class','city','town','village','hamlet','suburb','locality','isolated_dwelling'],layout:{'text-field':nm,'text-font':negr,'text-size':['match',['get','class'],'city',17,'town',15,13],'text-max-width':8},paint:{'text-color':C.txt,'text-halo-color':C.hal,'text-halo-width':1.8}}),
+      {id:'ma-n',type:'symbol',source:'malha',filter:['in','t','e','n'],layout:{'text-field':['get','n'],'text-font':norm,'text-size':11,'text-anchor':['match',['get','t'],'e','top','left'],'text-offset':['match',['get','t'],'e',['literal',[0,.3]],['literal',[.4,-.7]]],'text-allow-overlap':true},paint:{'text-color':C.malha,'text-halo-color':C.hal,'text-halo-width':2}},
+      {id:'ma-z',type:'symbol',source:'malha',filter:['==','t','z'],layout:{'text-field':['get','n'],'text-font':negr,'text-size':['interpolate',['linear'],['zoom'],3,13,6,24],'text-allow-overlap':true},paint:{'text-color':C.malha,'text-halo-color':C.hal,'text-halo-width':2.4}},
       {id:'eu-raio',type:'fill',source:'eu',filter:['==','$type','Polygon'],paint:{'fill-color':'#3d8bfd','fill-opacity':.18}},
       {id:'aviso',type:'circle',source:'pts',filter:['==','av',1],paint:{'circle-radius':19,'circle-color':PT.impl,'circle-opacity':.16,'circle-stroke-color':PT.impl,'circle-stroke-width':2.5}},
       {id:'pts-n',type:'symbol',source:'pts',layout:{'icon-image':['get','i'],'icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','o'],'icon-size':['interpolate',['linear'],['zoom'],10,['match',['get','o'],1,.4,2,.7,.95],15,['match',['get','o'],1,.9,2,1,1.2]]}},
@@ -87,13 +91,42 @@ function euGeo(u){
   if(a>8){const c=[];for(let i=0;i<=36;i++){const t=i*10*R;c.push([u.lo+a*Math.sin(t)/(111320*Math.cos(u.la*R)),u.la+a*Math.cos(t)/110574])}f.push({type:'Feature',geometry:{type:'Polygon',coordinates:[c]},properties:{}})}
   return fc(f);
 }
+/* ---------- malha UTM: fusos de 6° e faixas de 8°, e as linhas em metros ao aproximar ---------- */
+const FAIXA='CDEFGHJKLMNPQRSTUVWX',mil=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.');
+const fuso=(lo,la)=>Math.max(1,Math.min(60,Math.floor((lo+180)/6)+1))+(la<-80||la>84?'':FAIXA[Math.min(19,Math.floor((la+80)/8))]);
+/* corta a linha no limite do fuso */
+function corta(P,a,b){const L=[];let l=null,q=null;const meio=(p,r,x)=>[x,p[1]+(r[1]-p[1])*(x-p[0])/(r[0]-p[0])],lim=(p,r)=>meio(p,r,(p[0]<a||r[0]<a)?a:b);
+  for(const p of P){const d=p[0]>=a&&p[0]<=b;if(d){if(!l){l=q?[lim(q,p)]:[];L.push(l)}l.push(p)}else if(l){l.push(lim(q,p));l=null}q=p}return L.filter(x=>x.length>1)}
+const cruza=(P,i,v)=>{for(let k=1;k<P.length;k++){const p=P[k-1],r=P[k];if((p[i]-v)*(r[i]-v)<=0&&p[i]!==r[i]){const f=(v-p[i])/(r[i]-p[i]);return[p[0]+(r[0]-p[0])*f,p[1]+(r[1]-p[1])*f]}}return null};
+/* cv.utm(la,lo,fuso)→{E,N} e cv.inv(E,N,fuso)→{lat,lon}, com N do hemisfério sul */
+function malhaUTM(m,cv){
+  const B=m.getBounds(),z=m.getZoom(),f=[],W=Math.max(-180,B.getWest()),E=Math.min(180,B.getEast()),S=Math.max(-80,B.getSouth()),N=Math.min(84,B.getNorth());if(E<=W||N<=S)return fc(f);
+  const lin=(t,c)=>f.push({type:'Feature',geometry:{type:'LineString',coordinates:c},properties:{t}}),txt=(t,n,p)=>f.push({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{t,n}});
+  const dx=(E-W)*.4,dy=(N-S)*.4,w=Math.max(-180,W-dx),e=Math.min(180,E+dx),s=Math.max(-80,S-dy),n=Math.min(84,N+dy);
+  for(let lo=Math.ceil(w/6)*6;lo<=e;lo+=6)lin('f',[[lo,s],[lo,n]]);
+  for(let i=0;i<=20;i++){const la=i<20?-80+i*8:84;if(la>=s&&la<=n)lin('f',[[w,la],[e,la]])}
+  for(let i=Math.floor((W+180)/6);i*6-180<E;i++)for(let j=0;j<20;j++){const a=Math.max(W,i*6-180),b=Math.min(E,i*6-174),c=Math.max(S,-80+j*8),d=Math.min(N,j<19?-72+j*8:84);
+    if((b-a)/(E-W)>.1&&(d-c)/(N-S)>.1)txt('z',fuso((a+b)/2,(c+d)/2),[(a+b)/2,(c+d)/2])}
+  const uz=f.filter(x=>x.properties.t==='z');if(uz.length===1)f.splice(f.indexOf(uz[0]),1); // um fuso só: o nome fica na etiqueta do canto
+  const mpp=78271.517*Math.cos((S+N)/2*R)/2**z,passo=[100,200,500,1e3,2e3,5e3,1e4,2e4,5e4,1e5].find(p=>p/mpp>=95);if(!passo)return fc(f);
+  const ida=(la,lo,k)=>{const u=cv.utm(la,lo,k);return[u.E,la<0?u.N:u.N+1e7]};
+  for(let i=Math.floor((w+180)/6);i*6-180<e;i++){const k=i+1,a=Math.max(w,i*6-180),b=Math.min(e,i*6-174);if(k<1||k>60||b<=a)continue;
+    const C=[];for(const lo of [a,(a+b)/2,b,Math.min(b,Math.max(a,i*6-177))])for(const la of [s,(s+n)/2,n])C.push(ida(la,lo,k));
+    const e0=Math.min(...C.map(c=>c[0])),e1=Math.max(...C.map(c=>c[0])),n0=Math.min(...C.map(c=>c[1])),n1=Math.max(...C.map(c=>c[1])),pt=(x,y)=>{const g=cv.inv(x,y,k);return[g.lon,g.lat]};
+    const linhas=(v0,v1,u0,u1,fz,t,i2,alvo)=>{for(let v=Math.ceil(v0/passo)*passo;v<=v1;v+=passo){const P=[];for(let q=0;q<=20;q++)P.push(fz(v,u0+(u1-u0)*q/20));
+      for(const l of corta(P,a,b)){lin('l',l);const c=cruza(l,i2,alvo);if(c&&c[0]>=W&&c[0]<=E&&c[1]>=S&&c[1]<=N)txt(t,t==='e'?mil(v)+' E':mil(v>=1e7?v-1e7:v)+' N',c)}}};
+    linhas(e0,e1,n0,n1,(v,u)=>pt(v,u),'e',1,N-(N-S)*.004);
+    linhas(n0,n1,e0,e1,(v,u)=>pt(u,v),'n',0,Math.max(W,a)+(E-W)*.004)}
+  return fc(f);
+}
 async function cria(el,o){
-  const M=await carrega();let sol=o.sol,d=o.dados,g=monta(d),eu=euGeo(null);
+  const M=await carrega();let sol=o.sol,d=o.dados,g=monta(d),eu=euGeo(null),cv=null,ma=null;
   const m=new M.Map({container:el,style:estilo(sol,g,eu),center:[-53,-15],zoom:3.4,minZoom:3,maxZoom:19,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:0,renderWorldCopies:false,...(o.cam||{})});
   m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();
   m.on('styleimagemissing',e=>{if(/^(tri|cir|qua)-/.test(e.id)&&!m.hasImage(e.id))m.addImage(e.id,figura(e.id),{pixelRatio:2})});
   m.on('error',e=>console.warn('mapa',e.error?.message||e.error));
   m.on('click',e=>{const P=e.point,L=m.queryRenderedFeatures([[P.x-20,P.y-20],[P.x+20,P.y+20]],{layers:['pts-n']}).map(f=>{const q=m.project(f.geometry.coordinates);return[Math.hypot(q.x-P.x,q.y-P.y),f.properties]}).sort((a,b)=>a[0]-b[0]);if(L[0])o.toque(L[0][1].k,L[0][1].n)});
+  m.on('moveend',()=>{if(cv){ma=malhaUTM(m,cv);F('malha',ma)}});
   m.on('dragstart',()=>o.solta?.());
   const F=(n,x)=>{const s=m.getSource(n);if(s)s.setData(x)};
   const api={m,
@@ -102,7 +135,9 @@ async function cria(el,o){
     vai(p,z=15){m.easeTo({center:[p.lo,p.la],zoom:Math.max(m.getZoom(),z),duration:700})},
     tudo(ja){const L=[...d.pontos.map(p=>[p.lo,p.la]),...(d.trecho||[]).flat()];if(!L.length)return false;const x=L.map(p=>p[0]),y=L.map(p=>p[1]);
       m.fitBounds([[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]],{padding:{top:70,bottom:130,left:44,right:70},maxZoom:15.5,duration:ja?0:700});return true},
-    tema(s){sol=s;m.setStyle(estilo(sol,g,eu),{diff:false})},
+    tema(s){sol=s;m.setStyle(estilo(sol,g,eu,ma),{diff:false})},
+    malha(c){cv=c||null;ma=cv?malhaUTM(m,cv):fc([]);F('malha',ma)},
+    fuso(){const c=m.getCenter();return fuso(c.lng,c.lat)},
     cam:()=>({center:m.getCenter().toArray(),zoom:m.getZoom()}),
     fim(){m.remove()}};
   if(!o.cam)api.tudo(true);
