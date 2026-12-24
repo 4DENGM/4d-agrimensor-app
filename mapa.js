@@ -41,7 +41,7 @@ function carrega(){return prog||(prog=new Promise((ok,no)=>{const s=document.cre
 const COR={
   noite:{fundo:'#14171b',mato:'#172119',cidade:'#1b1e24',agua:'#17303f',pred:'#23272e',borda:'#0c0d0f',via:['#d9a066','#a98b6c','#6d737e','#4d525b'],trilha:'#6b6257',div:'#6b6f78',txt:'#dcdad4',hal:'#0c0d0f',nome:'#f4f2ec',malha:'#7cc7ff'},
   sol:{fundo:'#f7f5f0',mato:'#dfeada',cidade:'#eae7e0',agua:'#a9d3e8',pred:'#dcd8cf',borda:'#8b867b',via:['#f2a03d','#f7cf7d','#ffffff','#ffffff'],trilha:'#8a6d4a',div:'#7a776f',txt:'#33312c',hal:'#ffffff',nome:'#0b0c0e',malha:'#0f62a8'}};
-const PT={impl:'#f07a2a',ras:'#f0c23a',ok:'#2fa866',ap:'#2f86ea',item:'#8a94a6',ponto:'#e2559a',base:'#8a5cf6',ctl:'#e2559a',ver:'#2f86ea'};
+const PT={impl:'#f07a2a',ras:'#f0c23a',ok:'#2fa866',ap:'#2f86ea',item:'#8a94a6',ponto:'#e2559a',base:'#8a5cf6',ctl:'#e2559a',ver:'#2f86ea',bat:'#12a5b8'};
 const VC=['match',['get','c'],'er','#e5484d','wa','#e0a800',PT.impl];
 const larg=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],6,a,12,b,17,c];
 const fc=f=>({type:'FeatureCollection',features:f});
@@ -70,8 +70,8 @@ function estilo(sol,d,eu,ma,al){
       {id:'voo-a',type:'line',source:'voo',filter:['==','c','area'],layout:r,paint:{'line-color':PT.impl,'line-width':3}},
       {id:'tra-b',type:'line',source:'tra',layout:r,paint:{'line-color':C.hal,'line-width':8,'line-opacity':.7}},
       {id:'tra',type:'line',source:'tra',layout:r,paint:{'line-color':PT.impl,'line-width':3.5,'line-dasharray':[2,1.4]}},
-      {id:'voos-b',type:'line',source:'voo',filter:['in','c','va','vb','vo','vr'],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':C.hal,'line-width':9,'line-opacity':.8}},
-      {id:'voos',type:'line',source:'voo',filter:['in','c','va','vb','vo','vr'],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':['match',['get','c'],'vo',PT.ok,'vr','#e5484d','vb','#7a5cf0',PT.ap],'line-width':5}},
+      {id:'voos-b',type:'line',source:'voo',filter:['in','c','va','vb','vo','vr','bt'],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':C.hal,'line-width':9,'line-opacity':.8}},
+      {id:'voos',type:'line',source:'voo',filter:['in','c','va','vb','vo','vr','bt'],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':['match',['get','c'],'vo',PT.ok,'vr','#e5484d','vb','#7a5cf0','bt',PT.bat,PT.ap],'line-width':5}},
       L('via-nome','transportation_name',{type:'symbol',minzoom:13,filter:['has','name'],layout:{'symbol-placement':'line','text-field':nm,'text-font':norm,'text-size':12},paint:{'text-color':C.txt,'text-halo-color':C.hal,'text-halo-width':1.6}}),
       L('via-cod','transportation_name',{type:'symbol',minzoom:7,filter:['has','ref'],layout:{'symbol-placement':'line','symbol-spacing':320,'text-rotation-alignment':'viewport','text-field':['get','ref'],'text-font':negr,'text-size':12},paint:{'text-color':C.txt,'text-halo-color':C.hal,'text-halo-width':2.4}}),
       L('lugar','place',{type:'symbol',filter:['in','class','city','town','village','hamlet','suburb','locality','isolated_dwelling'],layout:{'text-field':nm,'text-font':negr,'text-size':['match',['get','class'],'city',17,'town',15,13],'text-max-width':8},paint:{'text-color':C.txt,'text-halo-color':C.hal,'text-halo-width':1.8}}),
