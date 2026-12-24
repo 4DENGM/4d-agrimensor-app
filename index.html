@@ -665,7 +665,7 @@ function vLogin(){return `<form class="login" id="lf" novalidate><span class="lg
   <p id="le" role="alert" style="color:var(--er);font-weight:700;min-height:1.5em;margin:0 0 8px"></p>
   <button class="b bp bw" type="submit" id="lb">Ativar este celular</button>
   <p class="sm mu" style="margin-top:12px">O escritório gera o código e envia para você. Digite uma vez, com internet, e o celular fica ativado.</p>
-  <p class="sm"><a href="https://4dengm.github.io/site-4d/app-demo.html" style="color:var(--or);font-weight:700">Ver a demonstração</a></p>${cred()}</form>`}
+  <p class="sm"><a href="https://4dagrimensura.com.br/app-demo" style="color:var(--or);font-weight:700">Ver a demonstração</a></p>${cred()}</form>`}
 async function enviaCod(){
   const er=x=>{$('#le').textContent=x},b=$('#lb'),cod=$('#cod').value.trim();
   if(cod.replace(/[^A-Za-z0-9]/g,'').length<8)return er('Digite o código completo.');
