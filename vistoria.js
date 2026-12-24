@@ -1,5 +1,5 @@
 /* Vistoria visual de bueiros e galerias: listas de escolha, regras e planilha Excel.
-   O mesmo arquivo serve ao app de campo (app/vistoria.js) e ao Gerenciador: altere em assets/ e copie. */
+   O mesmo arquivo serve ao app de campo (app/vistoria.js), ao Gerenciador e à função "nuvem" do servidor: altere em assets/ e copie. */
 (()=>{
 const SEM='Sem condições de avaliar';
 const MOT=['Não localizado (só há sinais)','Coberto por terra ou mato','Submerso','Sem acesso','Risco para a equipe','Outro motivo'];
@@ -107,16 +107,18 @@ async function reduz(b){
   const j=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));return{w,h,u:new Uint8Array(await j.arrayBuffer())};
 }
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
-const serial=t=>t?+((t-new Date(t).getTimezoneOffset()*6e4)/864e5+25569).toFixed(6):null;
+/* tz: fuso das datas; vazio = o do aparelho */
+const serial=(t,tz)=>t?+(Date.parse(new Date(t).toLocaleString('sv-SE',{timeZone:tz}).replace(' ','T')+'Z')/864e5+25569).toFixed(6):null;
 const m2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const dma=t=>new Date(t).toLocaleDateString('pt-BR');
+const dia=(t,tz)=>new Date(t).toLocaleDateString('pt-BR',{timeZone:tz});
 
-/* o = {itens, serv, mun, cli, fuso, foto(x,f) → Blob ou nada, anda(feitas,total)}; cada item leva o nome do operador em x.quem */
+/* o = {itens, serv, mun, cli, fuso, tz, foto(x,f) → Blob, foto pronta {w,h,u} ou nada, anda(feitas,total), nota(faltou) → aviso no Resumo}; cada item leva o nome do operador em x.quem */
 async function planilha(o){
+  const dma=t=>dia(t,o.tz);
   const IT=o.itens.filter(ficha).map(daFicha),n=IT.length,temCad=IT.some(x=>x.vis.av==='c'),soCad=IT.every(x=>x.vis.av==='c'),{st,xml:estXml}=estilos(),midia=[];let faltou=0,feitas=0;
   const total=IT.reduce((a,x)=>a+x.fotos.length,0),img=new Map();
   const TF=IT.flatMap(x=>x.fotos.map(f=>[x,f]));let pf=0;
-  await Promise.all([0,1,2,3].map(async()=>{while(pf<TF.length){const[x,f]=TF[pf++];let b=null;try{b=await o.foto(x,f);if(b){const m=await reduz(b);m.n=midia.push(m);img.set(f,m)}}catch(er){console.warn('foto',er);b=null}if(!b)faltou++;o.anda?.(++feitas,total)}}));
+  await Promise.all([0,1,2,3].map(async()=>{while(pf<TF.length){const[x,f]=TF[pf++];let b=null;try{b=await o.foto(x,f);if(b){const m=b.u?{...b}:await reduz(b);m.n=midia.push(m);img.set(f,m)}}catch(er){console.warn('foto',er);b=null}if(!b)faltou++;o.anda?.(++feitas,total)}}));
   const S={tit:st({b:1,z:15,c:'FFFFFF',f:COR,h:'left'}),titD:st({b:1,z:13,c:'FFFFFF',f:COR,h:'right'}),sec:st({b:1,z:10,c:COR,f:CLARO}),rot:st({z:9,c:'54666A'}),val:st({b:1}),valC:st({b:1,h:'center'}),cabC:st({b:1,z:9,c:'FFFFFF',f:COR,h:'center'}),n2:st({b:1,n:'#,##0.00'}),n0:st({b:1,n:'0" m"'}),dt:st({b:1,n:'dd/mm/yyyy hh:mm'}),cx:st({h:'center',c:'8A979A'}),leg:st({z:9,h:'center',c:'54666A'}),obs:st({v:'top'}),tx:st({}),nota:st({z:8.5,c:'54666A',bd:0,i:1}),ass:st({z:9,h:'center',v:'bottom',c:'54666A'}),
     ed:st({b:1,f:EDITA}),l:st({z:9}),lc:st({z:9,h:'center'}),lb:st({z:9,b:1,h:'center'}),l2:st({z:9,n:'#,##0.00',h:'right'}),l0:st({z:9,n:'0',h:'center'}),lg:st({z:9,n:'0.000000',h:'right'}),ld:st({z:9,n:'dd/mm/yyyy hh:mm',h:'center'}),q:st({b:1,h:'center',n:'0'})};
 
@@ -126,7 +128,7 @@ async function planilha(o){
   const onde=(x,q)=>x.vis.av!=='s'?'':q==='co'?'c':caixa(x.tipo)?(q==='cx'?'a':''):q==='cx'?'':(x.vis.l1==='jus')===(q==='mon')?'b':'a';
   const lc=(x,q)=>{const k=onde(x,q);return k?x.vis[k]:null},pos=(x,q,c)=>{const k=onde(x,q),f=k&&x.fotos.find(f=>f.r===k);return f&&f[c]!=null?f[c]:null},da=(x,v)=>x.vis.av==='n'?'':v;
   const COL=[
-    ['fi','Ficha',46,'lb',(x,i)=>i+1,'IDENTIFICAÇÃO'],['id','Item',62,'lb',x=>x.id],['dt','Data e hora',104,'ld',x=>serial(x.t)],['ti','Tipo',104,'l',x=>da(x,x.tipo)],['li','Linhas',62,'lc',x=>da(x,x.lin)],
+    ['fi','Ficha',46,'lb',(x,i)=>i+1,'IDENTIFICAÇÃO'],['id','Item',62,'lb',x=>x.id],['dt','Data e hora',104,'ld',x=>serial(x.t,o.tz)],['ti','Tipo',104,'l',x=>da(x,x.tipo)],['li','Linhas',62,'lc',x=>da(x,x.lin)],
     ['di','Diâmetro (m)',66,'l2',x=>da(x,x.tipo==='Bueiro tubular'?num(x.dia==='Outro'?x.diaO:x.dia):null)],['la','Largura (m)',60,'l2',x=>da(x,x.tipo==='Bueiro tubular'?null:num(x.lar))],['al','Altura (m)',60,'l2',x=>da(x,x.tipo==='Bueiro tubular'?null:num(x.alt))],['ma','Material',84,'lc',x=>da(x,x.mat)],
     ['E','E (m)',82,'l2',x=>x.E??null,'LOCALIZAÇÃO'],['N','N (m)',92,'l2',x=>x.N??null],['lat','Latitude',80,'lg',x=>x.la==null?null:+x.la.toFixed(7)],['lon','Longitude',80,'lg',x=>x.lo==null?null:+x.lo.toFixed(7)],['pre','Precisão (m)',62,'l0',x=>x.la==null?null:num(x.acc)],
     ...(temBu?[['Em','E montante (m)',86,'l2',x=>pos(x,'mon','E')],['Nm','N montante (m)',92,'l2',x=>pos(x,'mon','N')],['Ej','E jusante (m)',86,'l2',x=>pos(x,'jus','E')],['Nj','N jusante (m)',92,'l2',x=>pos(x,'jus','N')]]:[]),
@@ -161,7 +163,7 @@ async function planilha(o){
   A.cond(`A${c0}:D${r-1}`);r++;A.une(r++,0,12,'PROBLEMAS ENCONTRADOS (quantidade de dispositivos)',S.sec);
   const meio=NP.length/2,tudo=x=>PT.map(([k])=>{const L=lc(x,k);return L?texto(L):''}).join('|').toLowerCase();
   for(let i=0;i<meio;i++){A.H[r]=16;[0,6].forEach((c,j)=>{const t=NP[i+j*meio];A.une(r,c,4,t,S.rot);A.une(r,c+4,2,IT.filter(x=>tudo(x).includes(t.toLowerCase())).length,S.q,`SUMPRODUCT(--ISNUMBER(SEARCH("${t}",${PT.map(p=>Li('t_'+p[0])).join('&"|"&')})))`)});r++}
-  r++;['Vistoria visual de campo, sem ensaios e sem cálculo estrutural. Não substitui a inspeção de engenharia.','Coordenadas obtidas com o celular, na precisão indicada em cada ficha, e por isso sem cota. Para projeto, use o ponto medido com GNSS e processado.','O estado final é o pior entre boca e ala montante, boca e ala jusante e corpo. Parcial: está bom no que foi visto, mas falta avaliar alguma parte.'].forEach(t=>{A.H[r]=26;A.une(r++,0,12,t,S.nota)});
+  r++;['Vistoria visual de campo, sem ensaios e sem cálculo estrutural. Não substitui a inspeção de engenharia.','Coordenadas obtidas com o celular, na precisão indicada em cada ficha, e por isso sem cota. Para projeto, use o ponto medido com GNSS e processado.','O estado final é o pior entre boca e ala montante, boca e ala jusante e corpo. Parcial: está bom no que foi visto, mas falta avaliar alguma parte.',o.nota?.(faltou)].filter(Boolean).forEach(t=>{A.H[r]=26;A.une(r++,0,12,t,S.nota)});
 
   /* ---- Fichas: uma por página, ligadas à Lista pelo número da ficha ---- */
   const F=folha(Array(12).fill(60)),fora=[];r=1;
@@ -212,5 +214,5 @@ async function planilha(o){
     ['xl/_rels/workbook.xml.rels',REL([...FS.map((_,i)=>[`rId${i+1}`,'worksheet',`worksheets/sheet${i+1}.xml`]),['rId99','styles','styles.xml']])],['xl/styles.xml',estXml()]);
   return{nome:`${soCad?'Cadastro':'Vistoria'} - ${nomeS||'bueiros'}.xlsx`,blob:zip(arqs),faltou,n};
 }
-window.VIS={ficha,SEM,MOT,AGUA,ACAO,PROB,caixa,local,novo,e,n2,locs,opcoes,probs,cond,texto,visto,geral,acaoAuto,acao,soBoca,resumo,nomeFoto,faltas,outroLado,planilha};
+globalThis.VIS={ficha,SEM,MOT,AGUA,ACAO,PROB,caixa,local,novo,e,n2,locs,opcoes,probs,cond,texto,visto,geral,acaoAuto,acao,soBoca,resumo,nomeFoto,faltas,outroLado,planilha};
 })();
