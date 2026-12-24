@@ -1,6 +1,7 @@
 /* Mapa do 4D Agrimensor: estradas do OpenStreetMap servidas pelo OpenFreeMap, que podem ficar guardadas no celular.
    Regras de uso do OpenFreeMap para guardar: a pedido da pessoa, até 3000 quadros e 50 MB por vez, no máximo 4 ao mesmo tempo. */
 (()=>{
+const BASE=(document.currentScript?.src||'').replace(/[^/]*$/,''); // o Gerenciador usa este mesmo arquivo, de outra pasta
 const HOST='https://tiles.openfreemap.org',CX='agr4d-mapa',MODELO='agr4d-mapa-modelo',MAXQ=3000,MAXB=50*1048576;
 const R=Math.PI/180,rede={modelo:'',indo:null,renovou:false};
 const vazio=()=>new ArrayBuffer(0),chave=q=>`${HOST}/guardado/${q}`;
@@ -28,10 +29,10 @@ async function guardado(q){try{const r=await (await caches.open(CX)).match(chave
 
 /* ---------- programa do mapa, carregado só quando o mapa abre ---------- */
 let prog=null;
-function carrega(){return prog||(prog=new Promise((ok,no)=>{const s=document.createElement('script');s.src='maplibre-gl.js?v=4.7.1';
+function carrega(){return prog||(prog=new Promise((ok,no)=>{const s=document.createElement('script');s.src=BASE+'maplibre-gl.js?v=4.7.1';
   s.onload=()=>{const M=window.maplibregl;
     M.addProtocol('mapa4d',async(p,ac)=>{const q=p.url.slice(9);
-      if(q.startsWith('letra/')){if(!q.endsWith('/0-255'))return{data:vazio()};const r=await fetch(q.includes('Bold')?'letra-b.pbf':'letra-r.pbf');return{data:r.ok?await r.arrayBuffer():vazio()}}
+      if(q.startsWith('letra/')){if(!q.endsWith('/0-255'))return{data:vazio()};const r=await fetch(BASE+(q.includes('Bold')?'letra-b.pbf':'letra-r.pbf'));return{data:r.ok?await r.arrayBuffer():vazio()}}
       return{data:await guardado(q)||await baixa(q,ac.signal)}});
     ok(M)};
   s.onerror=()=>{prog=null;s.remove();no(new Error('programa do mapa'))};document.head.append(s)}))}
