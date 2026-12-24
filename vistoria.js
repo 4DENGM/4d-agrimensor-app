@@ -6,8 +6,8 @@ const MOT=['Não localizado (só há sinais)','Coberto por terra ou mato','Subme
 const COND=['Bom','Regular','Ruim',SEM];
 const AGUA=['Seco','Água parada','Água corrente'];
 const ACAO=['Nenhuma','Limpeza necessária','Reparo necessário','Limpeza e reparo','Substituição','Intervenção urgente'];
-/* problema: [nome, gravidade (1 = Regular, 2 = Ruim), l = resolve com limpeza | r = pede reparo] */
-const PROB={as1:['Assoreado até 25%',1,'l'],as2:['Assoreado de 25% a 50%',2,'l'],as3:['Assoreado acima de 50%',2,'l'],so:['Soterrado',2,'l'],ob:['Obstruído',2,'l'],se:['Selado',2,'r'],es:['Estrangulado',2,'r'],tr:['Trincado',2,'r'],qu:['Quebrado',2,'r'],er:['Erosão',2,'r'],de:['Desalinhado',2,'r'],ju:['Juntas abertas',2,'r'],fe:['Ferragem exposta',2,'r'],co:['Corrosão',2,'r'],af:['Aterro afundado',2,'r'],ve:['Vegetação',1,'l']};
+/* problema: [nome, gravidade (1 = Regular, 2 = Ruim), ação: l = limpeza | r = reparo | s = substituição | u = urgente]. Quebrado no corpo ou no tubo pede substituição (acaoDe) */
+const PROB={as1:['Assoreado até 25%',1,'l'],as2:['Assoreado de 25% a 50%',2,'l'],as3:['Assoreado acima de 50%',2,'l'],so:['Soterrado',2,'l'],ob:['Obstruído',2,'l'],se:['Selado',2,'s'],es:['Estrangulado',2,'s'],tr:['Trincado',1,'r'],qu:['Quebrado',2,'r'],er:['Erosão',2,'r'],de:['Desalinhado',2,'r'],ju:['Juntas abertas',2,'r'],fe:['Ferragem exposta',2,'r'],co:['Corrosão',1,'r'],af:['Aterro afundado',2,'u'],ve:['Vegetação',1,'l']};
 const NP=['Assoreado','Soterrado','Obstruído','Selado','Estrangulado','Trincado','Quebrado','Erosão','Desalinhado','Juntas abertas','Ferragem exposta','Corrosão','Aterro afundado','Vegetação'];
 const O_LADO=['as1','as2','as3','so','ob','tr','qu','er','fe','ve'],O_CORPO=['ob','se','as1','as2','as3','es','tr','qu','de','ju','fe','co','af'],O_CAIXA=['as1','as2','as3','so','ob','tr','qu','fe','ve'];
 const caixa=t=>t==='Boca de lobo'||t==='Caixa coletora';
@@ -35,23 +35,34 @@ function locs(x){
   const l=x.vis.l1,A=l==='jus'?'Jusante':l==='mon'?'Montante':'1º lado',B=l==='jus'?'Montante':l==='mon'?'Jusante':'2º lado';
   return[['a',A,`Boca e ala · ${A}`],['b',B,`Boca e ala · ${B}`],['c','Corpo',x.tipo==='Galeria'?'Corpo da galeria':'Corpo do bueiro']];
 }
+/* o material do corpo tira o que não existe nele: ferragem só em concreto, corrosão só em metálico. Sem material informado, mostra os dois */
+const foraMat=x=>caixa(x.tipo)||!x.mat||x.mat==='Outro'?[]:x.mat==='Concreto'?['co']:/^Met/.test(x.mat)?['fe']:['fe','co'];
 /* o que dá para marcar em cada parte, na ordem da tela */
-const opcoes=(x,k)=>['bom',...(k==='c'?O_CORPO:caixa(x.tipo)?O_CAIXA:O_LADO),...(k==='c'||caixa(x.tipo)?[]:['ne']),'nv'],SIT={bom:'Bom estado',ne:'Sem boca e ala',nv:SEM},nomeO=p=>PROB[p]?PROB[p][0]:SIT[p];
-/* marcas que se contradizem: dentro de cada grupo só fica a última */
-const GRUPO=[['as1','as2','as3','so','se'],['tr','qu'],['se','ob'],['se','es']];
-/* marca ou desmarca p em L e devolve o que saiu por não combinar. Bom estado, Sem boca e ala e Sem condições ficam sozinhos */
+const opcoes=(x,k)=>['bom',...(k==='c'?O_CORPO.filter(p=>x.vis.c.pr[p]||!foraMat(x).includes(p)):caixa(x.tipo)?O_CAIXA:O_LADO),...(k==='c'||caixa(x.tipo)?[]:['ne']),'nv'],SIT={bom:'Bom estado',ne:'Sem boca e ala',nv:SEM},nomeO=p=>PROB[p]?PROB[p][0]:SIT[p];
+/* duas marcas que não podem ficar juntas na mesma parte */
+const contra=(p,q)=>{const t=(...L)=>L.includes(p)||L.includes(q),d=(a,L)=>p===a&&L.includes(q)||q===a&&L.includes(p);
+  return p!==q&&(t('bom','nv','so')||t('se')&&!t('af')||d('ne',['tr','qu','fe'])||d('tr',['qu'])||/^as/.test(p)&&/^as/.test(q))};
+/* marca ou desmarca p em L e devolve o que saiu por não combinar */
 function marca(L,p){
-  delete L.g;if(L.pr[p]){delete L.pr[p];return[]}if(L.s===p){L.s='';return[]}
-  const sai=PROB[p]?[...(L.s?[L.s]:[]),...probs(L).filter(q=>GRUPO.some(g=>g.includes(p)&&g.includes(q)))]:[...(L.s?[L.s]:[]),...probs(L)];
-  sai.forEach(q=>delete L.pr[q]);L.s=PROB[p]?'':p;if(PROB[p])L.pr[p]={};return sai}
+  delete L.g;delete L.auto;if(L.pr[p]){delete L.pr[p];return[]}if(L.s===p){L.s='';return[]}
+  const sai=[...(L.s?[L.s]:[]),...probs(L)].filter(q=>contra(p,q));
+  sai.forEach(q=>{if(L.s===q)L.s='';else delete L.pr[q]});if(PROB[p])L.pr[p]={};else L.s=p;return sai}
+/* ligação entre as partes: os dois lados soterrados não deixam ver o corpo; selado não tem água corrente */
+function ajusta(x){
+  const v=x.vis,c=v.c,so=!caixa(x.tipo)&&v.a.pr.so&&v.b.pr.so;
+  if(so&&!cond(c)){c.s='nv';c.auto=1}else if(!so&&c.auto){c.s='';delete c.auto}
+  if(c.pr.se&&v.agua===AGUA[2])v.agua=''}
+const aguas=x=>x.vis.c.pr.se?AGUA.slice(0,2):AGUA;
 const probs=L=>Object.keys(PROB).filter(k=>L.pr[k]);
 const cond=L=>{const n=Math.max(L.g==='Ruim'?2:L.g==='Regular'?1:0,L.s==='ne'?1:0,...probs(L).map(k=>PROB[k][1]));return n===2?'Ruim':n===1?'Regular':L.s==='nv'?SEM:L.s==='bom'||L.g==='Bom'?'Bom':''};
-const texto=L=>probs(L).length?probs(L).map(k=>PROB[k][0]).join(', '):L.s==='ne'?'Sem boca e ala':L.s==='bom'?'Bom estado':L.s==='nv'?SEM:'';
+const texto=L=>L.s==='bom'?'Bom estado':L.s==='nv'?SEM:[...(L.s==='ne'?['Sem boca e ala']:[]),...probs(L).map(k=>PROB[k][0])].join(', ');
 const temFoto=(x,r)=>Array.isArray(x.fotos)&&x.fotos.some(f=>f.r===r);
 const visto=(x,k)=>!!cond(x.vis[k])||temFoto(x,k);
 /* estado final: o pior entre os locais; se está bom mas falta avaliar alguma parte, é Parcial */
 function geral(x){x=n2(x);const v=x.vis;if(v.av==='n')return SEM;if(v.av==='c')return CAD;const L=locs(x).map(l=>cond(v[l[0]]));return L.includes('Ruim')?'Ruim':L.includes('Regular')?'Regular':L.every(c=>c==='Bom')?'Bom':L.every(c=>c===SEM)?SEM:'Parcial'}
-function acaoAuto(x){x=n2(x);const v=x.vis,g=geral(x);if(v.av!=='s')return'';const T=new Set();locs(x).forEach(([k])=>{probs(v[k]).forEach(p=>T.add(PROB[p][2]));if(v[k].s==='ne')T.add('r')});return T.size===2?ACAO[3]:T.has('l')?ACAO[1]:T.has('r')?ACAO[2]:g==='Bom'?ACAO[0]:''}
+const acaoDe=(k,p)=>p==='qu'&&k==='c'?'s':PROB[p][2];
+/* vale a ação mais séria: urgente, substituição, reparo, limpeza; limpeza com reparo viram uma só */
+function acaoAuto(x){x=n2(x);const v=x.vis;if(v.av!=='s')return'';const T=new Set();locs(x).forEach(([k])=>{probs(v[k]).forEach(p=>T.add(acaoDe(k,p)));if(v[k].s==='ne')T.add('r')});return T.has('u')?ACAO[5]:T.has('s')?ACAO[4]:T.has('l')&&T.has('r')?ACAO[3]:T.has('r')?ACAO[2]:T.has('l')?ACAO[1]:geral(x)==='Bom'?ACAO[0]:''}
 const acao=x=>{x=n2(x);return x.vis.acao||acaoAuto(x)};
 /* corpo bom e serviço só na boca e ala */
 const soBoca=x=>{x=n2(x);return x.vis.av==='s'&&!caixa(x.tipo)&&cond(x.vis.c)==='Bom'&&['Ruim','Regular'].includes(geral(x))};
@@ -68,7 +79,7 @@ function faltas(x){
     if(k==='a'&&!caixa(x.tipo)&&!v.l1)R.push([s,'l1','Marque se este lado é montante ou jusante']);
     if(k!=='c'&&L.s!=='nv'&&!temFoto(x,k))R.push([s,'ph-'+k,`Tire a foto: ${t.toLowerCase()}`]);
     if(!cond(L))R.push([s,'st-'+k,`Marque como está: ${tt.toLowerCase()}`]);
-    if(k==='c'&&!v.agua)R.push([s,'agua','Escolha a situação da água'])});
+    if(k==='c'&&!v.agua&&L.s!=='nv')R.push([s,'agua','Escolha a situação da água'])});
   return R;
 }
 /* só um dos lados foi visitado: devolve a chave do que falta */
@@ -244,5 +255,5 @@ async function planilha(o){
     ['xl/_rels/workbook.xml.rels',REL([...FS.map((_,i)=>[`rId${i+1}`,'worksheet',`worksheets/sheet${i+1}.xml`]),['rId99','styles','styles.xml']])],['xl/styles.xml',estXml()]);
   return{nome:`${soCad?'Cadastro':'Vistoria'} - ${nomeS||'bueiros'}.xlsx`,blob:zip(arqs),faltou,n};
 }
-globalThis.VIS={ficha,SEM,MOT,AGUA,ACAO,PROB,caixa,local,novo,e,n2,locs,opcoes,nomeO,marca,probs,cond,texto,visto,geral,acaoAuto,acao,soBoca,resumo,nomeFoto,faltas,outroLado,planilha};
+globalThis.VIS={ficha,SEM,MOT,AGUA,ACAO,PROB,caixa,local,novo,e,n2,locs,opcoes,nomeO,contra,marca,ajusta,aguas,foraMat,probs,cond,texto,visto,geral,acaoAuto,acao,soBoca,resumo,nomeFoto,faltas,outroLado,planilha};
 })();
