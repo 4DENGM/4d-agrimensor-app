@@ -1,6 +1,6 @@
 /* 4D Agrimensor — service worker: funciona sem internet e mostra as notificações do alarme */
-const CACHE = 'agr4d-v17', MAPA = 'agr4d-mapa'; // MAPA: estradas que a equipe guardou, não são apagadas nas atualizações
-const SHELL = ['./', 'index.html', 'vistoria.js?v=5', 'mapa.js?v=3', 'voo.js?v=3', 'manifest.webmanifest', 'logo-4d.png', 'campo-aba.png', 'campo-180.png', 'campo-192.png', 'campo-512.png', 'campo-maskable-512.png', 'selo-96.png'];
+const CACHE = 'agr4d-v18', MAPA = 'agr4d-mapa'; // MAPA: estradas que a equipe guardou, não são apagadas nas atualizações
+const SHELL = ['./', 'index.html', 'vistoria.js?v=5', 'mapa.js?v=4', 'voo.js?v=4', 'manifest.webmanifest', 'logo-4d.png', 'campo-aba.png', 'campo-180.png', 'campo-192.png', 'campo-512.png', 'campo-maskable-512.png', 'selo-96.png'];
 const EXTRA = ['maplibre-gl.js?v=4.7.1', 'letra-r.pbf', 'letra-b.pbf']; // programa do mapa: não segura a instalação
 
 self.addEventListener('install', e => {
