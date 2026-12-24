@@ -291,8 +291,8 @@ nav.n5 button{font-size:11px;letter-spacing:-.01em}
 <div id="ov" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vistoria.js?v=7"></script>
-<script src="mapa.js?v=5"></script>
-<script src="voo.js?v=5"></script>
+<script src="mapa.js?v=8"></script>
+<script src="voo.js?v=6"></script>
 <script>
 {
 const VIS=window.VIS,MAPA=window.MAPA,VOO=window.VOO;
@@ -609,7 +609,7 @@ async function stamp(file,label,g,s,vis){
 /* cada grupo sai em um arquivo próprio, porque na coletora marco de apoio e ponto para locar entram em lugares diferentes */
 function gruposDl(){const s=curS(),M=DB().m.filter(m=>m.la!=null),m=(L,d)=>L.map(p=>({...p,d:p.nm?`${d}_${p.nm}`:d,z:null}));
   return[['pts','Pontos para locar','pontos_para_locar',PTS[s.id].map(p=>({...p,d:'LOCAR'}))],['mar','Marcos implantados','marcos_implantados',APO[s.id].map(p=>({...p,d:'MARCO'}))],['imp','Marcos a implantar','marcos_a_implantar',m(M.filter(p=>!p.v),'IMPLANTAR')],['pc','Pontos de controle','pontos_de_controle',m(M.filter(p=>p.v),'CONTROLE')],
-    ['bat','Batimetria','batimetria',batsDe(s).flatMap(b=>(b.g?[[b.g[0],' A'],[b.g[b.g.length-1],' B']]:[[b.p,'']]).map(([p,x])=>({n:b.n+x,d:b.g?'SECAO':'PONTE',la:p[1],lo:p[0],...utm(p[1],p[0],FZ(s)),z:null})))]].map(([k,t,a,L])=>({k,t,a,L:L.filter(p=>p.la!=null)})).filter(g=>g.L.length)}
+    ['bat','Batimetria','batimetria',VOO?VOO.ptsBat(s.mods,FZ(s)):[]]].map(([k,t,a,L])=>({k,t,a,L:L.filter(p=>p.la!=null)})).filter(g=>g.L.length)}
 const grupoDl=()=>{const G=gruposDl();return G.find(g=>g.k===state.dg)||G[0]};
 function fileTxt(){
   const s=curS(),L=grupoDl()?.L||[],f=state.fmt,x=v=>esc(v);
@@ -723,7 +723,7 @@ function nuvemSheet(){
   const fold=(t,n)=>`<div class="tr"><span class="ti">${ic('fold',18)}</span><b>${t}</b>${n!=null?`<span class="sm mu">${n} ${n===1?'arquivo':'arquivos'}</span>`:''}</div>`;
   const file=(t,a)=>`<div class="tr f2">${a?`<button class="lk" data-a="csv" data-v="${a}">${ic('doc',18)}<span>${t}</span><span class="sm" style="color:var(--or)">ver</span></button>`:`<span class="ti">${ic('img',16)}</span><span class="num">${esc(t)}</span>`}</div>`;
   const list=(L,max=6)=>L.slice(0,max).map(x=>file(x)).join('')+(L.length>max?`<div class="tr f2 sm mu">… e mais ${L.length-max}</div>`:'');
-  const S=SUB(s),env=[(marcosDe(db).length||APO[s.id].length)&&'coordenadas_marcos.csv',`${s.pasta}.kml`,PTS[s.id].length&&'pontos.csv',...(batsDe(s).length?['batimetrias.kml','batimetrias.csv']:[])].filter(Boolean);
+  const S=SUB(s),env=[(marcosDe(db).length||APO[s.id].length)&&'coordenadas_marcos.csv',`${s.pasta}.kml`,PTS[s.id].length&&'pontos.csv',...(batsDe(s).length?['batimetrias.kml','coletora_secoes.txt','batimetrias.csv']:[])].filter(Boolean);
   sheet('nuvem',`<h2>Arquivos do serviço</h2><p class="mu num" style="word-break:break-word">${esc(cpath(s))}</p>
   <div class="tree">
   ${fold(S[0],mf.length+1)}<div class="tsub">${list(mf)}${file('implantacao.csv','imp')}</div>

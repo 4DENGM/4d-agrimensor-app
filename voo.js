@@ -22,7 +22,9 @@ const bases=v=>voos(v).filter(f=>f.b&&f.o).map(f=>({n:f.b,lo:f.o[0],la:f.o[1]}))
 /* linhas para o mapa: azul a fazer (dois tons, para separar os vizinhos), verde concluído, vermelho refazer; o que falta fica por cima */
 const desenho=(v,st)=>voos(v).map((f,i)=>({f,i,s:st(f)})).filter(x=>x.f.g?.length>1).sort((a,b)=>['ok','','re'].indexOf(a.s)-['ok','','re'].indexOf(b.s)).map(({f,i,s})=>({c:s==='ok'?'vo':s==='re'?'vr':i%2?'vb':'va',g:f.g}));
 const novoId=()=>'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const kmL=(p,q)=>Math.hypot((q[0]-p[0])*111.32*Math.cos((p[1]+q[1])/2*Math.PI/180),(q[1]-p[1])*110.574);
+/* metros por grau em uma latitude, no elipsoide GRS80: [leste, norte] */
+const grau=la=>{const e2=.00669438002290,r=Math.PI/180,s=1-e2*Math.sin(la*r)**2;return[6378137/Math.sqrt(s)*Math.cos(la*r)*r,6378137*(1-e2)/s**1.5*r]};
+const kmL=(p,q)=>{const k=grau((p[1]+q[1])/2);return Math.hypot((q[0]-p[0])*k[0],(q[1]-p[1])*k[1])/1000};
 /* emenda pedaços do eixo que se encostam (até 50 m) */
 function emenda(T){const L=T.filter(l=>l.length>1).map(l=>[...l]);for(let k=0;k<L.length;k++)for(let j=k+1;j<L.length;j++){const a=L[k],b=L[j],p=q=>q[q.length-1];let n=null;
     if(kmL(p(a),b[0])<.05)n=[...a,...b];else if(kmL(p(b),a[0])<.05)n=[...b,...a];else if(kmL(p(a),p(b))<.05)n=[...a,...b.reverse()];else if(kmL(a[0],b[0])<.05)n=[...b.reverse(),...a];
@@ -54,13 +56,34 @@ const FORA=['voo','bat','cad'];
 const bats=m=>Array.isArray(m?.bat)?m.bat:[];
 const batP=b=>{if(b.p)return{lo:b.p[0],la:b.p[1]};const a=b.g[0],z=b.g[b.g.length-1];return{lo:(a[0]+z[0])/2,la:(a[1]+z[1])/2}};
 const batM=b=>b.g?b.g.reduce((t,p,i)=>i?t+kmL(b.g[i-1],p)*1000:0,0):0;
-const batL=(m,st)=>bats(m).filter(b=>b.g).map(b=>({c:st(b)==='ok'?'vo':'bt',g:b.g}));
+const batL=(m,st)=>[...(eixoS(m)?[{c:'ex',g:m.bex.g}]:[]),...bats(m).filter(b=>b.g).map(b=>({c:st(b)==='ok'?'vo':'bt',g:b.g}))];
+/* mods.bex = eixo do rio, para criar as seções: {g: linha, d: uma seção a cada d metros, e e r: metros para a esquerda e para a direita, k: do que as seções atuais foram feitas}. Seção criada assim leva x:1 */
+const eixoS=m=>m?.bex?.g?.length>1?m.bex:null,medida=g=>batM({g});
+/* seções atravessadas no eixo: no começo, a cada d metros e no fim, se a sobra for de meia distância para cima. Saem da esquerda para a direita de quem segue o eixo.
+   A direção é a do trecho em volta do ponto, e não a do vértice, para as seções não se cruzarem à toa nas curvas. */
+function secoes(g,d,e,r){
+  if(!(d>0)||!(e>=0)||!(r>=0)||!(e+r>0)||!(g?.length>1))return[];const k=grau(g[0][1]),X=g.map(p=>[(p[0]-g[0][0])*k[0],(p[1]-g[0][1])*k[1]]),D=[0];for(let i=1;i<X.length;i++)D.push(D[i-1]+Math.hypot(X[i][0]-X[i-1][0],X[i][1]-X[i-1][1]));
+  const F=D[D.length-1],em=s=>{let i=1;while(i<D.length-1&&D[i]<s)i++;const f=(s-D[i-1])/(D[i]-D[i-1]||1);return[X[i-1][0]+(X[i][0]-X[i-1][0])*f,X[i-1][1]+(X[i][1]-X[i-1][1])*f]},P=[],O=[];if(!(F>0))return O;
+  for(let i=0;i*d<=F+.005&&P.length<=600;i++)P.push(Math.min(F,i*d));if(F-P[P.length-1]>=d/2)P.push(F);
+  const h=Math.min(d,e+r)/2,volta=q=>[+(g[0][0]+q[0]/k[0]).toFixed(8),+(g[0][1]+q[1]/k[1]).toFixed(8)];
+  for(const s of P){const a=em(Math.max(0,s-h)),b=em(Math.min(F,s+h)),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/l,(b[0]-a[0])/l],c=em(s),m=w=>volta([c[0]+n[0]*w,c[1]+n[1]*w]);O.push({s,g:[...(e?[m(e)]:[]),volta(c),...(r?[m(-r)]:[])]})}
+  return O}
+/* quantas seções cruzam alguma outra */
+function cruzadas(L){const l=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),x=(a,b,c,d)=>l(a,b,c)*l(a,b,d)<0&&l(c,d,a)*l(c,d,b)<0,S=new Set(),p=g=>[g[0],g[g.length-1]];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(x(...p(L[i].g),...p(L[j].g))){S.add(i);S.add(j)}return S.size}
+/* pontos das batimetrias para a coletora: os vértices e, se mods.bpt disser, mais um a cada tantos metros */
+function ptsBat(m,fuso){
+  const U=(q,n,d)=>({n,d,la:q[1],lo:q[0],...utm(q[1],q[0],fuso),z:null}),p=+m?.bpt>=.5?+m.bpt:0;
+  return bats(m).flatMap(b=>{if(b.p)return[U(b.p,b.n,'PONTE')];const Q=[];let s=0;
+    b.g.forEach((q,i)=>{if(i){const a=b.g[i-1],c=kmL(a,q)*1000;if(p)for(let t=(Math.floor(s/p)+1)*p;t<s+c;t+=p)if(t-s>.25&&s+c-t>.25){const f=(t-s)/c;Q.push([a[0]+(q[0]-a[0])*f,a[1]+(q[1]-a[1])*f])}s+=c}Q.push(q)});
+    return Q.map((q,i)=>U(q,`${b.n}-${pad(i+1)}`,'SECAO'))})}
+const txtBat=(m,fuso)=>col(ptsBat(m,fuso),m?.col==='en');
 function utm(lat,lon,zone){
   const a=6378137,f=1/298.257222101,e2=f*(2-f),ep=e2/(1-e2),k0=.9996,r=Math.PI/180,p=lat*r,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);
   const N=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep*c*c,A=c*(lon*r-(zone*6-183)*r),M=a*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
   return{E:k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep)*A**5/120)+5e5,N:k0*(M+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720))+(lat<0?1e7:0)}}
 /* st(b): situação {st,fim,quem}; h: {dh, cn} */
-const kmlBat=(nome,m,st=()=>({st:''}))=>`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${X(nome)} - batimetrias</name>\n<Style id="s"><LineStyle><color>ffea862f</color><width>5</width></LineStyle></Style>\n${bats(m).map(b=>`  <Placemark><name>${X(b.n)}</name><description>${st(b).st==='ok'?'Concluída':'A fazer'}</description>${b.g?`<styleUrl>#s</styleUrl><LineString><tessellate>1</tessellate><coordinates>${b.g.map(pos).join(' ')}</coordinates></LineString>`:`<Point><coordinates>${pos(b.p)}</coordinates></Point>`}</Placemark>`).join('\n')}\n</Document>\n</kml>`;
+const kmlBat=(nome,m,st=()=>({st:''}))=>`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${X(nome)} - batimetrias</name>\n<Style id="s"><LineStyle><color>ffea862f</color><width>5</width></LineStyle></Style>\n${eixoS(m)?`  <Placemark><name>Eixo</name><Style><LineStyle><color>ffffffff</color><width>2</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>${m.bex.g.map(pos).join(' ')}</coordinates></LineString></Placemark>\n`:''}${bats(m).map(b=>`  <Placemark><name>${X(b.n)}</name><description>${st(b).st==='ok'?'Concluída':'A fazer'}</description>${b.g?`<styleUrl>#s</styleUrl><LineString><tessellate>1</tessellate><coordinates>${b.g.map(pos).join(' ')}</coordinates></LineString>`:`<Point><coordinates>${pos(b.p)}</coordinates></Point>`}</Placemark>`).join('\n')}\n</Document>\n</kml>`;
 const CBT=['batimetria','marcacao','comprimento_m','e_inicio','n_inicio','e_fim','n_fim','situacao','concluida_em','operador'];
 const lBt=(b,x,fuso,h)=>{const U=q=>{const u=utm(q[1],q[0],fuso);return[h.cn(u.E,3),h.cn(u.N,3)]};return[b.n,b.g?'Seção':'Ponte',b.g?h.cn(batM(b),1):'',...U(b.g?b.g[0]:b.p),...(b.g?U(b.g[b.g.length-1]):['','']),x.st==='ok'?'Concluída':'A fazer',x.st==='ok'?h.dh(x.fim):'',x.quem||'']};
 /* caderneta: {id, cat:'cad', tp:'cb', mar: marco da base, us: trabalhos, tipo, h0, cd: quando a altura foi conferida, h1, mot, ini, fim, st:'ab'|'ok', cf:[{n, q:'c' campo | 'p' processamento}], obs} */
@@ -103,5 +126,5 @@ const CP=['ponto','nome','e','n','situacao','concluido_em','operador'],lP=(m,h)=
 const CF=['base','voo','trecho_do_eixo','situacao','concluido_em','operador','vezes_refeito','nota_do_escritorio'],lF=(f,x,h)=>[f.b||'',f.n,f.t||'',{ok:'Concluído',re:'Refazer'}[x.st]||'A fazer',x.st==='ok'?h.dh(x.fim):'',x.quem,f.r||'',f.nt||''];
 /* registros da versão anterior, que marcava decolagem e conferência */
 const soma=x=>x.tp==='cb'?`Base ${x.st==='ok'?'encerrada':'montada'} em ${x.mar}, antena ${x.h0} m`:x.tp==='vl'?`${x.n}${x.cat==='bat'?':':''} ${x.st==='ok'?x.rv?'refeito':x.cat==='bat'?'batimetria concluída':'concluído':'desmarcado'}`:x.tp==='chk'?'Conferência antes do voo':'Voo registrado';
-globalThis.VOO={ALV,nf,areas,linhas,resumo,tem,caixa,onde,ha,dia,iso,dm,previsao,clima,kml,CP,lP,soma,voos,nomeV,grupos,sit,bases,desenho,novoId,dividir,CF,lF,TB,levs,FORA,bats,batP,batM,batL,kmlBat,CBT,lBt,utm,difC,confC,usoC,CB,lB,col,coleta};
+globalThis.VOO={ALV,nf,areas,linhas,resumo,tem,caixa,onde,ha,dia,iso,dm,previsao,clima,kml,CP,lP,soma,voos,nomeV,grupos,sit,bases,desenho,novoId,dividir,CF,lF,TB,levs,FORA,bats,batP,batM,batL,eixoS,medida,secoes,cruzadas,ptsBat,txtBat,kmlBat,CBT,lBt,utm,difC,confC,usoC,CB,lB,col,coleta};
 })();
