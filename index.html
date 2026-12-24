@@ -231,9 +231,9 @@ main[hidden],#mw[hidden]{display:none}
 #pa .b{background:#121212;color:#fff;border-color:transparent}#pa .b.bs2{background:#ffffffd9;color:#121212}
 @keyframes cai{from{transform:translateY(-60px);opacity:0}}
 .pre{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:230px;white-space:pre;margin:12px 0}
-.cred{margin-top:30px;padding-top:18px;border-top:1px solid var(--ln);display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--mu)}
+.cred{margin-top:30px;padding-top:18px;border-top:1px solid var(--ln);display:flex;gap:14px;align-items:center;font-size:13px;color:var(--mu)}
 .cred .lg{width:46px}
-.cred b{color:var(--ink)}.cred .ct{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}.cred .ct a{color:var(--or);font-weight:700;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.cred b{color:var(--ink)}.cred a{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;padding:8px 12px 8px 0;margin-bottom:-8px}.cred a svg{color:var(--or)}
 .demo{margin-top:10px}
 .login{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:8px 0}
 .login>.lg{width:150px;margin-bottom:22px;--lw:1.6}
@@ -315,6 +315,7 @@ fence:'<path d="M5 21V7l2-3 2 3v14M15 21V7l2-3 2 3v14M3 11h18M3 17h18"/>',
 pole:'<path d="M12 3v18M6 6h12M8 10h8M9 21h6"/>',
 clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
 cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
 back:'<path d="M15 5l-7 7 7 7"/>',
@@ -642,7 +643,7 @@ function closeSheet(){$('#sh').hidden=true;shKind='';if(respMesmo){const f=respM
 function applySol(){document.documentElement.classList.toggle('sol',state.sol);$('meta[name=theme-color]').content=state.sol?'#ffffff':'#0c0d0f'}
 /* o mapa do app é o caminho principal; os outros são opção, para rota por voz na estrada */
 const irAte=(k,p)=>{const ll=`${p.la.toFixed(7)},${p.lo.toFixed(7)}`;return `<button class="b bp bw" data-a="ptmapa" data-k="${k}" data-v="${esc(p.n)}">${ic('mapa',20)} Ir pelo mapa do app</button><span class="ou">Ou abrir em outro mapa</span><div class="navs">${[['Google Maps',`https://www.google.com/maps/dir/?api=1&destination=${ll}`],['Waze',`https://waze.com/ul?ll=${ll}&navigate=yes`],['Apple Mapas',`https://maps.apple.com/?daddr=${ll}`]].map(([t,u])=>`<a class="b" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`};
-const cred=()=>`<footer class="cred"><span class="lg">${logo()}</span><span><b>Desenvolvido por 4D Agrimensura</b><br>A precisão e os detalhes fazem a diferença.<span class="ct"><a href="mailto:4d.agrimensura@gmail.com">4d.agrimensura@gmail.com</a><a href="https://4dagrimensura.com.br/" target="_blank" rel="noopener">4dagrimensura.com.br</a><a href="https://www.instagram.com/4d_agrimensura/" target="_blank" rel="noopener">@4d_agrimensura</a></span></span></footer>`;
+const cred=()=>`<footer class="cred"><span class="lg">${logo()}</span><span><b>Desenvolvido por 4D Agrimensura</b><br>A precisão e os detalhes fazem a diferença.<br><a href="https://4dagrimensura.com.br/" target="_blank" rel="noopener">${ic('web',16)}4dagrimensura.com.br</a></span></footer>`;
 const ST={pend:'A implantar',ras:'Rastreando',fim:'Tempo concluído',ok:'Concluído'};
 /* temporizador de rastreio */
 const left=m=>Math.max(0,m.ini+m.dur-Date.now());
