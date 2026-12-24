@@ -8,8 +8,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0d0f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="campo-aba.png">
+<link rel="apple-touch-icon" href="campo-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="4D Agrimensor">
@@ -1087,7 +1087,7 @@ Object.assign(A,{
 });
 function notifyEnd(s,m){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
-  const t=`Tempo de rastreio concluído · ${m.n}`,o={body:`${s.nome} · confira a altura da antena antes de desligar o equipamento.`,tag:`${s.id}-${m.n}`,renotify:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',vibrate:[400,200,400,200,400]};
+  const t=`Tempo de rastreio concluído · ${m.n}`,o={body:`${s.nome} · confira a altura da antena antes de desligar o equipamento.`,tag:`${s.id}-${m.n}`,renotify:true,requireInteraction:true,icon:'campo-192.png',badge:'selo-96.png',vibrate:[400,200,400,200,400]};
   if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});
   else try{new Notification(t,o)}catch{}
 }

@@ -1,6 +1,6 @@
 /* 4D Agrimensor — service worker: funciona sem internet e mostra as notificações do alarme */
-const CACHE = 'agr4d-v4';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'logo-4d.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const CACHE = 'agr4d-v5';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'logo-4d.png', 'campo-aba.png', 'campo-180.png', 'campo-192.png', 'campo-512.png', 'campo-maskable-512.png', 'selo-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -43,7 +43,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Tempo de rastreio concluído', {
     body: d.body || 'Confira a altura da antena antes de desligar o equipamento.',
-    icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'rastreio', renotify: true, requireInteraction: true,
+    icon: 'campo-192.png', badge: 'selo-96.png', tag: d.tag || 'rastreio', renotify: true, requireInteraction: true,
     vibrate: [400, 200, 400, 200, 400]
   }));
 });
